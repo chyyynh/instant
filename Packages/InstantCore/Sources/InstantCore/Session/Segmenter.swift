@@ -37,7 +37,8 @@ public struct Segment: Sendable, Equatable {
 public struct Segmenter: Sendable, Equatable {
     /// A token lasting longer than this starts a new segment (the speaker paused before it).
     public var pauseThreshold: TimeInterval = 0.45
-    /// Segments longer than this are split again at their longest internal pause.
+    /// Segments longer than this are split again at their longest internal pause. Doubled for
+    /// languages written with spaces, whose words are several characters long.
     public var maxLength = 40
     /// Never split this close to either end of a long segment, to avoid one- or two-character scraps.
     public var minPieceLength = 6
@@ -51,13 +52,14 @@ public struct Segmenter: Sendable, Equatable {
     public func split(_ tokens: [Token], isFinal: Bool) -> (segments: [Segment], tail: Segment?) {
         var groups: [[Token]] = []
         var current: [Token] = []
-        for token in Self.characters(tokens) {
+        let characters = Self.characters(tokens)
+        for (index, token) in characters.enumerated() {
             if token.pauseEvidence > pauseThreshold, !current.isEmpty {
                 groups.append(current)
                 current = []
             }
             current.append(token)
-            if Self.terminators.contains(token.text) {
+            if Self.endsSentence(characters, at: index) {
                 groups.append(current)
                 current = []
             }
@@ -67,10 +69,20 @@ public struct Segmenter: Sendable, Equatable {
         var pieces = groups.flatMap(splitLong)
         // The last piece is still being spoken unless the recognizer finalized it or it ended a sentence.
         var tail: [Token] = []
-        if !isFinal, let last = pieces.last, !Self.terminators.contains(last.last?.text ?? "") {
+        if !isFinal, let last = pieces.last, !Self.endsSentence(last, at: last.count - 1) {
             tail = pieces.removeLast()
         }
         return (pieces.compactMap(Self.segment), Self.segment(tail))
+    }
+
+    /// Whether the character at `index` ends a sentence: 。！？ and the like, or a period after a
+    /// word of a language written with spaces ("light. Things"), but not inside "3.5".
+    static func endsSentence(_ characters: [Token], at index: Int) -> Bool {
+        guard characters.indices.contains(index) else { return false }
+        let text = characters[index].text
+        if terminators.contains(text) { return true }
+        guard text == ".", index > 0, isSpacedLetter(characters[index - 1].text) else { return false }
+        return index + 1 == characters.count || characters[index + 1].text.allSatisfy(\.isWhitespace)
     }
 
     static func segment(_ tokens: [Token]) -> Segment? {
@@ -83,6 +95,8 @@ public struct Segmenter: Sendable, Equatable {
     /// never moves as more speech is appended — otherwise every growth would re-split (and
     /// re-translate) the earlier pieces.
     private func splitLong(_ group: [Token]) -> [[Token]] {
+        let spaced = group.count(where: { Self.isSpacedLetter($0.text) }) * 2 > group.count
+        let (maxLength, minPieceLength) = spaced ? (maxLength * 2, minPieceLength * 2) : (maxLength, minPieceLength)
         guard group.count > maxLength else { return [group] }
         let window = minPieceLength...min(maxLength, group.count - minPieceLength)
         guard !window.isEmpty else { return [group] }
@@ -105,7 +119,47 @@ public struct Segmenter: Sendable, Equatable {
         // Never inside a katakana or kanji word (アメ|リカ, 唐|辛子).
         let insideWord = Self.wordScript(group[index - 1].text) != nil
             && Self.wordScript(group[index - 1].text) == Self.wordScript(next)
-        return group[index].pauseEvidence + (endsClause ? 0.25 : 0) - (insideWord ? 1 : 0)
+        // Languages written with spaces: at a space, never inside a word, best after a comma or
+        // a sentence's end.
+        let insideSpacedWord = Self.isSpacedLetter(group[index - 1].text) && Self.isSpacedLetter(next)
+        let endsSpacedClause = [", ", ". ", "; ", ": "].contains { preceding.hasSuffix($0) }
+        return group[index].pauseEvidence + (endsClause || endsSpacedClause ? 0.25 : 0)
+            - (insideWord || insideSpacedWord ? 1 : 0)
+    }
+
+    /// A letter, digit or apostrophe of a script written with spaces between words (Latin,
+    /// Cyrillic, Hangul…): not CJK, kana or punctuation.
+    static func isSpacedLetter(_ text: String) -> Bool {
+        guard let scalar = text.unicodeScalars.first, text.unicodeScalars.count == 1 else { return false }
+        if scalar == "'" || scalar == "’" || scalar == "-" { return true }
+        guard CharacterSet.alphanumerics.contains(scalar) else { return false }
+        return !isUnspaced(scalar)
+    }
+
+    /// Scripts written without spaces between words: CJK ideographs, kana, Thai.
+    static func isUnspaced(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x3040...0x30FF, 0x31F0...0x31FF, 0x3400...0x4DBF, 0x4E00...0x9FFF, 0xF900...0xFAFF,
+             0xFF66...0xFF9F, 0x0E00...0x0E7F, 0x3000...0x303F, 0xFF00...0xFF65:
+            return true
+        default:
+            return false
+        }
+    }
+
+    /// Pieces of speech run together for display, with a space between them where the
+    /// language puts one ("…mechanics. Quantum…", but "…ですか。じゃあ…").
+    public static func join(_ pieces: some Sequence<String>) -> String {
+        var result = ""
+        for piece in pieces where !piece.isEmpty {
+            if let last = result.unicodeScalars.last, let first = piece.unicodeScalars.first,
+               !isUnspaced(last), !isUnspaced(first),
+               !CharacterSet.whitespaces.contains(last), !CharacterSet.whitespaces.contains(first) {
+                result += " "
+            }
+            result += piece
+        }
+        return result
     }
 
     private enum Script { case katakana, kanji }

@@ -37,6 +37,14 @@ saved data.
   ⋯ menu.
 - The spoken and translated languages are remembered across launches.
 
+### Fixed
+
+- English captions never appeared on Macs with only the standard English → Chinese model:
+  Instant asked for the low-latency one, which macOS reports as installed but doesn't download.
+  It now falls back to the standard model.
+- Languages written with spaces, such as English, are split into captions at the end of each
+  sentence and never inside a word, and the text still being heard keeps its spaces.
+
 ### Removed
 
 - Asking Claude from inside Instant, and the Anthropic API key it needed: ask the AI app you

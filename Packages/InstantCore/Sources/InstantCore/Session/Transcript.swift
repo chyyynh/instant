@@ -55,7 +55,7 @@ public struct Transcript: Sendable {
     /// Recognized text not yet shown as a caption: lines awaiting translation plus the segment
     /// still being spoken.
     public var pendingText: String {
-        (lines[shownCount...].map(\.source) + [volatile]).joined()
+        Segmenter.join(lines[shownCount...].map(\.source) + [volatile])
     }
 
     /// Lines with no translation and none in flight.

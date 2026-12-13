@@ -16,7 +16,8 @@ publish=false
 [[ ${1:-} == --publish ]] && publish=true
 profile=${NOTARY_PROFILE:-instant}
 version=$(./script/version.sh | cut -d' ' -f1)
-team=$(sed -nE 's/^ *DEVELOPMENT_TEAM: *"?([A-Z0-9]+)"?$/\1/p' project.yml)
+# The app's team; every target in project.yml uses the same one.
+team=$(sed -nE 's/^ *DEVELOPMENT_TEAM: *"?([A-Z0-9]+)"?$/\1/p' project.yml | head -1)
 out=build/release
 dmg=$out/Instant-$version.dmg
 
