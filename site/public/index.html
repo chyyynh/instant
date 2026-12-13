@@ -12,7 +12,7 @@
   <meta property="og:url" content="https://instantcaptions.app/">
   <meta property="og:title" content="Instant：即時語音翻譯字幕">
   <meta property="og:description" content="聽見外語，讀成中文。影片、會議、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
-  <meta property="og:image" content="https://instantcaptions.app/images/chat.png">
+  <meta property="og:image" content="https://instantcaptions.app/images/study.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ff453a'/%3E%3C/svg%3E">
   <style>
@@ -355,6 +355,111 @@
         #121216;
     }
 
+    /* ---------- AI: an AI app asking Instant while it listens ---------- */
+
+    .ai-demo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+      gap: 1rem;
+      align-items: stretch;
+      margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
+    }
+    .pane {
+      background: var(--surface);
+      border-radius: 1.5rem;
+      padding: 1.25rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+    .pane-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+    .pane-head strong { color: var(--text); font-weight: 600; }
+    .pane-head .live {
+      margin-inline-start: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--green);
+      font-weight: 600;
+    }
+    .pane-head .live::before {
+      content: "";
+      inline-size: 0.5rem;
+      block-size: 0.5rem;
+      border-radius: 50%;
+      background: currentColor;
+      @media (prefers-reduced-motion: no-preference) {
+        animation: pulse 1.6s ease-in-out infinite;
+      }
+    }
+    @keyframes pulse { 50% { opacity: 0.35; } }
+
+    .cap .tr { font-weight: 650; font-size: 1.0625rem; line-height: 1.35; }
+    .cap .src { color: var(--muted); font-size: 0.9375rem; }
+    .cap.old { opacity: 0.5; }
+    .heard {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding: 0.6rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9375rem;
+    }
+    .heard .wave i { background: var(--green); }
+
+    .ask {
+      align-self: flex-end;
+      max-inline-size: 85%;
+      background: var(--text);
+      color: var(--bg);
+      border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
+      padding: 0.6rem 0.95rem;
+    }
+    .tool {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+    }
+    .tool code { font-size: 0.8125rem; }
+    .answer { margin: 0; }
+    .answer ul { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; }
+    .answer li::marker { color: var(--muted); }
+
+    .uses {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 1rem;
+    }
+    .use { border-top: 2px solid var(--line); padding-top: 1rem; }
+    .use h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; }
+    .use p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+    .setup {
+      margin: clamp(2rem, 1.5rem + 2vw, 3rem) 0 0;
+      padding: 1rem 1.25rem;
+      border-radius: 1rem;
+      background: var(--surface);
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    .setup code { white-space: pre; }
+    .setup-note { color: var(--muted); font-size: 0.875rem; margin: 0.75rem 0 0; }
+
     .privacy {
       color-scheme: dark;
       color: #f5f5f7;
@@ -464,6 +569,7 @@
       <a class="brand" href="./"><span class="dot" aria-hidden="true"></span>Instant</a>
       <nav aria-label="主要">
         <a class="optional" href="#features">功能</a>
+        <a class="optional" href="#ai">AI</a>
         <a class="optional" href="#privacy">隱私</a>
         <a class="optional" href="#faq">常見問題</a>
         <a href="https://github.com/chyyynh/instant">GitHub</a>
@@ -577,26 +683,60 @@
             </picture>
           </figure>
         </div>
+      </div>
+    </section>
 
-        <div class="feature">
-          <div class="feature-text reveal">
-            <p class="eyebrow">邊聽邊問</p>
-            <h2>聽不懂的地方，問 Claude</h2>
-            <p>剛剛在講什麼？有沒有聽錯？我該怎麼回應？按一下就問，Claude 讀過到目前為止的逐字稿，用三到五個重點回答，瞄一眼就能繼續聽。</p>
-            <ul class="points">
-              <li>指出可能聽錯或翻錯的地方</li>
-              <li>每個問題都標出問在哪一句，點一下就跳回去</li>
-              <li>使用你自己的 Anthropic API key</li>
-            </ul>
-          </div>
-          <figure class="shot reveal">
-            <picture>
-              <source type="image/avif" srcset="images/chat.avif 1x, images/chat-2x.avif 2x">
-              <img src="images/chat.png" width="880" height="720" loading="lazy"
-                   alt="主視窗：左邊是日文對話的中文字幕，右邊是 Claude 整理的重點和建議的回應。">
-            </picture>
-          </figure>
+    <section class="section" id="ai" aria-labelledby="ai-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">接上你的 AI</p>
+          <h2 id="ai-title">邊聽邊問，<br>AI 讀得到正在說的話</h2>
+          <p>剛剛他說了什麼？我有沒有聽錯？該怎麼回？在你平常用的 AI app 裡直接問。它會向 Instant 拿字幕，連還在聽的這一場也是即時的，問完繼續聽。</p>
         </div>
+
+        <div class="ai-demo reveal" role="group" aria-label="示範：在 AI app 裡問正在聽的會議">
+          <div class="pane">
+            <div class="pane-head"><strong>Instant</strong><span>日本語 → 中文</span><span class="live">聆聽中</span></div>
+            <div class="cap old"><div class="tr">佐藤，昨天的事你最後有聯絡對方嗎？</div><div class="src">佐藤さん、昨日の件、結局先方には連絡したんですか。</div></div>
+            <div class="cap old"><div class="tr">不，還沒有。最近有點手忙腳亂。</div><div class="src">いや、まだです。ちょっとバタバタしてて。</div></div>
+            <div class="cap"><div class="tr">那今天之內可以拜託你嗎？</div><div class="src">じゃあ今日中にお願いできますか。</div></div>
+            <div class="heard" aria-hidden="true"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>正直厳しいですね…</div>
+          </div>
+          <div class="pane">
+            <div class="pane-head"><strong>你的 AI app</strong></div>
+            <div class="ask">他們剛剛在講什麼？佐藤答應了嗎？</div>
+            <div class="tool">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+              讀取 Instant 正在聽的字幕
+            </div>
+            <div class="answer">
+              <p>在追一件「昨天的事」：</p>
+              <ul>
+                <li>佐藤<strong>還沒聯絡</strong>對方，說最近很忙。</li>
+                <li>對方要他<strong>今天之內</strong>處理。</li>
+                <li>佐藤正在回答「老實說有點難」，看起來<strong>還沒答應</strong>。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="uses">
+          <div class="use reveal">
+            <h3>正在聽的，即時</h3>
+            <p>不用等聽完。最新的字幕，連還在辨識的那句，AI 都拿得到。</p>
+          </div>
+          <div class="use reveal">
+            <h3>聽過的，都找得到</h3>
+            <p>「上週那場會議誰負責報價？」AI 會搜尋你所有的聆聽紀錄。</p>
+          </div>
+          <div class="use reveal">
+            <h3>用你已經在用的 AI</h3>
+            <p>Claude Desktop、Claude Code、Codex、Cursor、LM Studio，任何支援 MCP 的 app。</p>
+          </div>
+        </div>
+
+        <pre class="setup reveal"><code>claude mcp add instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp</code></pre>
+        <p class="setup-note">以 Claude Code 為例。其他 app 的設定在 Instant 的「設定 › AI」，拷貝貼上就好。目前只有 Mac 版。</p>
       </div>
     </section>
 
@@ -610,7 +750,7 @@
         <div class="facts">
           <div class="fact reveal"><strong>裝置上辨識與翻譯</strong><span>Apple SpeechAnalyzer 和 Translation，不需要網路帳號。</span></div>
           <div class="fact reveal"><strong>雲端辨識是選項</strong><span>想更準可以接 Soniox 或 ElevenLabs，用你自己的 key，聲音才會上傳。</span></div>
-          <div class="fact reveal"><strong>問 Claude 只送文字</strong><span>只有你提問時，才把逐字稿文字送給 Anthropic。</span></div>
+          <div class="fact reveal"><strong>Instant 不連 AI</strong><span>只有你接上的 AI app 讀得到字幕文字，聲音不會交給它。用本機模型，就完全不出這台 Mac。</span></div>
           <div class="fact reveal"><strong>紀錄存在本機</strong><span>錄音和字幕只存在你的裝置上，刪除就消失。</span></div>
         </div>
       </div>
@@ -625,7 +765,11 @@
         </details>
         <details>
           <summary>要錢嗎？</summary>
-          <p>Instant 免費、開源（Apache 2.0）。只有你選擇使用雲端辨識或 Claude 時，才需要那些服務自己的 API key，費用由服務商向你收取。</p>
+          <p>Instant 免費、開源（Apache 2.0）。只有你選擇使用雲端辨識時，才需要那些服務自己的 API key，費用由服務商向你收取。接上的 AI app 照它自己的方式計費。</p>
+        </details>
+        <details>
+          <summary>可以接哪些 AI？</summary>
+          <p>支援 MCP 的 app 都可以，例如 Claude Desktop、Claude Code、Codex、Cursor、LM Studio。Instant 裡附了一個小程式 instant-mcp，AI app 透過它讀你的聆聽紀錄和正在聽的字幕，只讀不改，也不開任何網路連接埠。設定方式在 Instant 的「設定 › AI」。</p>
         </details>
         <details>
           <summary>為什麼要「螢幕與系統錄音」權限？</summary>
