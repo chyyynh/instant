@@ -6,38 +6,36 @@
   <meta name="text-scale" content="scale">
   <meta name="color-scheme" content="light dark">
   <title>Instant：即時語音翻譯字幕，給 Mac 和 iPhone</title>
-  <meta name="description" content="聽見外語，讀成中文。會議、影片、身邊的對話即時變成雙語字幕，在裝置上處理。開源、免費。">
+  <meta name="description" content="聽見外語，讀成中文。影片、會議、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
   <link rel="canonical" href="https://instantcaptions.app/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://instantcaptions.app/">
   <meta property="og:title" content="Instant：即時語音翻譯字幕">
-  <meta property="og:description" content="聽見外語，讀成中文。會議、影片、身邊的對話即時變成雙語字幕，在裝置上處理。開源、免費。">
+  <meta property="og:description" content="聽見外語，讀成中文。影片、會議、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
   <meta property="og:image" content="https://instantcaptions.app/images/chat.png">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%23ff453a'/%3E%3C/svg%3E">
   <style>
     :root {
       color-scheme: light dark;
 
-      --bg-light: #fbfbfd;
-      --bg-dark: #111113;
-      --surface-light: #f0f0f3;
-      --surface-dark: #1c1c1f;
-      --text-light: #1d1d1f;
-      --text-dark: #f5f5f7;
-      --muted-light: #5f5f66;
-      --muted-dark: #a1a1a8;
-      --line-light: #e2e2e6;
-      --line-dark: #2c2c30;
-      /* The app's start button red, darker in light mode for contrast with white text. */
-      --accent-light: #d62d20;
-      --accent-dark: #ff5a4e;
+      --bg-light: #fbfbfd;       --bg-dark: #0b0b0d;
+      --surface-light: #f2f2f5;  --surface-dark: #18181b;
+      --text-light: #1d1d1f;     --text-dark: #f5f5f7;
+      --muted-light: #5f5f66;    --muted-dark: #a1a1a8;
+      --line-light: #e3e3e8;     --line-dark: #26262b;
+      /* The app's start button red; darker in light mode so white text on it stays readable. */
+      --red-light: #d62d20;      --red-dark: #ff453a;
+      /* The listening waveform's green. */
+      --green-light: #1f9d47;    --green-dark: #30d158;
 
       --bg: var(--bg-light);
       --surface: var(--surface-light);
       --text: var(--text-light);
       --muted: var(--muted-light);
       --line: var(--line-light);
-      --accent: var(--accent-light);
+      --red: var(--red-light);
+      --green: var(--green-light);
 
       @media (prefers-color-scheme: dark) {
         --bg: var(--bg-dark);
@@ -45,7 +43,8 @@
         --text: var(--text-dark);
         --muted: var(--muted-dark);
         --line: var(--line-dark);
-        --accent: var(--accent-dark);
+        --red: var(--red-dark);
+        --green: var(--green-dark);
       }
 
       @supports (color: light-dark(white, black)) {
@@ -54,8 +53,11 @@
         --text: light-dark(var(--text-light), var(--text-dark));
         --muted: light-dark(var(--muted-light), var(--muted-dark));
         --line: light-dark(var(--line-light), var(--line-dark));
-        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --red: light-dark(var(--red-light), var(--red-dark));
+        --green: light-dark(var(--green-light), var(--green-dark));
       }
+
+      accent-color: var(--red);
     }
 
     * { box-sizing: border-box; }
@@ -64,271 +66,713 @@
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-family: system-ui, -apple-system, "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
     a { color: inherit; }
-
-    .wrap {
-      width: min(100% - 3rem, 68rem);
-      margin-inline: auto;
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
     }
+    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 4px; }
+    img { display: block; max-width: 100%; height: auto; }
 
-    header {
+    .wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
+
+    h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+    p { text-wrap: pretty; }
+
+    /* ---------- Header ---------- */
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      color-scheme: dark;
+      color: #f5f5f7;
+      background: rgb(11 11 13 / 0.72);
+      backdrop-filter: saturate(1.6) blur(20px);
+      -webkit-backdrop-filter: saturate(1.6) blur(20px);
+      border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    }
+    .site-header .wrap {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-block: 1.25rem;
+      gap: 1.5rem;
+      min-height: 3.5rem;
     }
-
     .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
       font-weight: 700;
-      font-size: 1.125rem;
+      font-size: 1.0625rem;
       text-decoration: none;
-      letter-spacing: 0.01em;
+      margin-inline-end: auto;
     }
+    .dot {
+      inline-size: 0.75em;
+      block-size: 0.75em;
+      border-radius: 50%;
+      background: #ff453a;
+      box-shadow: 0 0 0 0.2em rgb(255 69 58 / 0.25);
+    }
+    .site-header nav { display: flex; gap: 1.5rem; font-size: 0.875rem; }
+    .site-header nav a { color: rgb(245 245 247 / 0.72); text-decoration: none; }
+    .site-header nav a:hover { color: #fff; }
+    @media (width < 40em) { .site-header nav .optional { display: none; } }
 
-    nav a {
-      color: var(--muted);
-      text-decoration: none;
-      margin-inline-start: 1.5rem;
-    }
-    nav a:hover { color: var(--text); }
-
-    .hero {
-      text-align: center;
-      padding-block: clamp(3rem, 2rem + 4vw, 6rem) 3rem;
-    }
-
-    h1 {
-      font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
-      line-height: 1.15;
-      letter-spacing: -0.01em;
-      margin: 0 0 1rem;
-      text-wrap: balance;
-    }
-
-    .lede {
-      font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
-      color: var(--muted);
-      max-width: 36em;
-      margin: 0 auto 2rem;
-      text-wrap: pretty;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      justify-content: center;
-    }
+    /* ---------- Buttons ---------- */
 
     .button {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.75rem 1.5rem;
+      padding: 0.8rem 1.6rem;
       border-radius: 999px;
       font-weight: 600;
       text-decoration: none;
       border: 1px solid var(--line);
-      transition: transform 0.15s ease;
+      transition: background-color 0.15s, border-color 0.15s;
     }
-    .button:hover { transform: translateY(-1px); }
-    .button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .button.primary {
-      background: var(--accent);
-      border-color: transparent;
-      color: #fff;
-    }
-    @media (prefers-color-scheme: dark) {
-      .button.primary { color: #1a0300; }
-    }
+    .button:hover { border-color: var(--muted); }
+    .button.primary { background: var(--red); border-color: transparent; color: #fff; }
+    .button.primary:hover { background: color-mix(in oklab, var(--red), black 12%); }
+    .button.small { padding: 0.4rem 1rem; font-size: 0.875rem; }
+    .button svg { inline-size: 1.1em; block-size: 1.1em; flex-shrink: 0; }
 
-    .fineprint {
-      color: var(--muted);
+    /* ---------- Hero (always dark, like a screening room) ---------- */
+
+    .hero {
+      color-scheme: dark;
+      color: #f5f5f7;
+      background: #0b0b0d;
+      padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) clamp(3rem, 2rem + 4vw, 5rem);
+      text-align: center;
+      overflow: clip;
+    }
+    .hero .button { border-color: rgb(255 255 255 / 0.2); }
+    .hero .button.primary { background: #ff453a; color: #1a0300; }
+    .hero .button.primary:hover { background: #ff6157; }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 1.5rem + 4.5vw, 5rem);
+      line-height: 1.08;
+      margin: 0 0 1.25rem;
+    }
+    .hero h1 .soft { color: rgb(245 245 247 / 0.55); }
+    .lede {
+      font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+      color: rgb(245 245 247 / 0.7);
+      max-width: 34em;
+      margin: 0 auto 2.25rem;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
+    .fineprint { color: rgb(245 245 247 / 0.5); font-size: 0.875rem; margin: 1rem 0 0; }
+
+    /* The demo: a "video" with the floating captions over it. */
+    .stage {
+      position: relative;
+      max-width: 60rem;
+      margin: clamp(3rem, 2rem + 4vw, 5rem) auto 0;
+      /* A set width keeps min-block-size from widening it to hold the ratio. */
+      inline-size: 100%;
+      aspect-ratio: 16 / 9;
+      /* Phones: tall enough for the language buttons above the captions. */
+      min-block-size: 22rem;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background:
+        radial-gradient(60% 80% at 20% 30%, #3b2a5c 0%, transparent 60%),
+        radial-gradient(50% 70% at 80% 20%, #1f4b5e 0%, transparent 60%),
+        radial-gradient(70% 60% at 60% 90%, #5c2f22 0%, transparent 65%),
+        #141418;
+      box-shadow: 0 2rem 6rem rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.06);
+      text-align: start;
+    }
+    .stage::before {
+      /* Soft shapes, like an out-of-focus scene behind the subtitles. */
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background:
+        radial-gradient(18% 26% at 34% 48%, rgb(255 214 170 / 0.22), transparent 70%),
+        radial-gradient(14% 22% at 64% 42%, rgb(170 210 255 / 0.18), transparent 70%);
+      filter: blur(8px);
+      @media (prefers-reduced-motion: no-preference) {
+        animation: drift 18s ease-in-out infinite alternate;
+      }
+    }
+    @keyframes drift { to { translate: 4% -3%; } }
+
+    .stage-chrome {
+      position: absolute;
+      inset-block-start: 1rem;
+      inset-inline: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: rgb(245 245 247 / 0.55);
+    }
+    .langs { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+    .langs button, .pause {
+      font: inherit;
+      color: inherit;
+      background: rgb(255 255 255 / 0.06);
+      border: 1px solid rgb(255 255 255 / 0.1);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      cursor: pointer;
+    }
+    .pause { flex-shrink: 0; }
+    .langs button[aria-pressed="true"] { background: rgb(255 255 255 / 0.18); color: #fff; }
+    .langs button:hover, .pause:hover { color: #fff; }
+
+    .captions {
+      position: absolute;
+      inset-inline: clamp(0.75rem, 4%, 2.5rem);
+      inset-block-end: clamp(0.75rem, 5%, 2.5rem);
+      padding: clamp(0.75rem, 0.5rem + 1vw, 1.25rem) clamp(1rem, 0.75rem + 1vw, 1.5rem);
+      border-radius: 1.25rem;
+      background: rgb(30 30 34 / 0.62);
+      backdrop-filter: blur(24px) saturate(1.4);
+      -webkit-backdrop-filter: blur(24px) saturate(1.4);
+      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 1rem 3rem rgb(0 0 0 / 0.4);
+      font-size: clamp(0.8125rem, 0.6rem + 0.9vw, 1.125rem);
+    }
+    .captions-head {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75em;
+      color: rgb(245 245 247 / 0.6);
+      margin-bottom: 0.4em;
+    }
+    .wave { display: inline-flex; gap: 2px; align-items: center; block-size: 1em; }
+    .wave i {
+      inline-size: 2px;
+      block-size: 40%;
+      border-radius: 1px;
+      background: #30d158;
+      @media (prefers-reduced-motion: no-preference) {
+        animation: level 0.9s ease-in-out infinite alternate;
+      }
+    }
+    .wave i:nth-child(2) { animation-delay: -0.3s; block-size: 80%; }
+    .wave i:nth-child(3) { animation-delay: -0.6s; block-size: 60%; }
+    .wave i:nth-child(4) { animation-delay: -0.15s; block-size: 90%; }
+    .wave i:nth-child(5) { animation-delay: -0.45s; block-size: 50%; }
+    @keyframes level { from { scale: 1 0.35; } }
+
+    .line .tr { font-size: 1.45em; font-weight: 650; line-height: 1.3; }
+    .line .src { color: rgb(245 245 247 / 0.6); line-height: 1.4; }
+    .line.prev { opacity: 0.45; margin-bottom: 0.5em; }
+    .line.prev .tr { font-size: 1.15em; }
+    .pending { color: rgb(245 245 247 / 0.85); min-block-size: 1.4em; margin-top: 0.4em; }
+    .pending:empty { display: none; }
+    .line.now .tr {
+      @media (prefers-reduced-motion: no-preference) {
+        animation: appear 0.35s ease-out;
+      }
+    }
+    @keyframes appear { from { opacity: 0; translate: 0 0.3em; } }
+
+    /* ---------- Sections ---------- */
+
+    section { scroll-margin-top: 4rem; }
+    .section { padding-block: clamp(4rem, 2.5rem + 5vw, 7rem); }
+    .section + .section { border-top: 1px solid var(--line); }
+
+    .eyebrow {
+      color: var(--red);
+      font-weight: 600;
       font-size: 0.875rem;
-      margin-top: 1rem;
+      letter-spacing: 0.04em;
+      margin: 0 0 0.5rem;
     }
+    h2 {
+      font-size: clamp(1.875rem, 1.25rem + 2.25vw, 3rem);
+      line-height: 1.15;
+      margin: 0 0 1rem;
+    }
+    .intro { max-width: 40rem; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
+    .intro p, .feature-text p { color: var(--muted); margin: 0 0 1rem; font-size: 1.0625rem; }
 
-    .shot img {
-      display: block;
-      width: 100%;
-      height: auto;
-      filter: drop-shadow(0 1.5rem 3rem rgb(0 0 0 / 0.18));
+    .ways {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 1rem;
     }
-
-    .hero .shot {
-      max-width: 55rem;
-      margin: 3.5rem auto 0;
+    .way {
+      background: var(--surface);
+      border-radius: 1.5rem;
+      padding: 1.75rem;
     }
+    .way svg { inline-size: 2rem; block-size: 2rem; color: var(--red); margin-bottom: 1rem; }
+    .way h3 { margin: 0 0 0.5rem; font-size: 1.1875rem; }
+    .way p { margin: 0; color: var(--muted); }
 
     .feature {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-      gap: clamp(2rem, 1rem + 3vw, 4rem);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+      gap: clamp(2rem, 1rem + 4vw, 5rem);
       align-items: center;
-      padding-block: clamp(3rem, 2rem + 4vw, 6rem);
-      border-top: 1px solid var(--line);
+    }
+    .feature + .feature { margin-top: clamp(4rem, 3rem + 5vw, 8rem); }
+    .feature-text h2 { font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.375rem); }
+    .feature .shot img { filter: drop-shadow(0 1.5rem 3rem rgb(0 0 0 / 0.22)); }
+    @media (width >= 52em) {
+      .feature.flip .shot { order: -1; }
+    }
+    .points { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; }
+    .points li { display: flex; gap: 0.6rem; color: var(--muted); }
+    .points li::before {
+      content: "";
+      flex-shrink: 0;
+      inline-size: 0.45rem;
+      block-size: 0.45rem;
+      margin-top: 0.6em;
+      border-radius: 50%;
+      background: var(--green);
     }
 
-    .feature h2 {
-      font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem);
-      line-height: 1.25;
-      margin: 0 0 1rem;
-      text-wrap: balance;
+    /* The floating captions shown over a dimmed desktop. */
+    .overlay-scene {
+      color-scheme: dark;
+      border-radius: 1.25rem;
+      padding: clamp(1.5rem, 1rem + 4vw, 4rem) clamp(1rem, 0.5rem + 3vw, 3rem);
+      background:
+        radial-gradient(70% 90% at 30% 20%, #2b3d5c, transparent 70%),
+        radial-gradient(60% 80% at 80% 80%, #4a2a3a, transparent 70%),
+        #121216;
     }
 
-    .feature p { color: var(--muted); margin: 0 0 1rem; }
-
-    .eyebrow {
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 0.875rem;
-      letter-spacing: 0.05em;
-      margin-bottom: 0.5rem;
+    .privacy {
+      color-scheme: dark;
+      color: #f5f5f7;
+      /* A faint red and green glow, the app's record and listening colors, so the band stands
+         apart from the page in dark mode too. */
+      background:
+        radial-gradient(50% 60% at 20% 0%, rgb(255 69 58 / 0.16), transparent 70%),
+        radial-gradient(50% 60% at 85% 100%, rgb(48 209 88 / 0.12), transparent 70%),
+        #111114;
+      text-align: center;
     }
-
-    .grid {
+    .section.privacy + .section { border-top: 0; }
+    .privacy h2 { font-size: clamp(2rem, 1.25rem + 3vw, 3.5rem); margin-bottom: 1.5rem; }
+    .privacy .intro { margin-inline: auto; }
+    .privacy .intro p { color: rgb(245 245 247 / 0.65); }
+    .facts {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
       gap: 1rem;
-      padding-block: 1rem clamp(3rem, 2rem + 4vw, 6rem);
+      text-align: start;
     }
-
-    .grid.tight { padding: 0; }
-
-    .card {
-      background: var(--surface);
+    .fact {
+      border: 1px solid rgb(255 255 255 / 0.1);
       border-radius: 1.25rem;
       padding: 1.5rem;
     }
-    .card h3 { margin: 0 0 0.5rem; font-size: 1.0625rem; }
-    .card p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+    .fact strong { display: block; margin-bottom: 0.4rem; }
+    .fact span { color: rgb(245 245 247 / 0.6); font-size: 0.9375rem; }
 
-    .closing {
-      text-align: center;
-      padding-block: clamp(3rem, 2rem + 4vw, 5rem);
-      border-top: 1px solid var(--line);
+    /* ---------- FAQ ---------- */
+
+    .faq { max-width: 46rem; }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.75ch;
+      padding-block: 1.1rem;
+      font-weight: 600;
+      font-size: 1.0625rem;
+      cursor: pointer;
+
+      &::-webkit-details-marker { display: none; }
+      &::before {
+        content: "";
+        flex-shrink: 0;
+        inline-size: 0.6em;
+        block-size: 0.6em;
+        border-inline-end: 2px solid currentColor;
+        border-block-end: 2px solid currentColor;
+        rotate: -45deg;
+        margin-inline-end: 0.2em;
+      }
+      details[open] > &::before { rotate: 45deg; }
+      @media (prefers-reduced-motion: no-preference) {
+        &::before { transition: rotate 0.2s; }
+      }
     }
-    .closing h2 { font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem); margin: 0 0 1.5rem; }
+    .faq details p { margin: 0 0 1.25rem; padding-inline-start: 1.6em; color: var(--muted); }
+    .faq details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    .faq details:not([open])::details-content { block-size: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .faq details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.3s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    /* ---------- Closing & footer ---------- */
+
+    .closing { text-align: center; }
+    .closing h2 { margin-bottom: 1.75rem; }
+    .closing .fineprint { color: var(--muted); }
 
     footer {
       border-top: 1px solid var(--line);
       color: var(--muted);
       font-size: 0.875rem;
-      padding-block: 2rem;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.5rem 1.5rem;
-      justify-content: space-between;
+      padding-block: 2rem 3rem;
     }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
     footer a { color: var(--muted); }
+
+    /* Sections rise in as they scroll into view; decorative, so no fallback. */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        @keyframes rise { from { opacity: 0; translate: 0 2rem; } }
+        .reveal {
+          animation: rise auto ease-out backwards;
+          animation-timeline: view();
+          animation-range: entry 0% entry 60%;
+        }
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <a class="brand" href="./">Instant</a>
-      <nav aria-label="外部連結">
-        <a href="https://github.com/chyyynh/instant/releases">版本紀錄</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><span class="dot" aria-hidden="true"></span>Instant</a>
+      <nav aria-label="主要">
+        <a class="optional" href="#features">功能</a>
+        <a class="optional" href="#privacy">隱私</a>
+        <a class="optional" href="#faq">常見問題</a>
         <a href="https://github.com/chyyynh/instant">GitHub</a>
       </nav>
-    </header>
+      <a class="button primary small" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg">下載</a>
+    </div>
+  </header>
 
-    <main>
-      <section class="hero">
-        <h1>聽見外語，讀成中文。</h1>
-        <p class="lede">即時語音翻譯字幕，給 Mac 和 iPhone。會議、影片、身邊的對話，一邊說一邊變成雙語字幕，辨識和翻譯都在你的裝置上完成。</p>
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>聽見外語，<br><span class="soft">讀成</span>中文。</h1>
+        <p class="lede">影片、會議、身邊的對話，一邊說一邊變成雙語字幕。辨識和翻譯都在你的 Mac 和 iPhone 上完成。</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg">下載 Mac 版</a>
+          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+            下載 Mac 版
+          </a>
           <a class="button" href="https://github.com/chyyynh/instant">查看原始碼</a>
         </div>
-        <p class="fineprint">免費開源 · 需要 macOS 26 以上 · 已通過 Apple 公證</p>
-        <figure class="shot">
-          <picture>
-            <source type="image/avif" srcset="images/chat.avif 1x, images/chat-2x.avif 2x">
-            <img src="images/chat.png" width="880" height="720" fetchpriority="high"
-                 alt="Instant 的主視窗：左邊是日文對話的中文字幕，每句下面附日文原文；右邊是 Claude 整理的重點和建議的回應。">
-          </picture>
-        </figure>
-      </section>
+        <p class="fineprint">免費開源 · macOS 26 以上 · 已通過 Apple 公證</p>
 
-      <section class="feature">
-        <div>
-          <p class="eyebrow">浮動字幕</p>
-          <h2>任何 app 的聲音，都有字幕</h2>
-          <p>看 YouTube、日劇或開線上會議時，Instant 直接聽 Mac 播出的聲音，字幕浮在所有視窗上方，連全螢幕影片也一樣。點字幕不會搶走焦點，影片照常播放。</p>
-          <p>在 iPhone 上，把手機放在說話的人旁邊就好。</p>
-        </div>
-        <figure class="shot">
-          <picture>
-            <source type="image/avif" srcset="images/overlay.avif 1x, images/overlay-2x.avif 2x">
-            <img src="images/overlay.png" width="640" height="167" loading="lazy"
-                 alt="浮動字幕面板：深色的半透明條，顯示最近兩句中文翻譯和日文原文，以及正在說的話。">
-          </picture>
-        </figure>
-      </section>
-
-      <section class="feature">
-        <figure class="shot">
-          <picture>
-            <source type="image/avif" srcset="images/study.avif 1x, images/study-2x.avif 2x">
-            <img src="images/study.png" width="880" height="720" loading="lazy"
-                 alt="學習版面：日文原文放大在上、標有振假名，中文翻譯小字在下。">
-          </picture>
-        </figure>
-        <div>
-          <p class="eyebrow">學語言</p>
-          <h2>原文在上，振假名也有</h2>
-          <p>想學的人可以讓原文當主角：日文放大在上，漢字標上讀音，翻譯縮小放在下面。真實的對話和影片，就是最好的教材。</p>
-          <p>聽完可以從任何一句重新播放，放慢到 0.75 倍，一句一句聽懂。</p>
-        </div>
-      </section>
-
-      <section class="feature">
-        <div>
-          <p class="eyebrow">邊聽邊問</p>
-          <h2>聽不懂的地方，問 Claude</h2>
-          <p>剛剛在講什麼？有沒有聽錯？我該怎麼回應？一鍵提問，Claude 會讀到目前為止的逐字稿，給你三到五個重點，方便瞄一眼就繼續聽。</p>
-          <p>使用你自己的 Anthropic API key。只有提問時會送出文字逐字稿，聲音不會上傳。</p>
-        </div>
-        <div class="grid tight">
-          <div class="card">
-            <h3>裝置上處理</h3>
-            <p>預設用 Apple 的語音辨識和翻譯，聲音不離開你的 Mac 或 iPhone。</p>
+        <div class="stage" role="group" aria-label="即時字幕示範">
+          <div class="stage-chrome">
+            <div class="langs" role="group" aria-label="示範的語言">
+              <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
+              <button type="button" data-lang="en" aria-pressed="false">English</button>
+              <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+              <button type="button" data-lang="es" aria-pressed="false">Español</button>
+            </div>
+            <button type="button" class="pause" hidden>暫停</button>
           </div>
-          <div class="card">
-            <h3>錄音與紀錄</h3>
-            <p>字幕、錄音和 Claude 的對話可以存起來，之後搜尋、回放、匯出。</p>
-          </div>
-          <div class="card">
-            <h3>雲端辨識（可選）</h3>
-            <p>需要更準時，可以接 Soniox 或 ElevenLabs，用你自己的 key。</p>
-          </div>
-          <div class="card">
-            <h3>開源</h3>
-            <p>Apache 2.0 授權，原生 SwiftUI 打造，程式碼都在 GitHub 上。</p>
+          <!-- The changing captions are decorative: screen readers get one complete example instead. -->
+          <p class="visually-hidden">
+            示範：日文「来週の会議、少し早めに始めてもいいですか。」即時顯示為中文字幕「下週的會議可以早一點開始嗎？」
+          </p>
+          <div class="captions" aria-hidden="true">
+            <div class="captions-head"><span class="pair">日本語 → 中文</span><span class="wave"><i></i><i></i><i></i><i></i><i></i></span></div>
+            <div class="line prev"><div class="tr">資料今天之內會寄給你。</div><div class="src">資料は今日中に送りますね。</div></div>
+            <div class="line now"><div class="tr">下週的會議可以早一點開始嗎？</div><div class="src">来週の会議、少し早めに始めてもいいですか。</div></div>
+            <div class="pending"></div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="closing">
-        <h2>下次聽不懂時，打開 Instant。</h2>
+    <section class="section" aria-labelledby="ways-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">三種聽法</p>
+          <h2 id="ways-title">哪裡有聲音，哪裡就有字幕</h2>
+        </div>
+        <div class="ways">
+          <div class="way reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            <h3>Mac 播出的聲音</h3>
+            <p>YouTube、日劇、Podcast、線上會議。任何 app 發出的聲音都能翻，不用另外接線。</p>
+          </div>
+          <div class="way reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <h3>身邊的對話</h3>
+            <p>開會、上課、旅行時，用麥克風聽身邊的人說話，字幕馬上出現。</p>
+          </div>
+          <div class="way reveal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+            <h3>放在口袋的 iPhone</h3>
+            <p>同一個 app 也有 iPhone 版，把手機放在說話的人旁邊就好。（目前需要自行安裝，見常見問題）</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-label="功能">
+      <div class="wrap">
+        <div class="feature">
+          <div class="feature-text reveal">
+            <p class="eyebrow">浮動字幕</p>
+            <h2>字幕浮在所有視窗上，連全螢幕也是</h2>
+            <p>看影片時不用切換視窗。字幕條固定在畫面上方，拖到哪裡都行，點它也不會搶走影片的焦點。</p>
+            <ul class="points">
+              <li>前一句淡淡留著，跟上對話不漏句</li>
+              <li>可以只顯示翻譯，或同時看原文</li>
+              <li>選單列也能一鍵開始、停止</li>
+            </ul>
+          </div>
+          <figure class="shot overlay-scene reveal">
+            <picture>
+              <source type="image/avif" srcset="images/overlay.avif 1x, images/overlay-2x.avif 2x">
+              <img src="images/overlay.png" width="640" height="167" loading="lazy"
+                   alt="浮動字幕面板：深色半透明的字幕條，顯示最近兩句中文翻譯和日文原文，以及正在說的話。">
+            </picture>
+          </figure>
+        </div>
+
+        <div class="feature flip">
+          <div class="feature-text reveal">
+            <p class="eyebrow">學語言</p>
+            <h2>原文放大，讀音標上</h2>
+            <p>想學的人可以讓原文當主角：原文放大在上，翻譯縮小在下，日文漢字還會標上振假名。你每天在看的影片和會議，就是最好的教材。</p>
+            <ul class="points">
+              <li>停止後點任何一句，就從那裡重播</li>
+              <li>放慢到 0.75 倍，一句一句聽懂</li>
+              <li>字幕和錄音存成紀錄，隨時搜尋、回顧</li>
+            </ul>
+          </div>
+          <figure class="shot reveal">
+            <picture>
+              <source type="image/avif" srcset="images/study.avif 1x, images/study-2x.avif 2x">
+              <img src="images/study.png" width="880" height="720" loading="lazy"
+                   alt="學習版面：日文原文放大在上、漢字標有振假名，中文翻譯小字在下。">
+            </picture>
+          </figure>
+        </div>
+
+        <div class="feature">
+          <div class="feature-text reveal">
+            <p class="eyebrow">邊聽邊問</p>
+            <h2>聽不懂的地方，問 Claude</h2>
+            <p>剛剛在講什麼？有沒有聽錯？我該怎麼回應？按一下就問，Claude 讀過到目前為止的逐字稿，用三到五個重點回答，瞄一眼就能繼續聽。</p>
+            <ul class="points">
+              <li>指出可能聽錯或翻錯的地方</li>
+              <li>每個問題都標出問在哪一句，點一下就跳回去</li>
+              <li>使用你自己的 Anthropic API key</li>
+            </ul>
+          </div>
+          <figure class="shot reveal">
+            <picture>
+              <source type="image/avif" srcset="images/chat.avif 1x, images/chat-2x.avif 2x">
+              <img src="images/chat.png" width="880" height="720" loading="lazy"
+                   alt="主視窗：左邊是日文對話的中文字幕，右邊是 Claude 整理的重點和建議的回應。">
+            </picture>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section privacy" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">隱私</p>
+          <h2 id="privacy-title">聲音不離開你的裝置。</h2>
+          <p>預設使用 Apple 內建的語音辨識和翻譯，全部在這台 Mac 或 iPhone 上處理。要不要用雲端，由你決定。</p>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><strong>裝置上辨識與翻譯</strong><span>Apple SpeechAnalyzer 和 Translation，不需要網路帳號。</span></div>
+          <div class="fact reveal"><strong>雲端辨識是選項</strong><span>想更準可以接 Soniox 或 ElevenLabs，用你自己的 key，聲音才會上傳。</span></div>
+          <div class="fact reveal"><strong>問 Claude 只送文字</strong><span>只有你提問時，才把逐字稿文字送給 Anthropic。</span></div>
+          <div class="fact reveal"><strong>紀錄存在本機</strong><span>錄音和字幕只存在你的裝置上，刪除就消失。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <h2 id="faq-title" class="reveal">常見問題</h2>
+        <details>
+          <summary>支援哪些語言？</summary>
+          <p>Apple 語音辨識和翻譯支援的語言都能選，例如英文、日文、韓文、西班牙文、法文、德文，翻成繁體中文或其他語言。目前在日文 → 繁體中文調校得最多，其他語言的斷句可能還不夠漂亮。</p>
+        </details>
+        <details>
+          <summary>要錢嗎？</summary>
+          <p>Instant 免費、開源（Apache 2.0）。只有你選擇使用雲端辨識或 Claude 時，才需要那些服務自己的 API key，費用由服務商向你收取。</p>
+        </details>
+        <details>
+          <summary>為什麼要「螢幕與系統錄音」權限？</summary>
+          <p>macOS 把「聽 Mac 播出的聲音」歸在這個權限底下。Instant 只擷取聲音，不會錄下你的螢幕畫面。只用麥克風的話，不需要這個權限。</p>
+        </details>
+        <details>
+          <summary>iPhone 版在哪裡下載？</summary>
+          <p>iPhone 版還沒上架 App Store，目前需要從原始碼自行用 Xcode 安裝，步驟在 <a href="https://github.com/chyyynh/instant#develop">GitHub 的 README</a>。</p>
+        </details>
+        <details>
+          <summary>錄別人說話可以嗎？</summary>
+          <p>即時字幕不需要錄音；錄音功能可以在設定裡關掉。要錄下對話時，請先取得對方的同意，並遵守當地法律。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section closing" aria-labelledby="closing-title">
+      <div class="wrap reveal">
+        <h2 id="closing-title">下次聽不懂的時候，<br>打開 Instant。</h2>
         <div class="actions">
           <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg">下載 Mac 版</a>
+          <a class="button" href="https://github.com/chyyynh/instant/releases">版本紀錄</a>
         </div>
-        <p class="fineprint">iPhone 版目前需要從原始碼自行 build（見 <a href="https://github.com/chyyynh/instant#develop">README</a>）。<br>
-          目前針對日文 → 繁體中文調校，其他語言依 Apple 支援的語言而定。</p>
-      </section>
-    </main>
+        <p class="fineprint">需要 macOS 26 以上。</p>
+      </div>
+    </section>
+  </main>
 
-    <footer>
+  <footer>
+    <div class="wrap">
       <span>Instant · Apache License 2.0</span>
-      <span><a href="https://github.com/chyyynh/instant">GitHub</a> · <a href="https://github.com/chyyynh/instant/blob/main/CHANGELOG.md">更新紀錄</a></span>
-    </footer>
-  </div>
+      <span><a href="https://github.com/chyyynh/instant">GitHub</a> · <a href="https://github.com/chyyynh/instant/blob/main/CHANGELOG.md">更新紀錄</a> · <a href="https://github.com/chyyynh/instant/issues">回報問題</a></span>
+    </div>
+  </footer>
+
+  <script>
+    // The hero demo: speech appears as it's recognized, then becomes a caption with its translation.
+    const demos = {
+      ja: { pair: "日本語 → 中文", lines: [
+        ["資料は今日中に送りますね。", "資料今天之內會寄給你。"],
+        ["来週の会議、少し早めに始めてもいいですか。", "下週的會議可以早一點開始嗎？"],
+        ["九時からなら大丈夫です。", "九點開始的話沒問題。"],
+      ]},
+      en: { pair: "English → 中文", lines: [
+        ["Let's push the launch to next Thursday.", "我們把發布延到下週四吧。"],
+        ["I'll send the notes right after this call.", "這通電話結束後我馬上把筆記寄出。"],
+        ["Does that work for everyone?", "大家這樣可以嗎？"],
+      ]},
+      ko: { pair: "한국어 → 中文", lines: [
+        ["오늘 회의는 여기까지 하겠습니다.", "今天的會議就到這裡。"],
+        ["자료는 내일 오전에 공유할게요.", "資料明天上午會分享出來。"],
+        ["질문 있으면 언제든 연락 주세요.", "有問題隨時跟我聯絡。"],
+      ]},
+      es: { pair: "Español → 中文", lines: [
+        ["¿Podemos repasar el presupuesto otra vez?", "我們可以再看一次預算嗎？"],
+        ["Te mando el enlace por correo.", "我用電子郵件把連結寄給你。"],
+        ["Perfecto, hablamos mañana.", "好，我們明天再聊。"],
+      ]},
+    };
+
+    const stage = document.querySelector(".stage");
+    const pairEl = stage.querySelector(".pair");
+    const prevEl = stage.querySelector(".line.prev");
+    const nowEl = stage.querySelector(".line.now");
+    const pendingEl = stage.querySelector(".pending");
+    const pauseButton = stage.querySelector(".pause");
+    const langButtons = stage.querySelectorAll(".langs button");
+    const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+    let lang = "ja";
+    let index = 1;
+    let timer;
+    let paused = false;
+
+    function setLine(el, [src, tr]) {
+      el.querySelector(".src").textContent = src;
+      el.querySelector(".tr").textContent = tr;
+    }
+
+    function show(language, at) {
+      const demo = demos[language];
+      pairEl.textContent = demo.pair;
+      // A language starts on its first line: nothing before it yet.
+      prevEl.hidden = at === 0;
+      if (at > 0) setLine(prevEl, demo.lines[at - 1]);
+      setLine(nowEl, demo.lines[at]);
+      pendingEl.textContent = "";
+      // Replay the caption's entrance.
+      nowEl.classList.remove("now");
+      void nowEl.offsetWidth;
+      nowEl.classList.add("now");
+    }
+
+    // Types the next line as recognized speech, then promotes it to a caption.
+    function step() {
+      const lines = demos[lang].lines;
+      const next = (index + 1) % lines.length;
+      const chars = [...segmenter.segment(lines[next][0])].map(s => s.segment);
+      let typed = 0;
+      const type = () => {
+        if (paused) return;
+        typed += 1;
+        pendingEl.textContent = chars.slice(0, typed).join("");
+        if (typed < chars.length) {
+          timer = setTimeout(type, lang === "ja" || lang === "ko" ? 110 : 55);
+        } else {
+          timer = setTimeout(() => {
+            index = next;
+            show(lang, index);
+            timer = setTimeout(index === lines.length - 1 ? nextLanguage : step, 2600);
+          }, 500);
+        }
+      };
+      timer = setTimeout(type, 400);
+    }
+
+    function nextLanguage() {
+      const order = Object.keys(demos);
+      select(order[(order.indexOf(lang) + 1) % order.length]);
+    }
+
+    function select(language) {
+      clearTimeout(timer);
+      lang = language;
+      index = 0;
+      langButtons.forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === language));
+      show(lang, index);
+      if (!paused) step();
+    }
+
+    langButtons.forEach(b => b.addEventListener("click", () => select(b.dataset.lang)));
+
+    // Plays only for people who haven't asked for less motion, and can always be paused.
+    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    function setPaused(value) {
+      paused = value;
+      pauseButton.textContent = paused ? "播放" : "暫停";
+      clearTimeout(timer);
+      if (!paused) step();
+    }
+    pauseButton.addEventListener("click", () => setPaused(!paused));
+    function applyMotion() {
+      pauseButton.hidden = !motion.matches;
+      setPaused(!motion.matches);
+    }
+    motion.addEventListener("change", applyMotion);
+    applyMotion();
+  </script>
 </body>
 </html>
