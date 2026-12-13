@@ -28,6 +28,9 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Instant
+        # The version lives in MARKETING_VERSION / CURRENT_PROJECT_VERSION below (script/version.sh).
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSApplicationCategoryType: public.app-category.productivity
         NSMicrophoneUsageDescription: Instant 需要麥克風來聽身邊的人說話並即時翻譯。
         NSSpeechRecognitionUsageDescription: Instant 在裝置上辨識語音，以便即時翻譯。
@@ -48,7 +51,7 @@ targets:
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "6.0"
-        # Personal Team (free Apple ID). Apple Development signing keeps the signature stable,
+        # The maintainer's Apple Developer Program team. Apple Development signing keeps the signature stable,
         # so macOS remembers microphone / screen-recording permission across builds.
         DEVELOPMENT_TEAM: W8Y5566YVP
         CODE_SIGN_STYLE: Automatic

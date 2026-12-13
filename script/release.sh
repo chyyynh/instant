@@ -1,0 +1,88 @@
+#!/bin/zsh
+# Builds the Mac app for direct download: Developer ID signed, notarized and stapled, in a DMG.
+#
+#   ./script/release.sh             # build/release/Instant-<version>.dmg
+#   ./script/release.sh --publish   # also publish it as GitHub release v<version>
+#
+# Needs, once per Mac:
+#   - A "Developer ID Application" certificate: Xcode › Settings › Accounts › Manage Certificates › +
+#   - Notary credentials in the keychain, saved under the profile name "instant":
+#       xcrun notarytool store-credentials instant --apple-id <Apple ID> --team-id <team>
+#     (it asks for an app-specific password from account.apple.com). NOTARY_PROFILE overrides the name.
+set -euo pipefail
+cd "${0:A:h}/.."
+
+publish=false
+[[ ${1:-} == --publish ]] && publish=true
+profile=${NOTARY_PROFILE:-instant}
+version=$(./script/version.sh | cut -d' ' -f1)
+team=$(sed -nE 's/^ *DEVELOPMENT_TEAM: *"?([A-Z0-9]+)"?$/\1/p' project.yml)
+out=build/release
+dmg=$out/Instant-$version.dmg
+
+step() { print -P "%B==> $1%b" }
+fail() { print -u2 "error: $1"; exit 1 }
+
+# Check everything that can fail late before spending minutes on a build.
+step "Checking Instant $version (team $team)"
+identity=$(security find-identity -v -p codesigning | grep "Developer ID Application" | grep "($team)" | head -1 | awk '{print $2}' || true)
+[[ -n $identity ]] || fail "no Developer ID Application certificate for team $team. Create one in Xcode › Settings › Accounts › Manage Certificates."
+xcrun notarytool history --keychain-profile "$profile" >/dev/null 2>&1 \
+  || fail "no notary credentials under profile '$profile'. Run: xcrun notarytool store-credentials $profile --apple-id <Apple ID> --team-id $team"
+grep -q "^## \[$version\]" CHANGELOG.md || fail "CHANGELOG.md has no '## [$version]' section."
+if $publish; then
+  [[ -z $(git status --porcelain --untracked-files=no) ]] || fail "uncommitted changes; publish from a clean tree."
+  git rev-parse -q --verify "refs/tags/v$version" >/dev/null || fail "tag v$version doesn't exist. Run: git tag v$version"
+  [[ $(git rev-parse HEAD) == $(git rev-parse "v$version^{commit}") ]] || fail "HEAD isn't at tag v$version."
+fi
+
+rm -rf $out
+mkdir -p $out
+
+step "Archiving"
+xcodegen generate --quiet >/dev/null
+xcodebuild archive -project Instant.xcodeproj -scheme Instant -configuration Release \
+  -destination 'generic/platform=macOS' -archivePath $out/Instant.xcarchive \
+  -allowProvisioningUpdates -quiet
+
+step "Exporting with Developer ID"
+cat > $out/ExportOptions.plist <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key><string>developer-id</string>
+	<key>teamID</key><string>$team</string>
+	<key>signingStyle</key><string>automatic</string>
+</dict>
+</plist>
+EOF
+xcodebuild -exportArchive -archivePath $out/Instant.xcarchive -exportPath $out/export \
+  -exportOptionsPlist $out/ExportOptions.plist -allowProvisioningUpdates -quiet
+app=$out/export/Instant.app
+codesign --verify --deep --strict "$app"
+codesign -d --entitlements - "$app" 2>/dev/null | grep -q device.audio-input \
+  || fail "the exported app is missing the microphone entitlement."
+
+step "Making the disk image"
+mkdir -p $out/dmg
+cp -R "$app" $out/dmg/
+ln -s /Applications $out/dmg/Applications
+hdiutil create -quiet -volname "Instant $version" -srcfolder $out/dmg -fs HFS+ -format UDZO -ov "$dmg"
+codesign --sign "$identity" --timestamp "$dmg"
+
+step "Notarizing (usually a few minutes)"
+xcrun notarytool submit "$dmg" --keychain-profile "$profile" --wait
+xcrun stapler staple -q "$dmg"
+spctl --assess --type open --context context:primary-signature "$dmg" || fail "Gatekeeper rejects the disk image."
+
+step "Built $dmg"
+shasum -a 256 "$dmg"
+
+if $publish; then
+  step "Publishing GitHub release v$version"
+  # This version's CHANGELOG section, without its heading.
+  awk -v v="$version" '/^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } } found' CHANGELOG.md \
+    | sed -e '/^\[.*\]: /d' > $out/notes.md
+  gh release create "v$version" "$dmg" --title "Instant $version" --notes-file $out/notes.md --verify-tag
+fi

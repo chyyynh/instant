@@ -22,7 +22,7 @@ open Instant.xcodeproj      # pick "My Mac" or an iPhone, then ⌘R
 
 After editing `project.yml`, regenerate the project with [XcodeGen](https://github.com/yonaskolb/XcodeGen): `xcodegen generate`.
 
-Signing uses the Personal Team in `project.yml` (`DEVELOPMENT_TEAM`); change it to your own team ID if you fork. With a stable Apple Development signature macOS remembers microphone and screen-recording permission across builds.
+Signing uses the team in `project.yml` (`DEVELOPMENT_TEAM`); change it to your own team ID if you fork (a free Personal Team works for running it yourself). With a stable Apple Development signature macOS remembers microphone and screen-recording permission across builds.
 
 ## Test end-to-end
 
@@ -40,6 +40,18 @@ Every pipeline stage records events (`audio.*`, `asr.*`, `seg.update`, `mt.*`, `
 ```bash
 Packages/InstantCore/.build/out/Products/Debug/instant-lab report <trace.jsonl>
 ```
+
+## Release
+
+Versions follow [Semantic Versioning](https://semver.org/); changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+```bash
+./script/version.sh 0.2.0   # sets MARKETING_VERSION, bumps the build number, regenerates the project
+git commit -am "Version 0.2.0" && git tag v0.2.0
+./script/release.sh --publish   # Developer ID signed, notarized DMG, published as GitHub release v0.2.0
+```
+
+`script/release.sh` needs a Developer ID Application certificate and notary credentials in the keychain once per Mac; its header says how to set them up. Without `--publish` it only builds `build/release/Instant-<version>.dmg`.
 
 ## License
 
