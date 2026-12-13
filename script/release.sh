@@ -19,6 +19,9 @@ version=$(./script/version.sh | cut -d' ' -f1)
 # The app's team; every target in project.yml uses the same one.
 team=$(sed -nE 's/^ *DEVELOPMENT_TEAM: *"?([A-Z0-9]+)"?$/\1/p' project.yml | head -1)
 out=build/release
+# The archive and the copies of the app made on the way, where Spotlight doesn't list them as
+# more Instants: only the DMG is outside.
+work=$out/work.noindex
 dmg=$out/Instant-$version.dmg
 
 step() { print -P "%B==> $1%b" }
@@ -38,16 +41,16 @@ if $publish; then
 fi
 
 rm -rf $out
-mkdir -p $out
+mkdir -p $work
 
 step "Archiving"
 xcodegen generate --quiet >/dev/null
 xcodebuild archive -project Instant.xcodeproj -scheme Instant -configuration Release \
-  -destination 'generic/platform=macOS' -archivePath $out/Instant.xcarchive \
+  -destination 'generic/platform=macOS' -archivePath $work/Instant.xcarchive \
   -allowProvisioningUpdates -quiet
 
 step "Exporting with Developer ID"
-cat > $out/ExportOptions.plist <<EOF
+cat > $work/ExportOptions.plist <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -58,18 +61,18 @@ cat > $out/ExportOptions.plist <<EOF
 </dict>
 </plist>
 EOF
-xcodebuild -exportArchive -archivePath $out/Instant.xcarchive -exportPath $out/export \
-  -exportOptionsPlist $out/ExportOptions.plist -allowProvisioningUpdates -quiet
-app=$out/export/Instant.app
+xcodebuild -exportArchive -archivePath $work/Instant.xcarchive -exportPath $work/export \
+  -exportOptionsPlist $work/ExportOptions.plist -allowProvisioningUpdates -quiet
+app=$work/export/Instant.app
 codesign --verify --deep --strict "$app"
 codesign -d --entitlements - "$app" 2>/dev/null | grep -q device.audio-input \
   || fail "the exported app is missing the microphone entitlement."
 
 step "Making the disk image"
-mkdir -p $out/dmg
-cp -R "$app" $out/dmg/
-ln -s /Applications $out/dmg/Applications
-hdiutil create -quiet -volname "Instant $version" -srcfolder $out/dmg -fs HFS+ -format UDZO -ov "$dmg"
+mkdir -p $work/dmg
+cp -R "$app" $work/dmg/
+ln -s /Applications $work/dmg/Applications
+hdiutil create -quiet -volname "Instant $version" -srcfolder $work/dmg -fs HFS+ -format UDZO -ov "$dmg"
 codesign --sign "$identity" --timestamp "$dmg"
 
 step "Notarizing (usually a few minutes)"
