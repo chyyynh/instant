@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
+  <meta name="color-scheme" content="light dark">
+  <title>Instant：即時語音翻譯字幕，給 Mac 和 iPhone</title>
+  <meta name="description" content="聽見外語，讀成中文。會議、影片、身邊的對話即時變成雙語字幕，在裝置上處理。開源、免費。">
+  <link rel="canonical" href="https://chyyynh.github.io/instant/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://chyyynh.github.io/instant/">
+  <meta property="og:title" content="Instant：即時語音翻譯字幕">
+  <meta property="og:description" content="聽見外語，讀成中文。會議、影片、身邊的對話即時變成雙語字幕，在裝置上處理。開源、免費。">
+  <meta property="og:image" content="https://chyyynh.github.io/instant/images/chat.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #fbfbfd;
+      --bg-dark: #111113;
+      --surface-light: #f0f0f3;
+      --surface-dark: #1c1c1f;
+      --text-light: #1d1d1f;
+      --text-dark: #f5f5f7;
+      --muted-light: #5f5f66;
+      --muted-dark: #a1a1a8;
+      --line-light: #e2e2e6;
+      --line-dark: #2c2c30;
+      /* The app's start button red, darker in light mode for contrast with white text. */
+      --accent-light: #d62d20;
+      --accent-dark: #ff5a4e;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --line: var(--line-light);
+      --accent: var(--accent-light);
+
+      @media (prefers-color-scheme: dark) {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --line: var(--line-dark);
+        --accent: var(--accent-dark);
+      }
+
+      @supports (color: light-dark(white, black)) {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --line: light-dark(var(--line-light), var(--line-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "PingFang TC", "Hiragino Sans", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+
+    .wrap {
+      width: min(100% - 3rem, 68rem);
+      margin-inline: auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: 1.25rem;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.125rem;
+      text-decoration: none;
+      letter-spacing: 0.01em;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-inline-start: 1.5rem;
+    }
+    nav a:hover { color: var(--text); }
+
+    .hero {
+      text-align: center;
+      padding-block: clamp(3rem, 2rem + 4vw, 6rem) 3rem;
+    }
+
+    h1 {
+      font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0 0 1rem;
+      text-wrap: balance;
+    }
+
+    .lede {
+      font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+      color: var(--muted);
+      max-width: 36em;
+      margin: 0 auto 2rem;
+      text-wrap: pretty;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      border-radius: 999px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      transition: transform 0.15s ease;
+    }
+    .button:hover { transform: translateY(-1px); }
+    .button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .button.primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+    @media (prefers-color-scheme: dark) {
+      .button.primary { color: #1a0300; }
+    }
+
+    .fineprint {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 1rem;
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 1.5rem 3rem rgb(0 0 0 / 0.18));
+    }
+
+    .hero .shot {
+      max-width: 55rem;
+      margin: 3.5rem auto 0;
+    }
+
+    .feature {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+      gap: clamp(2rem, 1rem + 3vw, 4rem);
+      align-items: center;
+      padding-block: clamp(3rem, 2rem + 4vw, 6rem);
+      border-top: 1px solid var(--line);
+    }
+
+    .feature h2 {
+      font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem);
+      line-height: 1.25;
+      margin: 0 0 1rem;
+      text-wrap: balance;
+    }
+
+    .feature p { color: var(--muted); margin: 0 0 1rem; }
+
+    .eyebrow {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.875rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+      gap: 1rem;
+      padding-block: 1rem clamp(3rem, 2rem + 4vw, 6rem);
+    }
+
+    .grid.tight { padding: 0; }
+
+    .card {
+      background: var(--surface);
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+    }
+    .card h3 { margin: 0 0 0.5rem; font-size: 1.0625rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+
+    .closing {
+      text-align: center;
+      padding-block: clamp(3rem, 2rem + 4vw, 5rem);
+      border-top: 1px solid var(--line);
+    }
+    .closing h2 { font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.25rem); margin: 0 0 1.5rem; }
+
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.875rem;
+      padding-block: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+      justify-content: space-between;
+    }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="./">Instant</a>
+      <nav aria-label="外部連結">
+        <a href="https://github.com/chyyynh/instant/releases">版本紀錄</a>
+        <a href="https://github.com/chyyynh/instant">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>聽見外語，讀成中文。</h1>
+        <p class="lede">即時語音翻譯字幕，給 Mac 和 iPhone。會議、影片、身邊的對話，一邊說一邊變成雙語字幕，辨識和翻譯都在你的裝置上完成。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg">下載 Mac 版</a>
+          <a class="button" href="https://github.com/chyyynh/instant">查看原始碼</a>
+        </div>
+        <p class="fineprint">免費開源 · 需要 macOS 26 以上 · 已通過 Apple 公證</p>
+        <figure class="shot">
+          <picture>
+            <source type="image/avif" srcset="images/chat.avif 1x, images/chat@2x.avif 2x">
+            <img src="images/chat.png" width="880" height="720" fetchpriority="high"
+                 alt="Instant 的主視窗：左邊是日文對話的中文字幕，每句下面附日文原文；右邊是 Claude 整理的重點和建議的回應。">
+          </picture>
+        </figure>
+      </section>
+
+      <section class="feature">
+        <div>
+          <p class="eyebrow">浮動字幕</p>
+          <h2>任何 app 的聲音，都有字幕</h2>
+          <p>看 YouTube、日劇或開線上會議時，Instant 直接聽 Mac 播出的聲音，字幕浮在所有視窗上方，連全螢幕影片也一樣。點字幕不會搶走焦點，影片照常播放。</p>
+          <p>在 iPhone 上，把手機放在說話的人旁邊就好。</p>
+        </div>
+        <figure class="shot">
+          <picture>
+            <source type="image/avif" srcset="images/overlay.avif 1x, images/overlay@2x.avif 2x">
+            <img src="images/overlay.png" width="640" height="167" loading="lazy"
+                 alt="浮動字幕面板：深色的半透明條，顯示最近兩句中文翻譯和日文原文，以及正在說的話。">
+          </picture>
+        </figure>
+      </section>
+
+      <section class="feature">
+        <figure class="shot">
+          <picture>
+            <source type="image/avif" srcset="images/study.avif 1x, images/study@2x.avif 2x">
+            <img src="images/study.png" width="880" height="720" loading="lazy"
+                 alt="學習版面：日文原文放大在上、標有振假名，中文翻譯小字在下。">
+          </picture>
+        </figure>
+        <div>
+          <p class="eyebrow">學語言</p>
+          <h2>原文在上，振假名也有</h2>
+          <p>想學的人可以讓原文當主角：日文放大在上，漢字標上讀音，翻譯縮小放在下面。真實的對話和影片，就是最好的教材。</p>
+          <p>聽完可以從任何一句重新播放，放慢到 0.75 倍，一句一句聽懂。</p>
+        </div>
+      </section>
+
+      <section class="feature">
+        <div>
+          <p class="eyebrow">邊聽邊問</p>
+          <h2>聽不懂的地方，問 Claude</h2>
+          <p>剛剛在講什麼？有沒有聽錯？我該怎麼回應？一鍵提問，Claude 會讀到目前為止的逐字稿，給你三到五個重點，方便瞄一眼就繼續聽。</p>
+          <p>使用你自己的 Anthropic API key。只有提問時會送出文字逐字稿，聲音不會上傳。</p>
+        </div>
+        <div class="grid tight">
+          <div class="card">
+            <h3>裝置上處理</h3>
+            <p>預設用 Apple 的語音辨識和翻譯，聲音不離開你的 Mac 或 iPhone。</p>
+          </div>
+          <div class="card">
+            <h3>錄音與紀錄</h3>
+            <p>字幕、錄音和 Claude 的對話可以存起來，之後搜尋、回放、匯出。</p>
+          </div>
+          <div class="card">
+            <h3>雲端辨識（可選）</h3>
+            <p>需要更準時，可以接 Soniox 或 ElevenLabs，用你自己的 key。</p>
+          </div>
+          <div class="card">
+            <h3>開源</h3>
+            <p>Apache 2.0 授權，原生 SwiftUI 打造，程式碼都在 GitHub 上。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing">
+        <h2>下次聽不懂時，打開 Instant。</h2>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg">下載 Mac 版</a>
+        </div>
+        <p class="fineprint">iPhone 版目前需要從原始碼自行 build（見 <a href="https://github.com/chyyynh/instant#develop">README</a>）。<br>
+          目前針對日文 → 繁體中文調校，其他語言依 Apple 支援的語言而定。</p>
+      </section>
+    </main>
+
+    <footer>
+      <span>Instant · Apache License 2.0</span>
+      <span><a href="https://github.com/chyyynh/instant">GitHub</a> · <a href="https://github.com/chyyynh/instant/blob/main/CHANGELOG.md">更新紀錄</a></span>
+    </footer>
+  </div>
+</body>
+</html>

@@ -2,6 +2,8 @@
 
 Live speech translation for macOS and iOS — hear a language, read it in yours. Starting with Japanese → Traditional Chinese, on-device with Apple's SpeechAnalyzer and Translation frameworks.
 
+**[Download for Mac](https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg)** (macOS 26+, notarized) · [Website](https://chyyynh.github.io/instant/) · [Changelog](CHANGELOG.md)
+
 ## Layout
 
 ```
@@ -9,6 +11,7 @@ App/                    SwiftUI app (one multiplatform target: macOS + iOS)
 Packages/InstantCore/   Pipeline: Audio → Transcription → Session (segmentation) → Translation
   Sources/instant-lab/  CLI that plays audio files through the pipeline for end-to-end runs
 project.yml             XcodeGen spec for Instant.xcodeproj
+site/                   The website, published to GitHub Pages by .github/workflows/pages.yml
 script/e2e.sh           End-to-end runs on real speech, with a report
 ```
 

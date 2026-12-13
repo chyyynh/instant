@@ -84,5 +84,7 @@ if $publish; then
   # This version's CHANGELOG section, without its heading.
   awk -v v="$version" '/^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } } found' CHANGELOG.md \
     | sed -e '/^\[.*\]: /d' > $out/notes.md
-  gh release create "v$version" "$dmg" --title "Instant $version" --notes-file $out/notes.md --verify-tag
+  # Also as Instant.dmg, so releases/latest/download/Instant.dmg (the website's button) always works.
+  cp "$dmg" $out/Instant.dmg
+  gh release create "v$version" "$dmg" $out/Instant.dmg --title "Instant $version" --notes-file $out/notes.md --verify-tag
 fi
