@@ -1,0 +1,17 @@
+// The website: static files in public/, served by Cloudflare Workers. Deploy with script/deploy-site.sh.
+{
+  "name": "instant",
+  "compatibility_date": "2026-12-14",
+  "routes": [
+    { "pattern": "instantcaptions.app", "custom_domain": true },
+    { "pattern": "www.instantcaptions.app", "custom_domain": true }
+  ],
+  // Only the custom domain: no *.workers.dev address or preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    // /index.html is served at /, without redirects for missing trailing slashes.
+    "html_handling": "auto-trailing-slash"
+  }
+}
