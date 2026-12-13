@@ -18,35 +18,8 @@ struct Sidebar: View {
     @State private var search = ""
 
     var body: some View {
-        List(selection: Binding(get: { ui.selection }, set: { item in
-            #if os(macOS)
-            // Clicking empty space keeps what's shown.
-            if let item { ui.selection = item }
-            #else
-            ui.selection = item
-            #endif
-        })) {
-            if let live = library.listening(library.liveID) {
-                SidebarRow(listening: live, live: true)
-                    .tag(SidebarItem.now)
-            }
-            ForEach(days, id: \.day) { group in
-                Section(group.title) {
-                    ForEach(group.listenings) { listening in
-                        SidebarRow(listening: listening, live: false)
-                            .tag(SidebarItem.listening(listening.id))
-                            .contextMenu {
-                                Button("重新命名…", systemImage: "pencil") { ui.renaming = listening }
-                                Button("刪除…", systemImage: "trash", role: .destructive) { ui.deleting = listening }
-                            }
-                    }
-                }
-            }
-        }
+        list
         #if os(macOS)
-        // Plain on the window's color: no pinned day headers with their own bar, no material.
-        .listStyle(.sidebar)
-        .scrollContentBackground(.hidden)
         .scrollEdgeEffectHidden(true, for: .all)
         .safeAreaInset(edge: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 10) {
@@ -79,6 +52,59 @@ struct Sidebar: View {
         }
     }
 
+    #if os(macOS)
+    /// Rows drawn here rather than in a List: an AppKit-backed sidebar list outside a split view
+    /// crashed in SwiftUI's pointer tracking when rows changed under the pointer (a listening
+    /// starting, the library loading), reading torn-down state as the main actor's executor.
+    private var list: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 1) {
+                if let live = library.listening(library.liveID) {
+                    SelectableRow(item: .now) { SidebarRow(listening: live, live: true) }
+                }
+                ForEach(days, id: \.day) { group in
+                    Text(group.title)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.top, 14)
+                        .padding(.bottom, 4)
+                    ForEach(group.listenings) { listening in
+                        SelectableRow(item: .listening(listening.id)) { SidebarRow(listening: listening, live: false) }
+                            .contextMenu {
+                                Button("重新命名…", systemImage: "pencil") { ui.renaming = listening }
+                                Button("刪除…", systemImage: "trash", role: .destructive) { ui.deleting = listening }
+                            }
+                    }
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+        }
+    }
+    #else
+    private var list: some View {
+        List(selection: Binding(get: { ui.selection }, set: { ui.selection = $0 })) {
+            if let live = library.listening(library.liveID) {
+                SidebarRow(listening: live, live: true)
+                    .tag(SidebarItem.now)
+            }
+            ForEach(days, id: \.day) { group in
+                Section(group.title) {
+                    ForEach(group.listenings) { listening in
+                        SidebarRow(listening: listening, live: false)
+                            .tag(SidebarItem.listening(listening.id))
+                            .contextMenu {
+                                Button("重新命名…", systemImage: "pencil") { ui.renaming = listening }
+                                Button("刪除…", systemImage: "trash", role: .destructive) { ui.deleting = listening }
+                            }
+                    }
+                }
+            }
+        }
+    }
+    #endif
+
     /// This language's listenings matching the search, by day, newest first. The one being
     /// listened to is above them.
     private var days: [(day: Date, title: String, listenings: [SavedListening])] {
@@ -100,6 +126,30 @@ struct Sidebar: View {
             }
     }
 }
+
+#if os(macOS)
+/// A sidebar line that shows its item when clicked, highlighted while it's shown.
+private struct SelectableRow<Label: View>: View {
+    let item: SidebarItem
+    @ViewBuilder let label: Label
+    @Environment(AppUI.self) private var ui
+
+    var body: some View {
+        let selected = ui.selection == item
+        Button { ui.selection = item } label: {
+            label
+                .padding(.horizontal, 8)
+                .padding(.vertical, 2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
+                .background(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
+                .contentShape(.rect(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+#endif
 
 /// One line per listening: where it was heard, its title, how long (or, live, for how long so far).
 private struct SidebarRow: View {

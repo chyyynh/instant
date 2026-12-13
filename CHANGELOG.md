@@ -39,6 +39,8 @@ saved data.
 
 ### Fixed
 
+- The Mac app could crash a few seconds after opening or when a listening started, while the
+  pointer moved over the window: the sidebar no longer uses an AppKit list.
 - English captions never appeared on Macs with only the standard English → Chinese model:
   Instant asked for the low-latency one, which macOS reports as installed but doesn't download.
   It now falls back to the standard model.
