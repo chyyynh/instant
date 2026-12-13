@@ -6,15 +6,8 @@ import SwiftUI
 @MainActor
 @Observable
 final class AppUI {
-    /// Mac: the Claude inspector.
-    var inspectorShown = false
-    /// iOS: the AI sheet.
-    var assistantShown = false
-    /// Whether the question field has focus (Space is typed there, not start / stop).
-    var composerFocused = false
-    /// Caption to scroll to and highlight, asked for from the Claude panel.
-    var revealedCaption: Int?
-    private(set) var apiKey = APIKey.anthropic.load()
+    /// A text field has focus (the sidebar's search): Space is typed there, not start / stop.
+    var textEditing = false
     /// Which cloud recognizers have a key, for Settings.
     private(set) var speechKeySet = Dictionary(uniqueKeysWithValues: SpeechEngine.allCases.map { ($0, APIKey.speech($0).load() != nil) })
     /// Mac: the session is shown as floating captions instead of in the main window. The two are
@@ -58,46 +51,23 @@ final class AppUI {
     #endif
     /// Playback of the last listening's recording, once it has stopped.
     var player: Player?
-    /// The last listening, once saved to the library.
-    var savedListening: SavedListening.ID?
-    /// The save sheet for the last listening.
-    var savingShown = false
-    /// Waiting on the user: starting over (or clearing) would lose an unsaved recording.
-    var unsavedAction: UnsavedAction?
-    /// Done after the save sheet saves (the action that asked to save first).
-    var afterSave: UnsavedAction?
-    #if os(iOS)
-    var libraryShown = false
-    #endif
+    /// What the main window shows: the session, or a listening from the sidebar. nil only on
+    /// iPhone, back at the list.
+    var selection: SidebarItem? = .now
+    /// A listening being renamed or about to be deleted, from the sidebar or its own screen.
+    var renaming: SavedListening?
+    var deleting: SavedListening?
 
-    enum UnsavedAction { case start, clear }
-
-    /// A recording with captions that isn't in the library yet.
-    func hasUnsavedRecording(_ session: LiveSession) -> Bool {
-        session.recording != nil && savedListening == nil && !session.captions.isEmpty
-    }
-
-    /// Starts listening, asking first if that would drop an unsaved recording.
+    /// Starts listening. The last listening is already saved.
     func start(_ session: LiveSession) {
-        if hasUnsavedRecording(session) { unsavedAction = .start } else { perform(.start, session) }
-    }
-
-    /// Clears the captions, asking first if that would drop an unsaved recording.
-    func clear(_ session: LiveSession) {
-        if hasUnsavedRecording(session) { unsavedAction = .clear } else { perform(.clear, session) }
-    }
-
-    func perform(_ action: UnsavedAction, _ session: LiveSession) {
         player?.stop()
-        switch action {
-        case .start: Task { await session.start() }
-        case .clear: session.clear()
-        }
+        Task { await session.start() }
     }
 
-    func setAPIKey(_ key: String?) {
-        APIKey.anthropic.save(key)
-        apiKey = APIKey.anthropic.load()
+    /// Clears the captions; the listening stays in the sidebar.
+    func clear(_ session: LiveSession) {
+        player?.stop()
+        session.clear()
     }
 
     func setSpeechKey(_ key: String?, for engine: SpeechEngine) {
@@ -117,6 +87,8 @@ enum Pref {
     static let speechEngine = "speechEngine"
     static let recordingEnabled = "recordingEnabled"
     static let showMenuBarExtra = "showMenuBarExtra"
+    static let sourceLocale = "sourceLocale"
+    static let targetLanguage = "targetLanguage"
 }
 
 /// Caption size in points, set by the slider in Settings and ⌘+ / ⌘− / ⌘0. On iOS the views also
@@ -151,5 +123,20 @@ extension LiveSession {
     }
 
     var inputName: String { input == .microphone ? "麥克風" : "Mac 聲音" }
+
+    /// The spoken language's code ("ja"), which the sidebar is organized by.
+    var sourceLanguageCode: String { sourceLocale.language.languageCode?.identifier ?? sourceLocale.identifier }
+
+    /// Changes the spoken language, remembered across launches.
+    func setSourceLocale(_ locale: Locale) {
+        sourceLocale = locale
+        UserDefaults.standard.set(locale.identifier(.bcp47), forKey: Pref.sourceLocale)
+    }
+
+    /// Changes the language captions are translated into, remembered across launches.
+    func setTargetLanguage(_ language: Locale.Language) {
+        targetLanguage = language
+        UserDefaults.standard.set(language.maximalIdentifier, forKey: Pref.targetLanguage)
+    }
     var inputSymbol: String { input == .microphone ? "mic" : "speaker.wave.2" }
 }

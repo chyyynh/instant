@@ -7,9 +7,12 @@ let package = Package(
     products: [
         .library(name: "InstantCore", targets: ["InstantCore"]),
         .executable(name: "instant-lab", targets: ["instant-lab"]),
+        .executable(name: "instant-mcp", targets: ["instant-mcp"]),
     ],
     targets: [
         .target(name: "InstantCore"),
         .executableTarget(name: "instant-lab", dependencies: ["InstantCore"]),
+        // Instant's listenings for AI apps over MCP; Instant.app carries it in Contents/MacOS.
+        .executableTarget(name: "instant-mcp", dependencies: ["InstantCore"]),
     ]
 )

@@ -21,25 +21,48 @@ import ScreenCaptureKit
 ///   pipeline, e.g. in the Simulator, which has no speech recognition.
 /// - Mac: INSTANT_SNAPSHOT=<prefix> with INSTANT_SNAPSHOT_AT=<s,s,…> captures the main window, plus
 ///   the floating captions (-overlay), Settings (-settings) and the menu bar window (-menubar) when
-///   open, and writes the transcript as .txt. INSTANT_INSPECTOR=1 (the Claude panel; INSTANT_ASSISTANT=1 also fills it with a canned chat under INSTANT_DEMO_UI; INSTANT_REVEAL=n then shows caption n as if its time were clicked), INSTANT_OVERLAY=1 and
+///   open, and writes the transcript as .txt. INSTANT_OVERLAY=1 and
 ///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|services picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
-///   stand-in window. INSTANT_APPEARANCE=dark|light.
+///   stand-in window. INSTANT_APPEARANCE=dark|light. INSTANT_CLICK=<x>,<y> clicks the main window
+///   there (from its top-left; a negative x from its right) through the window, as the pointer
+///   would, without moving it.
 /// - INSTANT_DEMO_STOP_AT=<s> stops listening that long after launch; then INSTANT_PLAY_AT=<s> plays
-///   the recording from there and INSTANT_SAVE=1 opens the save sheet (=now saves it right away). INSTANT_LIBRARY=1 opens the
-///   saved listenings; INSTANT_LIBRARY_DIR=<dir> keeps them somewhere else than Application Support.
+///   the recording from there. INSTANT_LIBRARY=1 shows the newest saved listening
+///   (INSTANT_LIBRARY=<title> the first whose title starts so);
+///   INSTANT_LIBRARY_DIR=<dir> keeps listenings somewhere else than Application Support.
+///   iPhone: INSTANT_SIDEBAR=1 opens on the listenings rather than the session.
+///   Mac: INSTANT_SIDEBAR=0 opens with the sidebar hidden.
 enum DevAutomation {
     @MainActor
-    static func run(session: LiveSession, ui: AppUI, assistant: Assistant, library: Library, openSettings: @escaping @MainActor () -> Void,
-                    openLibrary: @escaping @MainActor () -> Void) async {
+    static func run(session: LiveSession, ui: AppUI, library: Library,
+                    openSettings: @escaping @MainActor () -> Void) async {
         let env = ProcessInfo.processInfo.environment
         #if os(macOS)
         if let appearance = env["INSTANT_APPEARANCE"] {
             NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)
         }
-        if env["INSTANT_INSPECTOR"] == "1" || env["INSTANT_ASSISTANT"] == "1" { ui.inspectorShown = true }
         if env["INSTANT_OVERLAY"] == "1" { ui.overlayShown = true }
         if env["INSTANT_SETTINGS"] == "1" { openSettings() }
         if env["INSTANT_MENUBAR"] == "1" { openMenuBarPreview(session: session, ui: ui) }
+        if let click = env["INSTANT_CLICK"] {
+            // A click at "x,y" from the window's top-left, through the window as a real one goes:
+            // to check what the pointer can reach, without moving it.
+            let parts = click.split(separator: ",").compactMap { Double($0) }
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                guard parts.count == 2,
+                      let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(WindowID.main) == true }) else { return }
+                let x = parts[0] < 0 ? window.frame.width + parts[0] : parts[0]
+                let point = NSPoint(x: x, y: window.frame.height - parts[1])
+                for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                    if let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                      windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+                        window.sendEvent(event)
+                    }
+                }
+                FileHandle.standardError.write(Data("clicked \(point)\n".utf8))
+            }
+        }
         if let path = env["INSTANT_SNAPSHOT"] {
             let times = (env["INSTANT_SNAPSHOT_AT"] ?? "2").split(separator: ",").compactMap { Double($0) }
             Task {
@@ -51,7 +74,6 @@ enum DevAutomation {
                     await snapshot(window: WindowID.overlay, to: "\(path)-\(name)-overlay.png")
                     await snapshot(window: "com_apple_SwiftUI_Settings", to: "\(path)-\(name)-settings.png")
                     await snapshot(window: "menubar-preview", to: "\(path)-\(name)-menubar.png")
-                    await snapshot(window: WindowID.library, to: "\(path)-\(name)-library.png")
                     dumpTranscript(session, to: "\(path)-\(name).txt")
                 }
             }
@@ -66,30 +88,19 @@ enum DevAutomation {
                 ("ちなみにあれって来週のリリースに間に合いそうですか。", "順帶一提，那個趕得上下週的發布嗎？"),
                 ("正直厳しいですね。テストはまだ半分くらいです。", "老實說有點難，測試大概只做完一半。"),
             ], pending: "じゃあ来週の月曜にもう一回確認しましょう", elapsed: 134)
-            if env["INSTANT_ASSISTANT"] == "1" {
-                assistant.showDemo([
-                    ("整理目前的重點", "- **聯絡對方**：佐藤還沒聯絡，被要求**今天之內**處理。\n- **下週發布**：測試只做完一半，趕不趕得上還沒定。", 4),
-                    ("我可以怎麼回應？", "可以先確認範圍：「テストの残りはどのくらいかかりそうですか？」（剩下的測試大概要多久？）\n再看要不要延後發布。", 5),
-                ])
-            }
-            if let reveal = env["INSTANT_REVEAL"].flatMap(Int.init) {
-                try? await Task.sleep(for: .seconds(1))
-                ui.revealedCaption = reveal
-            }
             return
         }
-        if env["INSTANT_LIBRARY"] == "1" { openLibrary() }
+        if env["INSTANT_SIDEBAR"] == "1" { ui.selection = nil }
+        if let wanted = env["INSTANT_LIBRARY"],
+           let listening = wanted == "1" ? library.listenings.first : library.listenings.first(where: { $0.title.hasPrefix(wanted) }) {
+            ui.selection = .listening(listening.id)
+        }
         if let stopAt = env["INSTANT_DEMO_STOP_AT"].flatMap(Double.init) {
             Task {
                 try? await Task.sleep(for: .seconds(stopAt))
                 await session.stop()
                 while session.status.isActive || ui.player == nil { try? await Task.sleep(for: .milliseconds(100)) }
                 if let playAt = env["INSTANT_PLAY_AT"].flatMap(Double.init) { ui.player?.play(from: playAt) }
-                if env["INSTANT_SAVE"] == "1" { ui.savingShown = true }
-                if env["INSTANT_SAVE"] == "now", let saved = try? library.save(session, title: "測試紀錄", audio: true, conversation: assistant.messages) {
-                    ui.savedListening = saved.id
-                    openLibrary()
-                }
             }
         }
         if let delay = env["INSTANT_DEMO_DELAY"].flatMap(Double.init) {

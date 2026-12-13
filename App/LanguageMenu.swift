@@ -53,12 +53,12 @@ struct LanguagePickers: View {
 
     private var sourceID: Binding<String> {
         Binding(get: { session.sourceLocale.bcp47 },
-                set: { session.sourceLocale = Locale(identifier: $0) })
+                set: { session.setSourceLocale(Locale(identifier: $0)) })
     }
 
     private var targetID: Binding<String> {
         Binding(get: { session.targetLanguage.maximalIdentifier },
-                set: { session.targetLanguage = Locale.Language(identifier: $0) })
+                set: { session.setTargetLanguage(Locale.Language(identifier: $0)) })
     }
 
     static func name(_ identifier: String) -> String {

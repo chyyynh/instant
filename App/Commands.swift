@@ -7,10 +7,8 @@ import SwiftUI
 struct InstantCommands: Commands {
     let session: LiveSession
     let ui: AppUI
-    let assistant: Assistant
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.showOriginal) private var showOriginal = true
-    @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandMenu("字幕") {
@@ -22,7 +20,7 @@ struct InstantCommands: Commands {
                 }
             }
             .keyboardShortcut(.space, modifiers: [])
-            .disabled(ui.composerFocused) // Space belongs to the text field then
+            .disabled(ui.textEditing) // Space belongs to the text field then
             Divider()
             Toggle("麥克風", isOn: input(.microphone))
                 .keyboardShortcut("1")
@@ -34,12 +32,6 @@ struct InstantCommands: Commands {
             Button("清除字幕") { ui.clear(session) }
                 .keyboardShortcut("k")
                 .disabled(session.status.isActive || session.captions.isEmpty)
-            Divider()
-            Button("儲存這次聆聽…") { ui.savingShown = true }
-                .keyboardShortcut("s")
-                .disabled(session.status.isActive || session.captions.isEmpty || ui.savedListening != nil)
-            Button("聆聽紀錄") { openWindow(id: WindowID.library) }
-                .keyboardShortcut("l", modifiers: [.command, .shift])
         }
 
         CommandGroup(after: .toolbar) {
@@ -57,10 +49,6 @@ struct InstantCommands: Commands {
                 .keyboardShortcut("o", modifiers: [.command, .option])
             Toggle("浮動字幕", isOn: Binding(get: { ui.overlayShown }, set: { ui.overlayShown = $0 }))
                 .keyboardShortcut("f", modifiers: [.command, .option])
-            Toggle("和 Claude 討論", isOn: Binding(get: { ui.inspectorShown }, set: { ui.inspectorShown = $0 }))
-                .keyboardShortcut("a", modifiers: [.command, .option])
-            Button("新的 Claude 對話") { assistant.reset() }
-                .disabled(assistant.messages.isEmpty)
             Divider()
         }
     }

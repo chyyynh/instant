@@ -2,79 +2,129 @@ import InstantCore
 import SwiftUI
 @preconcurrency import Translation
 
+/// The main window. Mac: listenings beside the one on screen (MacWindow).
+/// iPhone: the listenings, and the session or a listening pushed from them; going back to the
+/// list clears the selection.
 struct ContentView: View {
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
-    @Environment(Assistant.self) private var assistant
     @Environment(Library.self) private var library
-    @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
-    @AppStorage(Pref.showOriginal) private var showOriginal = true
-    /// Ticks every second while listening, so the elapsed time in the subtitle advances (the
-    /// window subtitle is plain text, so a timer-style Text wouldn't update by itself).
-    @State private var now = Date.now
     #if os(macOS)
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
-    #else
-    @ScaledMetric(relativeTo: .title2) private var typeScale = 1.0
-    @State private var settingsShown = false
     #endif
 
-    /// Caption size on screen: the chosen size, scaled with Dynamic Type on iOS.
-    private var points: Double {
-        #if os(iOS)
-        captionPoints * typeScale
+    var body: some View {
+        shell
+            .listeningEditing()
+            #if os(macOS)
+            .onAppear { ui.openMainWindow = { [openWindow] in openWindow(id: WindowID.main) } }
+            .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
+                if let window = note.object as? NSWindow { ui.mainWindowBecameKey(window) }
+            }
+            #else
+            // The session's last listening plays back from its screen (the Mac shows it as saved).
+            .onChange(of: session.recording, initial: true) {
+                ui.player?.stop()
+                ui.player = session.recording.map { Player(url: $0.url) }
+            }
+            #endif
+            // The system's download consent sheet must be presented from a view.
+            .translationTask(session.translationDownload) { translation in
+                try? await translation.prepareTranslation()
+                session.translationDownloadFinished()
+            }
+            #if DEBUG
+            .task {
+                #if os(macOS)
+                await DevAutomation.run(session: session, ui: ui, library: library, openSettings: { openSettings() })
+                #else
+                await DevAutomation.run(session: session, ui: ui, library: library, openSettings: {})
+                #endif
+            }
+            #endif
+    }
+
+    @ViewBuilder private var shell: some View {
+        #if os(macOS)
+        MacWindow()
         #else
-        captionPoints
+        NavigationSplitView {
+            Sidebar()
+        } detail: {
+            if showsSession {
+                SessionView(showsLast: ui.selection != .now && ui.selection != nil)
+            } else if case .listening(let id) = ui.selection, let listening = library.listening(id) {
+                ListeningDetail(listening: listening)
+                    .id(id)
+            } else {
+                ContentUnavailableView("找不到這則紀錄", systemImage: "questionmark.text.page")
+            }
+        }
         #endif
     }
 
+    #if os(iOS)
+    /// The session shows its last listening until the next one starts: as that
+    /// listening in the list, too.
+    private var showsSession: Bool {
+        switch ui.selection {
+        case .now, nil: true
+        case .listening(let id): id == library.currentID && !session.captions.isEmpty
+        }
+    }
+    #endif
+}
+
+/// Microphone or Mac audio, as a menu (fixed while listening).
+struct InputMenu: View {
+    @Environment(LiveSession.self) private var session
+
     var body: some View {
-        @Bindable var ui = ui
+        @Bindable var session = session
+        Menu {
+            Picker("音源", selection: $session.input) {
+                Label("麥克風", systemImage: "mic").tag(LiveSession.Input.microphone)
+                Label("Mac 聲音", systemImage: "speaker.wave.2").tag(LiveSession.Input.systemAudio)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label("音源：\(session.inputName)", systemImage: session.inputSymbol)
+        }
+        .help(session.status.isActive ? "停止後才能切換音源" : "音源")
+        .disabled(session.status.isActive)
+    }
+}
+
+#if os(iOS)
+/// Listening: the captions as they come; or ready to start.
+struct SessionView: View {
+    @Environment(LiveSession.self) private var session
+    @Environment(AppUI.self) private var ui
+    @Environment(Library.self) private var library
+    /// Showing the last listening after it stopped, rather than ready for the next.
+    let showsLast: Bool
+    @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
+    /// Ticks every second while listening, so the elapsed time in the subtitle advances (the
+    /// window subtitle is plain text, so a timer-style Text wouldn't update by itself).
+    @State private var now = Date.now
+    @ScaledMetric(relativeTo: .title2) private var typeScale = 1.0
+    @State private var settingsShown = false
+
+    /// Caption size on screen: the chosen size, scaled with Dynamic Type.
+    private var points: Double { captionPoints * typeScale }
+
+    var body: some View {
         NavigationStack {
             content
-                .navigationTitle(session.languageTitle)
+                .navigationTitle(title)
                 .toolbarTitleMenu { SessionPickers(session: session) }
                 .navigationSubtitle(subtitle)
-                #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
-                #endif
                 .toolbar { toolbar }
                 .safeAreaBar(edge: .bottom) { bottomBar }
-                #if os(macOS)
-                // Room for captions when the inspector opens: the window widens instead.
-                .frame(minWidth: 420, minHeight: 360)
-                #endif
         }
-        #if os(macOS)
-        .inspector(isPresented: $ui.inspectorShown) {
-            AssistantView()
-                .inspectorColumnWidth(min: 280, ideal: 340, max: 460)
-                .toolbar {
-                    ToolbarItem {
-                        Button("新對話", systemImage: "square.and.pencil") { assistant.reset() }
-                            .help("清掉這段討論，重新開始")
-                            .disabled(assistant.messages.isEmpty)
-                    }
-                }
-        }
-        #else
         .sheet(isPresented: $settingsShown) { SettingsSheet() }
-        .sheet(isPresented: $ui.assistantShown) { AssistantSheet() }
-        .sheet(isPresented: $ui.libraryShown) { LibraryView() }
-        #endif
-        .unsavedRecordingDialog()
-        #if os(macOS)
-        .onAppear { ui.openMainWindow = { [openWindow] in openWindow(id: WindowID.main) } }
-        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { note in
-            if let window = note.object as? NSWindow { ui.mainWindowBecameKey(window) }
-        }
-        #endif
-        .onChange(of: session.recording, initial: true) {
-            ui.player?.stop()
-            ui.player = session.recording.map { Player(url: $0.url) }
-            ui.savedListening = nil
-        }
         .animation(.smooth(duration: 0.3), value: session.status.isActive)
         .task(id: session.status == .running) {
             while session.status == .running, !Task.isCancelled {
@@ -82,28 +132,16 @@ struct ContentView: View {
                 try? await Task.sleep(for: .seconds(1))
             }
         }
-        // The system's download consent sheet must be presented from a view.
-        .translationTask(session.translationDownload) { translation in
-            try? await translation.prepareTranslation()
-            session.translationDownloadFinished()
-        }
-        #if DEBUG
-        .task {
-            #if os(macOS)
-            await DevAutomation.run(session: session, ui: ui, assistant: assistant, library: library, openSettings: { openSettings() },
-                                    openLibrary: { openWindow(id: WindowID.library) })
-            #else
-            await DevAutomation.run(session: session, ui: ui, assistant: assistant, library: library, openSettings: { settingsShown = true },
-                                    openLibrary: { ui.libraryShown = true })
-            #endif
-        }
-        #endif
     }
 
     @ViewBuilder
     private var content: some View {
-        if !session.captions.isEmpty || !session.pendingText.isEmpty {
-            TranscriptView(points: points, showOriginal: showOriginal)
+        // Ready for the next listening hides the last one (it's in the sidebar), unless that
+        // one is only just being saved.
+        let current = showsLast || session.status.isActive || library.liveID != nil
+        if current && (!session.captions.isEmpty || !session.pendingText.isEmpty) {
+            CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: session.status.isActive,
+                         player: ui.player, languageCode: session.sourceLanguageCode)
         } else {
             switch session.status {
             case .idle, .failed:
@@ -126,21 +164,26 @@ struct ContentView: View {
         }
     }
 
+    /// The listening's name once it has stopped; the languages before.
+    private var title: String {
+        showsLast ? library.listening(library.currentID)?.title ?? session.languageTitle : session.languageTitle
+    }
+
     /// "聆聽中 · Mac 聲音 · 04:12", the step while preparing, or the input when idle.
-    private var subtitle: Text {
+    private var subtitle: String {
         switch session.status {
         case .preparing(let message):
-            return Text(message)
+            return message
         case .running:
             let elapsed = session.startedAt.map { Duration.seconds(max(0, now.timeIntervalSince($0)).rounded(.down)).formatted(.time(pattern: .minuteSecond)) } ?? ""
-            return Text("聆聽中 · \(session.sourceDescription) · \(elapsed)")
+            return "聆聽中 · \(session.sourceDescription) · \(elapsed)"
         case .idle, .failed:
             // Stopped with captions still on screen (with or without a recording to play back).
-            if !session.captions.isEmpty {
+            if showsLast, !session.captions.isEmpty {
                 let duration = session.recording?.duration ?? session.captions.last?.end ?? 0
-                return Text("已停止 · \(session.sourceDescription) · \(PlaybackBar.format(duration))")
+                return "已停止 · \(session.sourceDescription) · \(PlaybackBar.format(duration))"
             }
-            return Text("\(session.inputName) · \(session.engine.isCloud ? "\(session.engine.name) 雲端辨識" : "裝置上處理")")
+            return "\(session.inputName) · \(session.engine.isCloud ? "\(session.engine.name) 雲端辨識" : "裝置上處理")"
         }
     }
 
@@ -158,7 +201,7 @@ struct ContentView: View {
             if session.status == .running, !session.captions.isEmpty || !session.pendingText.isEmpty {
                 LiveCard(points: points)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else if !session.status.isActive, let player = ui.player, !session.captions.isEmpty {
+            } else if showsLast, !session.status.isActive, let player = ui.player, !session.captions.isEmpty {
                 RecordingCard(player: player)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
@@ -167,30 +210,10 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        #if os(macOS)
-        ToolbarItemGroup {
-            Button("切換成浮動字幕", systemImage: "pip.enter") { ui.overlayShown = true }
-                .help("收起視窗，改成浮在所有視窗上方的字幕")
-            Button("聆聽紀錄", systemImage: "clock") { openWindow(id: WindowID.library) }
-                .help("儲存過的聆聽")
-            Toggle("和 Claude 討論", systemImage: "sparkles", isOn: Bindable(ui).inspectorShown)
-                .toggleStyle(.button)
-                .help("邊聽邊問 Claude 關於這段對話")
-        }
-        if let transport = TransportButton.Kind(session: session, idleShowsButton: !session.captions.isEmpty) {
-            ToolbarItem(placement: .primaryAction) { TransportButton(kind: transport) }
-        }
-        #else
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("和 Claude 討論", systemImage: "sparkles") { ui.assistantShown = true }
-        }
         ToolbarItem(placement: .topBarTrailing) {
             Button("設定", systemImage: "gearshape") { settingsShown = true }
         }
-        ToolbarItem(placement: .topBarLeading) {
-            Button("聆聽紀錄", systemImage: "clock") { ui.libraryShown = true }
-        }
-        if let transport = TransportButton.Kind(session: session, idleShowsButton: !session.captions.isEmpty) {
+        if let transport = TransportButton.Kind(session: session, idleShowsButton: showsLast) {
             ToolbarItem(placement: .bottomBar) { CaptionSizeMenu() }
             ToolbarSpacer(.flexible, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) { TransportButton(kind: transport) }
@@ -200,7 +223,6 @@ struct ContentView: View {
                     .disabled(session.captions.isEmpty)
             }
         }
-        #endif
     }
 }
 
@@ -227,12 +249,7 @@ private struct IdleView: View {
                 .controlSize(.extraLarge)
                 .tint(.red)
                 .accessibilityLabel("開始聆聽")
-                #if os(macOS)
-                Text("Space")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                #endif
-            }
+                    }
             .padding(.top, 20)
         }
     }
@@ -240,13 +257,7 @@ private struct IdleView: View {
     private var description: String {
         let spoken = Locale.current.localizedString(forLanguageCode: session.sourceLocale.language.languageCode?.identifier ?? "") ?? "外語"
         let target = Locale.current.localizedString(forLanguageCode: session.targetLanguage.languageCode?.identifier ?? "") ?? "中文"
-        #if os(macOS)
-        let heard = session.input == .microphone ? "聽身邊的人說的\(spoken)" : "聽 Mac 播出的\(spoken)"
-        let processed = session.engine.isCloud ? "聲音會上傳到 \(session.engine.name) 處理。" : "全部在這台 Mac 上處理。"
-        return "\(heard)，翻成\(target)字幕。\(processed)"
-        #else
         return "把手機放在說話的人附近，\(spoken)會即時翻成\(target)字幕。"
-        #endif
     }
 }
 
@@ -282,7 +293,6 @@ struct TransportButton: View {
             .tint(.red)
         case .stop:
             Button { Task { await session.stop() } } label: {
-                #if os(iOS)
                 // Spelled out: a bottom-bar Label would show its icon only.
                 HStack(spacing: 6) {
                     Image(systemName: "waveform")
@@ -291,36 +301,12 @@ struct TransportButton: View {
                 }
                 .foregroundStyle(.white)
                 .padding(.horizontal, 6)
-                #else
-                Label("停止", systemImage: "stop.fill")
-                    .labelStyle(.titleAndIcon)
-                #endif
             }
             .buttonStyle(.glassProminent)
             .tint(.red)
         case .cancel:
             Button("取消") { session.cancelStart() }
         }
-    }
-}
-
-/// Microphone or Mac audio, as a menu (fixed while listening).
-struct InputMenu: View {
-    @Environment(LiveSession.self) private var session
-
-    var body: some View {
-        @Bindable var session = session
-        Menu {
-            Picker("音源", selection: $session.input) {
-                Label("麥克風", systemImage: "mic").tag(LiveSession.Input.microphone)
-                Label("Mac 聲音", systemImage: "speaker.wave.2").tag(LiveSession.Input.systemAudio)
-            }
-            .pickerStyle(.inline)
-        } label: {
-            Label("音源：\(session.inputName)", systemImage: session.inputSymbol)
-        }
-        .help(session.status.isActive ? "停止後才能切換音源" : "音源")
-        .disabled(session.status.isActive)
     }
 }
 
@@ -341,7 +327,6 @@ struct SessionPickers: View {
     }
 }
 
-#if os(iOS)
 /// Aa: caption size steps and the original-text toggle.
 private struct CaptionSizeMenu: View {
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
@@ -374,7 +359,6 @@ private struct CaptionSizeMenu: View {
 enum WindowID {
     static let main = "main"
     static let overlay = "overlay"
-    static let library = "library"
 }
 
 extension LiveSession {

@@ -6,14 +6,16 @@ struct InstantApp: App {
     /// One session for every window: the main window, the floating captions, the menu bar.
     @State private var session: LiveSession
     @State private var ui: AppUI
-    @State private var assistant = Assistant()
-    @State private var library = Library()
+    @State private var library: Library
     #if os(macOS)
     @AppStorage(Pref.showMenuBarExtra) private var showMenuBarExtra = true
     #endif
 
     init() {
-        let session = LiveSession()
+        let defaults = UserDefaults.standard
+        let session = LiveSession(
+            sourceLocale: defaults.string(forKey: Pref.sourceLocale).map(Locale.init(identifier:)) ?? Locale(identifier: "ja-JP"),
+            targetLanguage: defaults.string(forKey: Pref.targetLanguage).map(Locale.Language.init(identifier:)) ?? Locale.Language(identifier: "zh-Hant-TW"))
         session.engine = UserDefaults.standard.string(forKey: Pref.speechEngine).flatMap(SpeechEngine.init) ?? .apple
         session.apiKey = { APIKey.speech($0).load() }
         session.recordingEnabled = UserDefaults.standard.object(forKey: Pref.recordingEnabled) as? Bool ?? true
@@ -23,6 +25,20 @@ struct InstantApp: App {
         ui.session = session
         #endif
         _ui = State(initialValue: ui)
+        let library = Library()
+        library.follow(session) { event in
+            switch event {
+            case .started:
+                ui.selection = .now
+            case .finished(let id):
+                // Still watching the session: it now shows what was just heard, as that listening.
+                if ui.selection == .now, let id { ui.selection = .listening(id) }
+            }
+        }
+        #if os(macOS)
+        library.answerLive(session)
+        #endif
+        _library = State(initialValue: library)
     }
 
     var body: some Scene {
@@ -31,12 +47,11 @@ struct InstantApp: App {
             ContentView()
                 .environment(session)
                 .environment(ui)
-                .environment(assistant)
                 .environment(library)
         }
-        .defaultSize(width: 560, height: 720)
+        .defaultSize(width: 860, height: 720)
         .defaultLaunchBehavior(.presented)
-        .commands { InstantCommands(session: session, ui: ui, assistant: assistant) }
+        .commands { InstantCommands(session: session, ui: ui) }
 
         MenuBarExtra(isInserted: $showMenuBarExtra) {
             MenuBarContent()
@@ -48,15 +63,6 @@ struct InstantApp: App {
         }
         .menuBarExtraStyle(.window)
 
-        Window("聆聽紀錄", id: WindowID.library) {
-            LibraryView()
-                .environment(library)
-        }
-        .defaultSize(width: 900, height: 640)
-        // Only when asked for: never at launch, and not reopened because it was open last time.
-        .defaultLaunchBehavior(.suppressed)
-        .restorationBehavior(.disabled)
-
         Settings {
             SettingsView()
                 .environment(session)
@@ -67,7 +73,6 @@ struct InstantApp: App {
             ContentView()
                 .environment(session)
                 .environment(ui)
-                .environment(assistant)
                 .environment(library)
         }
         #endif

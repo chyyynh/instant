@@ -113,196 +113,23 @@ extension PlaybackBar.Segment {
     }
 }
 
-/// After stopping, in place of the live card: playback of what was just heard, and saving it.
+/// After stopping, in place of the live card: playback of what was just heard (already in the
+/// sidebar, saved).
 struct RecordingCard: View {
     @Environment(LiveSession.self) private var session
-    @Environment(AppUI.self) private var ui
-    @Environment(Library.self) private var library
-    #if os(macOS)
-    @Environment(\.openWindow) private var openWindow
-    #endif
     let player: Player
-    @State private var discarding = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             PlaybackBar(player: player, segments: PlaybackBar.Segment.runs(session.captions.map { ($0.start, $0.end) }))
-            HStack(spacing: 8) {
-                if let saved = library.listenings.first(where: { $0.id == ui.savedListening }) {
-                    Label("已儲存為「\(saved.title)」", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                    Spacer()
-                    Button("打開紀錄") { openLibrary() }
-                } else {
-                    Text("點字幕可以從那句播放。這段錄音還沒儲存。")
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
-                    Spacer()
-                    Button("捨棄", role: .destructive) { discarding = true }
-                    Button("儲存…") { ui.savingShown = true }
-                        .buttonStyle(.borderedProminent)
-                        .keyboardShortcut("s")
-                }
-            }
-            .font(.callout)
+            Label("已存進紀錄。點字幕可以從那句播放。", systemImage: "checkmark.circle")
+                .font(.callout)
+                .foregroundStyle(.secondary)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
-        .confirmationDialog("捨棄這次聆聽？", isPresented: $discarding) {
-            Button("捨棄", role: .destructive) {
-                player.stop()
-                session.clear()
-            }
-        } message: {
-            Text("字幕和錄音都會清除。")
-        }
-    }
-
-    private func openLibrary() {
-        #if os(macOS)
-        openWindow(id: WindowID.library)
-        #else
-        ui.libraryShown = true
-        #endif
-    }
-}
-
-/// Names the listening and picks what to keep.
-struct SaveListeningSheet: View {
-    @Environment(LiveSession.self) private var session
-    @Environment(AppUI.self) private var ui
-    @Environment(Library.self) private var library
-    @Environment(Assistant.self) private var assistant
-    @Environment(\.dismiss) private var dismiss
-    @State private var title = ""
-    @State private var keepAudio = true
-    @State private var keepConversation = true
-    @State private var error: String?
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField("名稱", text: $title)
-                } footer: {
-                    Text(summary)
-                }
-                Section("要保存") {
-                    LabeledContent("字幕與翻譯", value: "含時間")
-                    if let recording = session.recording {
-                        Toggle(isOn: $keepAudio) {
-                            Text("錄音")
-                            Text("AAC · 約 \(max(1, Int((recording.duration * 6_000 / 1_000_000).rounded()))) MB")
-                        }
-                    }
-                    Toggle(isOn: Binding(get: { keepConversation && !assistant.messages.isEmpty }, set: { keepConversation = $0 })) {
-                        Text("和 Claude 的對話")
-                        Text(assistant.messages.isEmpty ? "沒有對話" : "\(assistant.messages.count / 2) 則問答")
-                    }
-                    .disabled(assistant.messages.isEmpty)
-                }
-                Section {
-                } footer: {
-                    Label("存在這台裝置的 Instant 紀錄裡，不會上傳。錄別人說話前，請先取得對方同意。", systemImage: "lock")
-                }
-                if let error {
-                    Text(error).foregroundStyle(.red)
-                }
-            }
-            .formStyle(.grouped)
-            .navigationTitle("儲存這次聆聽")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
-                        ui.afterSave = nil
-                        dismiss()
-                    }
-                }
-                if let action = ui.afterSave {
-                    ToolbarItem(placement: .destructiveAction) {
-                        Button("不儲存", role: .destructive) {
-                            ui.afterSave = nil
-                            dismiss()
-                            ui.perform(action, session)
-                        }
-                    }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("儲存", action: save)
-                        .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-        }
-        #if os(macOS)
-        .frame(width: 440, height: 400)
-        #endif
-        .onAppear {
-            if title.isEmpty { title = defaultTitle }
-        }
-    }
-
-    /// "12 分 48 秒 · 41 句字幕"
-    private var summary: String {
-        let duration = Duration.seconds((session.recording?.duration ?? session.captions.last?.end ?? 0).rounded(.down))
-            .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .narrow))
-        return "\(duration) · \(session.captions.count) 句字幕"
-    }
-
-    private var defaultTitle: String {
-        let date = session.recording?.started ?? .now
-        return "\(date.formatted(.dateTime.month().day().hour().minute())) 的聆聽"
-    }
-
-    private func save() {
-        do {
-            let saved = try library.save(session, title: title.trimmingCharacters(in: .whitespaces),
-                                         audio: keepAudio, conversation: keepConversation ? assistant.messages : [])
-            ui.savedListening = saved.id
-            dismiss()
-            if let action = ui.afterSave {
-                ui.afterSave = nil
-                ui.perform(action, session)
-            }
-        } catch {
-            self.error = "沒辦法儲存：\(error.localizedDescription)"
-        }
-    }
-}
-
-extension View {
-    /// Asks before starting over (or clearing) drops a recording that isn't saved.
-    func unsavedRecordingDialog() -> some View {
-        modifier(UnsavedRecordingDialog())
-    }
-}
-
-private struct UnsavedRecordingDialog: ViewModifier {
-    @Environment(LiveSession.self) private var session
-    @Environment(AppUI.self) private var ui
-
-    func body(content: Content) -> some View {
-        @Bindable var ui = ui
-        content
-            .confirmationDialog("要先儲存剛才的聆聽嗎？", isPresented: Binding(get: { ui.unsavedAction != nil }, set: { if !$0 { ui.unsavedAction = nil } }),
-                                presenting: ui.unsavedAction) { action in
-                Button("儲存…") {
-                    ui.afterSave = action
-                    ui.savingShown = true
-                }
-                Button(action == .start ? "不儲存，開始新的聆聽" : "不儲存，清除字幕", role: .destructive) {
-                    ui.perform(action, session)
-                }
-                Button("取消", role: .cancel) {}
-            } message: { _ in
-                Text("沒儲存的話，錄音和字幕都不會留下。")
-            }
-            .sheet(isPresented: $ui.savingShown) { SaveListeningSheet() }
     }
 }

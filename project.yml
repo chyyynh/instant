@@ -24,6 +24,13 @@ targets:
     dependencies:
       - package: InstantCore
         product: InstantCore
+      # The Mac app carries instant-mcp (Contents/MacOS), for AI apps to start.
+      - target: instant-mcp
+        destinationFilters: [macOS]
+        embed: true
+        codeSign: true
+        copy:
+          destination: executables
     info:
       path: App/Info.plist
       properties:
@@ -66,6 +73,40 @@ targets:
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
           ONLY_ACTIVE_ARCH: YES
           ENABLE_TESTABILITY: YES
+          DEBUG_INFORMATION_FORMAT: dwarf
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          SWIFT_COMPILATION_MODE: wholemodule
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+
+  # Instant's listenings for AI apps on this Mac, over MCP (stdio). Also a SwiftPM product of
+  # InstantCore, for `swift run instant-mcp`.
+  instant-mcp:
+    type: tool
+    platform: macOS
+    sources: [Packages/InstantCore/Sources/instant-mcp]
+    dependencies:
+      - package: InstantCore
+        product: InstantCore
+    settings:
+      base:
+        PRODUCT_NAME: instant-mcp
+        ALWAYS_SEARCH_USER_PATHS: NO
+        SDKROOT: macosx
+        SUPPORTED_PLATFORMS: macosx
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        SWIFT_VERSION: "6.0"
+        DEVELOPMENT_TEAM: W8Y5566YVP
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        # Inside the app, not installed on its own.
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          ONLY_ACTIVE_ARCH: YES
           DEBUG_INFORMATION_FORMAT: dwarf
         Release:
           SWIFT_OPTIMIZATION_LEVEL: "-O"

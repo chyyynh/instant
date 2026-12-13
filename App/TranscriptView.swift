@@ -1,83 +1,92 @@
 import InstantCore
 import SwiftUI
 
-/// Live captions, filling from the top like subtitles: new lines are added below and the view
-/// follows them once it's full, unless the reader has scrolled back.
-struct TranscriptView: View {
-    @Environment(LiveSession.self) private var session
-    @Environment(AppUI.self) private var ui
-    @Environment(Assistant.self) private var assistant
-    /// Translation size in points (already scaled for Dynamic Type on iOS).
-    let points: Double
-    let showOriginal: Bool
+/// A listening's captions, live or saved: one view for both.
+///
+/// Live, they fill from the top like subtitles: new lines are added below and the view follows
+/// them once it's full, unless the reader has scrolled back; older lines dim. Saved, with a
+/// recording, tapping a line plays from there and the line being played is marked.
+struct CaptionsView: View {
+    struct Item: Equatable {
+        let source: String
+        let translation: String
+        let start: TimeInterval
+    }
+
+    let captions: [Item]
+    /// Being heard: follow the newest line, dim the older ones.
+    let live: Bool
+    let player: Player?
+    /// The spoken language's code, for furigana.
+    let languageCode: String?
+    @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
+    @AppStorage(Pref.showOriginal) private var showOriginal = true
     @AppStorage(Pref.furigana) private var furiganaEnabled = true
     @AppStorage(Pref.originalFirst) private var originalFirst = false
+    #if os(iOS)
+    @ScaledMetric(relativeTo: .title2) private var typeScale = 1.0
+    #endif
 
     @State private var position = ScrollPosition(edge: .top)
     /// Whether to keep the newest line in view. Turned off only by the reader scrolling away from
     /// the bottom, back on when they return to it (or tap "最新").
     @State private var following = true
     @State private var readerScrolling = false
-    /// Caption shown from the Claude panel, highlighted for a moment.
-    @State private var highlighted: Int?
 
     /// Captions further back than this are dimmed, so the eye lands on the newest ones.
     private static let recentCount = 3
 
+    /// Caption size on screen: the chosen size, scaled with Dynamic Type on iOS.
+    private var points: Double {
+        #if os(iOS)
+        captionPoints * typeScale
+        #else
+        captionPoints
+        #endif
+    }
+
     var body: some View {
-        let captions = session.captions
-        let asked = askedAt
         let playing = playingIndex
-        let openAssistant: @MainActor () -> Void = { [ui] in
-            #if os(macOS)
-            ui.inspectorShown = true
-            #else
-            ui.assistantShown = true
-            #endif
-        }
-        let furigana = furiganaEnabled && Furigana.isAvailable
-            && Furigana.applies(toLanguageCode: session.sourceLocale.language.languageCode?.identifier)
+        let furigana = furiganaEnabled && Furigana.isAvailable && Furigana.applies(toLanguageCode: languageCode)
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
-                // Captions never change once shown, so equal rows skip re-rendering. Caption ids
-                // are their indices (append-only).
+                // Captions never change once shown, so equal rows skip re-rendering. Their ids are
+                // their indices (append-only).
                 ForEach(captions.indices, id: \.self) { index in
                     let line = captions[index]
-                    CaptionRow(translation: line.translation ?? "", original: showOriginal ? line.source : nil, points: points,
-                               asked: asked[index], furigana: furigana, originalFirst: originalFirst,
-                               dimmed: index < captions.count - Self.recentCount && highlighted != index && playing != index && ui.player == nil,
-                               openAssistant: openAssistant)
+                    CaptionRow(translation: line.translation, original: showOriginal ? line.source : nil, points: points,
+                               furigana: furigana, originalFirst: originalFirst,
+                               dimmed: live && index < captions.count - Self.recentCount)
                         .equatable()
                         .background {
-                            if highlighted == index || playing == index {
+                            if playing == index {
                                 RoundedRectangle(cornerRadius: 10)
                                     .fill(.tint.opacity(0.15))
                                     .padding(-8)
                             }
                         }
-                        .onTapGesture {
-                            if let player = ui.player, !session.status.isActive { player.play(from: max(line.start - 0.3, 0)) }
-                        }
+                        .contentShape(.rect)
+                        .onTapGesture { player?.play(from: max(line.start - 0.3, 0)) }
                         .contextMenu {
-                            if let player = ui.player, !session.status.isActive {
+                            if let player {
                                 Button("從這裡播放", systemImage: "play") { player.play(from: max(line.start - 0.3, 0)) }
                             }
-                            Button("拷貝", systemImage: "doc.on.doc") {
-                                copy("\(line.translation ?? "")\n\(line.source)")
-                            }
+                            Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
                         }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 28)
-            .padding(.vertical, 20)
             .textSelection(.enabled)
             .scrollTargetLayout()
         }
+        // Margins rather than padding: scrolling to a caption (or to the first, as the position
+        // settles) aligns it inside them instead of to the edge.
+        .contentMargins(.horizontal, 28, for: .scrollContent)
+        .contentMargins(.vertical, 20, for: .scrollContent)
         // Start at the top while there's room; once full, keep the newest line in view.
         .defaultScrollAnchor(.top, for: .alignment)
         .scrollPosition($position)
-        .scrollEdgeEffectStyle(.soft, for: .top)
+        .scrollEdgeEffectStyle(.soft, for: .vertical)
         .onScrollPhaseChange { _, phase in
             readerScrolling = phase == .interacting || phase == .decelerating
         }
@@ -85,37 +94,25 @@ struct TranscriptView: View {
             geometry.visibleRect.maxY >= geometry.contentSize.height - 32
         } action: { _, atBottom in
             // Content growing also moves the bottom away; only the reader's own scrolling unfollows.
-            guard readerScrolling || atBottom, following != atBottom else { return }
+            guard live, readerScrolling || atBottom, following != atBottom else { return }
             following = atBottom
             Trace.shared.event("ui.follow", ["following": atBottom])
         }
         // Glide when a caption is added.
         .onChange(of: captions.count) {
-            guard following else { return }
+            guard live, following else { return }
             withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .bottom) }
         }
         // Keep the caption being played in view.
         .onChange(of: playing) {
-            guard let playing, ui.player?.isPlaying == true else { return }
-            following = false
+            guard let playing, player?.isPlaying == true else { return }
             withAnimation(.easeOut(duration: 0.3)) { position.scrollTo(id: playing, anchor: .center) }
         }
         .onChange(of: points) {
-            if following { position.scrollTo(edge: .bottom) }
-        }
-        .onChange(of: ui.revealedCaption) {
-            guard let index = ui.revealedCaption, captions.indices.contains(index) else { return }
-            ui.revealedCaption = nil
-            following = false
-            withAnimation(.easeOut(duration: 0.3)) { position.scrollTo(id: index, anchor: .center) }
-            highlighted = index
-            Task {
-                try? await Task.sleep(for: .seconds(2))
-                withAnimation { if highlighted == index { highlighted = nil } }
-            }
+            if live, following { position.scrollTo(edge: .bottom) }
         }
         .overlay(alignment: .bottomTrailing) {
-            if !following {
+            if live, !following {
                 Button("最新", systemImage: "arrow.down") { scrollToNewest() }
                     .buttonStyle(.glass)
                     .keyboardShortcut(.downArrow, modifiers: .command)
@@ -127,17 +124,8 @@ struct TranscriptView: View {
 
     /// The caption at the playback position, once playback has begun.
     private var playingIndex: Int? {
-        guard let player = ui.player, !session.status.isActive, player.isPlaying || player.currentTime > 0 else { return nil }
-        return session.captions.lastIndex { $0.start <= player.currentTime + 0.05 }
-    }
-
-    /// The questions asked to Claude, by the last caption it had seen then.
-    private var askedAt: [Int: String] {
-        var asked: [Int: String] = [:]
-        for message in assistant.messages where message.role == .user && message.captionCount > 0 {
-            asked[message.captionCount - 1, default: ""] += asked[message.captionCount - 1] == nil ? message.text : "、\(message.text)"
-        }
-        return asked
+        guard let player, player.isPlaying || player.currentTime > 0 else { return nil }
+        return captions.lastIndex { $0.start <= player.currentTime + 0.05 }
     }
 
     private func scrollToNewest() {
@@ -155,13 +143,21 @@ struct TranscriptView: View {
     }
 }
 
+extension CaptionsView.Item {
+    init(_ line: Line) {
+        self.init(source: line.source, translation: line.translation ?? "", start: line.start)
+    }
+
+    init(_ caption: SavedListening.Caption) {
+        self.init(source: caption.source, translation: caption.translation, start: caption.start)
+    }
+}
+
 /// A shown caption: translation and original, in the order the reader chose.
 struct CaptionRow: View, Equatable {
     let translation: String
     let original: String?
     let points: Double
-    /// Questions asked to Claude right after this caption.
-    let asked: String?
     /// Set the original in Furifont, with readings over its kanji.
     var furigana = false
     /// The original large on top and the translation small below, for studying the language:
@@ -170,35 +166,13 @@ struct CaptionRow: View, Equatable {
     /// An older caption: its top line fades so the eye lands on the newest. The line below is
     /// already secondary and stays as it is, so readings over kanji remain legible.
     var dimmed = false
-    /// Opens the conversation with Claude, from the mark beside a caption that was asked about.
-    var openAssistant: (@MainActor () -> Void)?
 
     nonisolated static func == (a: Self, b: Self) -> Bool {
-        a.translation == b.translation && a.original == b.original && a.points == b.points && a.asked == b.asked
+        a.translation == b.translation && a.original == b.original && a.points == b.points
             && a.furigana == b.furigana && a.originalFirst == b.originalFirst && a.dimmed == b.dimmed
-            && (a.openAssistant == nil) == (b.openAssistant == nil)
     }
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            text
-            if let asked {
-                Button {
-                    openAssistant?()
-                } label: {
-                    Image(systemName: "sparkles")
-                        .font(.callout)
-                        .foregroundStyle(.tint)
-                }
-                .buttonStyle(.borderless)
-                .help("在這裡問了 Claude：\(asked)")
-                .accessibilityLabel("在這裡問了 Claude：\(asked)")
-                .disabled(openAssistant == nil)
-            }
-        }
-    }
-
-    private var text: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let original, originalFirst {
                 originalLine(original, primary: true)

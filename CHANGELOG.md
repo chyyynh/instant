@@ -7,6 +7,40 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- AI apps on your Mac can read your listenings: Claude Code, Codex, Claude Desktop and other
+  apps that speak MCP start `instant-mcp`, which comes inside Instant.app, and can list and
+  search listenings, read their captions with the translations, and see what's being heard right
+  now. Settings › AI has the command or configuration to paste into each. It all stays on the
+  Mac: saved listenings are read from their files, and what's being heard is asked of the app
+  over a socket only you can open, with no network port.
+
+### Changed
+
+- The Mac window is redone: the listenings on the left, the one you're looking at in a card, on
+  one color. The card reaches up to the window's top, its title level with the window controls;
+  beside those are only the sidebar button and ＋ (a new listening, ⌘N). Floating captions are
+  in the listening's header.
+- The sidebar is organized by the language you're listening to: switch language from its
+  heading, and find that language's listenings by day, one line each, with search. The separate
+  聆聽紀錄 window is gone.
+- One record button at the bottom of a new listening starts it, stops it, and picks microphone
+  or Mac audio beforehand. When it stops, the window moves on to the listening as saved, with
+  its recording to play back.
+- Every listening is saved as it happens: captions are written while you listen, and the
+  recording is added when it stops. There's no 儲存… step and no asking before a new
+  listening; delete what you don't want from the sidebar or the listening's ⋯ menu.
+- A listening is titled with the start of its first caption; rename it from the sidebar or its
+  ⋯ menu.
+- The spoken and translated languages are remembered across launches.
+
+### Removed
+
+- Asking Claude from inside Instant, and the Anthropic API key it needed: ask the AI app you
+  already use instead (see Added). Conversations saved with earlier listenings stay in their
+  files.
+
 ## [0.1.0] - 2026-12-14
 
 First public version: live speech translation for macOS and iOS, starting with Japanese →

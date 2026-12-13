@@ -2,114 +2,209 @@ import AVFoundation
 import InstantCore
 import SwiftUI
 
-/// A listening the user saved: captions with their times, the conversation with
-/// Claude, and (optionally) the audio, which the captions' times point into.
-struct SavedListening: Codable, Identifiable, Hashable {
-    struct Caption: Codable, Hashable {
-        var start: TimeInterval
-        var end: TimeInterval
-        var source: String
-        var translation: String
-    }
-
-    struct Message: Codable, Hashable {
-        var fromUser: Bool
-        var text: String
-    }
-
-    let id: UUID
-    var title: String
-    let date: Date
-    let duration: TimeInterval
-    /// "Mac 聲音", "麥克風", a file name.
-    let input: String
-    /// "日本語 → 中文".
-    let languages: String
-    var captions: [Caption]
-    var conversation: [Message]
-    var hasAudio: Bool
-
-    /// The transcript as plain text, like the live one.
-    var transcriptText: String {
-        captions.map { "\($0.translation)\n\($0.source)" }.joined(separator: "\n\n")
-    }
-}
-
-/// Saved listenings, one folder each (listening.json, audio.m4a) in Application Support.
+/// Listenings, one folder each (listening.json, audio.m4a) in Application Support.
+///
+/// Every listening is kept: it's written when it starts, its captions as they come (so a crash
+/// loses a few seconds at most), and its recording when it stops.
+/// Deleting is the user's.
 @MainActor
 @Observable
 final class Library {
+    enum Event { case started, finished(SavedListening.ID?) }
+
     /// Newest first.
     private(set) var listenings: [SavedListening] = []
-    private let folder: URL
+    /// The session's listening while it's going; it's shown as the session, not in the list.
+    private(set) var liveID: SavedListening.ID?
+    /// The session's latest listening, live or stopped, until the next one starts.
+    private(set) var currentID: SavedListening.ID?
+    private let archive: ListeningArchive
+    @ObservationIgnored private var following: Task<Void, Never>?
+    @ObservationIgnored private var pendingWrite: Task<Void, Never>?
+    #if os(macOS)
+    @ObservationIgnored private var liveChannel: LiveChannel.Server?
+    #endif
+    /// Set to the title given at the start, until it's replaced by one from what was said.
+    @ObservationIgnored private var placeholderTitle: String?
 
     init() {
         #if DEBUG
         if let override = ProcessInfo.processInfo.environment["INSTANT_LIBRARY_DIR"] {
-            folder = URL(fileURLWithPath: override, isDirectory: true)
+            archive = ListeningArchive(folder: URL(fileURLWithPath: override, isDirectory: true))
             load()
             return
         }
         #endif
-        folder = URL.applicationSupportDirectory.appending(path: "Instant/Listenings", directoryHint: .isDirectory)
+        archive = .standard
         load()
     }
 
     func audioURL(_ listening: SavedListening) -> URL {
-        folder.appending(path: listening.id.uuidString).appending(path: "audio.m4a")
+        archive.audioURL(listening.id)
     }
 
-    /// Saves the session's last listening. The recording is copied, so it keeps playing here.
-    func save(_ session: LiveSession, title: String, audio: Bool, conversation: [Assistant.Message]) throws -> SavedListening {
-        let recording = session.recording
-        let listening = SavedListening(
-            id: UUID(),
-            title: title,
-            date: recording?.started ?? .now,
-            duration: recording?.duration ?? session.captions.last?.end ?? 0,
-            input: session.sourceDescription,
-            languages: session.languageTitle,
-            captions: session.captions.map { line in
-                SavedListening.Caption(start: line.start, end: line.end, source: line.source, translation: line.translation ?? "")
-            },
-            conversation: conversation.map { .init(fromUser: $0.role == .user, text: $0.text) },
-            hasAudio: audio && recording != nil)
-        let directory = folder.appending(path: listening.id.uuidString, directoryHint: .isDirectory)
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        if listening.hasAudio, let recording {
-            try FileManager.default.copyItem(at: recording.url, to: audioURL(listening))
+    /// Where the app answers about what it's hearing now.
+    var liveSocket: URL { archive.liveSocket }
+
+    func listening(_ id: SavedListening.ID?) -> SavedListening? {
+        listenings.first { $0.id == id }
+    }
+
+    /// Saves the session's listenings as they happen, whatever starts them (the window, the menu
+    /// bar, a shortcut). `onEvent` hears when one starts and when one is done.
+    func follow(_ session: LiveSession, onEvent: @escaping @MainActor (Event) -> Void) {
+        following?.cancel()
+        following = Task { [weak self] in
+            let changes = Observations {
+                Change(active: session.status.isActive, running: session.status == .running, captions: session.captions.count)
+            }
+            for await change in changes {
+                guard let self else { return }
+                if change.running, liveID == nil {
+                    begin(session)
+                    onEvent(.started)
+                }
+                if liveID != nil {
+                    if change.active {
+                        if change.captions != listening(liveID)?.captions.count { updateCaptions(session) }
+                    } else {
+                        onEvent(.finished(finish(session)))
+                    }
+                }
+            }
         }
-        try write(listening)
+    }
+
+    #if os(macOS)
+    /// Answers instant-mcp (an AI app asking) about what's being heard now, which is only in
+    /// memory until it's written. Saved listenings it reads from their files.
+    func answerLive(_ session: LiveSession) {
+        do {
+            liveChannel = try LiveChannel.Server(socket: archive.liveSocket) { [weak self] in
+                self?.liveSnapshot(session) ?? LiveSnapshot(status: .idle, listeningID: nil, title: nil, languages: "", input: "",
+                                                            startedAt: nil, captions: [], pending: "")
+            }
+        } catch {
+            Trace.shared.event("library.error", ["stage": "live-channel", "error": "\(error)"])
+        }
+    }
+
+    private func liveSnapshot(_ session: LiveSession) -> LiveSnapshot {
+        let status: LiveSnapshot.Status = switch session.status {
+        case .preparing: .preparing
+        case .running: .listening
+        case .idle, .failed: .idle
+        }
+        let active = session.status.isActive
+        return LiveSnapshot(status: status, listeningID: liveID, title: listening(liveID)?.title, languages: session.languageTitle,
+                            input: active ? session.sourceDescription : session.inputName, startedAt: active ? session.startedAt : nil,
+                            captions: active ? session.captions.map(Self.caption) : [], pending: active ? session.pendingText : "")
+    }
+    #endif
+
+    private struct Change: Equatable, Sendable {
+        var active: Bool
+        var running: Bool
+        var captions: Int
+    }
+
+    private func begin(_ session: LiveSession) {
+        let started = session.startedAt ?? .now
+        let title = "\(started.formatted(date: .omitted, time: .shortened)) 的聆聽"
+        let listening = SavedListening(title: title, date: started, input: session.sourceDescription,
+                                       languages: session.languageTitle, source: session.sourceLocale.identifier(.bcp47))
+        placeholderTitle = title
+        do {
+            try write(listening)
+        } catch {
+            Trace.shared.event("library.error", ["stage": "begin", "error": "\(error)"])
+        }
         listenings.insert(listening, at: 0)
-        return listening
+        liveID = listening.id
+        currentID = listening.id
+    }
+
+    private func updateCaptions(_ session: LiveSession) {
+        guard let liveID, let index = listenings.firstIndex(where: { $0.id == liveID }) else { return }
+        listenings[index].captions = session.captions.map(Self.caption)
+        listenings[index].duration = session.captions.last?.end ?? 0
+        scheduleWrite(liveID)
+    }
+
+    /// Done listening: the recording goes in with the captions. Nothing heard, nothing kept.
+    private func finish(_ session: LiveSession) -> SavedListening.ID? {
+        defer { liveID = nil }
+        guard let liveID, let index = listenings.firstIndex(where: { $0.id == liveID }) else { return nil }
+        pendingWrite?.cancel()
+        var listening = listenings[index]
+        listening.captions = session.captions.map(Self.caption)
+        guard !listening.captions.isEmpty else {
+            delete(liveID)
+            return nil
+        }
+        let recording = session.recording
+        listening.duration = recording?.duration ?? listening.captions.last?.end ?? 0
+        if listening.title == placeholderTitle, let title = SavedListening.title(from: listening.captions) {
+            listening.title = title
+        }
+        placeholderTitle = nil
+        if let recording {
+            do {
+                // A clone on APFS: instant, and the session keeps playing its own copy.
+                try FileManager.default.copyItem(at: recording.url, to: audioURL(listening))
+                listening.hasAudio = true
+            } catch {
+                Trace.shared.event("library.error", ["stage": "audio", "error": "\(error)"])
+            }
+        }
+        listenings[index] = listening
+        try? write(listening)
+        return liveID
+    }
+
+    private static func caption(_ line: Line) -> SavedListening.Caption {
+        SavedListening.Caption(start: line.start, end: line.end, source: line.source, translation: line.translation ?? "")
+    }
+
+    /// Writes a listening a moment after it last changed, rather than on every caption.
+    private func scheduleWrite(_ id: SavedListening.ID) {
+        pendingWrite?.cancel()
+        pendingWrite = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self, let listening = listening(id) else { return }
+            try? write(listening)
+        }
     }
 
     func rename(_ id: SavedListening.ID, to title: String) {
         guard let index = listenings.firstIndex(where: { $0.id == id }), !title.isEmpty else { return }
         listenings[index].title = title
+        if id == liveID { placeholderTitle = nil }
         try? write(listenings[index])
     }
 
     func delete(_ id: SavedListening.ID) {
-        try? FileManager.default.removeItem(at: folder.appending(path: id.uuidString))
+        archive.delete(id)
         listenings.removeAll { $0.id == id }
+        if currentID == id { currentID = nil }
     }
 
     private func write(_ listening: SavedListening) throws {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        encoder.dateEncodingStrategy = .iso8601
-        try encoder.encode(listening).write(to: folder.appending(path: listening.id.uuidString).appending(path: "listening.json"))
+        try archive.write(listening)
     }
 
     private func load() {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        let folders = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        listenings = folders.compactMap { directory in
-            (try? Data(contentsOf: directory.appending(path: "listening.json"))).flatMap { try? decoder.decode(SavedListening.self, from: $0) }
+        listenings = archive.loadAll().compactMap { listening in
+            // Started, then the app quit before anything was said.
+            if listening.captions.isEmpty {
+                archive.delete(listening.id)
+                return nil
+            }
+            // Cut short by quitting while listening: as long as its captions go.
+            var listening = listening
+            if listening.duration == 0 { listening.duration = listening.captions.last?.end ?? 0 }
+            return listening
         }
-        .sorted { $0.date > $1.date }
     }
 }
 

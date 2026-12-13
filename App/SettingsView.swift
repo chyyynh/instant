@@ -19,15 +19,80 @@ struct SettingsView: View {
                 Form { CaptionSettings() }.formStyle(.grouped)
             }
             Tab("服務", systemImage: "key", value: "services") {
-                Form {
-                    RecognitionSettings()
-                    AssistantSettings()
-                }
-                .formStyle(.grouped)
+                Form { RecognitionSettings() }.formStyle(.grouped)
+            }
+            Tab("AI", systemImage: "sparkles", value: "ai") {
+                Form { AIAppSettings() }.formStyle(.grouped)
             }
         }
         .scenePadding()
         .frame(width: 500, height: 420)
+    }
+}
+
+/// Letting AI apps on this Mac read the listenings: Instant asks no AI itself. They start
+/// instant-mcp, which is inside the app, and talk to it over MCP; nothing goes over the network.
+private struct AIAppSettings: View {
+    /// Where instant-mcp is, in this copy of the app.
+    private let server = Bundle.main.url(forAuxiliaryExecutable: "instant-mcp")?.path
+        ?? "/Applications/Instant.app/Contents/MacOS/instant-mcp"
+
+    var body: some View {
+        Section {
+            Text("Instant 本身不連任何 AI。這台 Mac 上的 AI app（Claude、Codex 等）可以讀你的聆聽紀錄，也能看到正在聽的字幕，例如問「剛剛他說什麼」。")
+                .foregroundStyle(.secondary)
+        }
+        Section("Claude Code") {
+            CopyableCommand(text: "claude mcp add instant -- \(quoted)")
+        }
+        Section("Codex") {
+            CopyableCommand(text: "codex mcp add instant -- \(quoted)")
+        }
+        Section {
+            CopyableCommand(text: """
+                {
+                  "mcpServers": {
+                    "instant": { "command": "\(server)" }
+                  }
+                }
+                """)
+        } header: {
+            Text("Claude Desktop 和其他 app")
+        } footer: {
+            Text("加進該 app 的 MCP 設定檔。AI 會讀到所有聆聽紀錄的字幕與翻譯；整個過程都在這台 Mac 上，不經過網路。")
+        }
+    }
+
+    /// The path for a shell, quoted if it has spaces.
+    private var quoted: String {
+        server.contains(" ") ? "'\(server)'" : server
+    }
+}
+
+/// A command or snippet to paste somewhere, with a button that copies it.
+private struct CopyableCommand: View {
+    let text: String
+    @State private var copied = false
+
+    var body: some View {
+        HStack(alignment: .top) {
+            Text(text)
+                .font(.system(.callout, design: .monospaced))
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button(copied ? "已拷貝" : "拷貝", systemImage: copied ? "checkmark" : "doc.on.doc") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(text, forType: .string)
+                copied = true
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    copied = false
+                }
+            }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.borderless)
+            .help("拷貝")
+        }
     }
 }
 
@@ -70,7 +135,6 @@ struct SettingsSheet: View {
                 Section { RecordingToggle() }
                 RecognitionSettings()
                 CaptionSettings()
-                AssistantSettings()
             }
             .navigationTitle("設定")
             .navigationBarTitleDisplayMode(.inline)
@@ -90,7 +154,7 @@ private struct RecordingToggle: View {
     var body: some View {
         Toggle(isOn: session.recordingEnabledBinding) {
             Text("錄音")
-            Text("停止後可以邊聽錄音邊看字幕；按「儲存」才會留在紀錄裡，存在這台裝置上")
+            Text("聆聽時一起錄音，之後可以邊聽邊看字幕。關掉的話，紀錄裡只有字幕。只存在這台裝置上")
         }
         .disabled(session.status.isActive)
     }
