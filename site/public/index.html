@@ -468,17 +468,33 @@
     }
     /* A terminal: monospaced, a prompt sign. */
     .agent-win.term { background: rgb(14 14 16 / 0.94); }
-    .agent-win.term .win-body { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; }
+    /* A terminal has one size for everything, as a real one does: smaller than the chats,
+       and the prompt, the tool call, the answer and the cursor line all alike. Only color
+       and weight tell them apart. */
+    .agent-win.term .win-body {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: clamp(0.8125rem, 0.74rem + 0.22vw, 0.9375rem);
+      line-height: 1.65;
+      gap: 0.7rem;
+    }
+    .agent-win.term .win-body :is(.composer, .call code, .took, .called) { font-size: 1em; }
+    .agent-win.term .call code { border: 0; padding: 0; border-radius: 0; color: #8e8e95; }
+    /* On a grid of characters, as a terminal is: a two-character gutter for the prompt sign,
+       the dot and the list dash, and wrapped lines starting under the text, not the sign. */
+    .agent-win.term :is(.q, .composer, .a p:has(.dot), .a li) { display: grid; grid-template-columns: 2ch 1fr; }
+    .agent-win.term :is(.ps, .dot) { grid-column: 1; }
+    .agent-win.term .a li::before { grid-column: 1; }
+    .agent-win.term .caret { margin-inline-start: 0; align-self: center; }
+    .agent-win.term:not(.cc) .a { padding-inline-start: 2ch; }
+    .agent-win.term .call code::before { content: "●"; display: inline-block; inline-size: 2ch; }
     .agent-win.term .ps { color: #30d158; }
     /* Claude Code, as it looks: the prompt on a band, "Called instant", a dot before the answer. */
     .agent-win.cc .ps { color: #a1a1a8; }
     .agent-win.cc .win-body > .q, .agent-win.cc .earlier .q { background: rgb(255 255 255 / 0.07); margin-inline: -1.4rem; padding: 0.15rem 1.4rem; }
-    .called { color: #8e8e95; padding-inline-start: 1.1em; }
-    .dot { display: inline-block; inline-size: 1.1em; color: #f5f5f7; }
-    .agent-win.cc .a p:has(.dot) { padding-inline-start: 1.1em; text-indent: -1.1em; }
-    .agent-win.cc .a ul { margin: 0.4rem 0 0; padding-inline-start: 1.1em; list-style: none; display: grid; gap: 0.2rem; }
-    .agent-win.cc .a li { padding-inline-start: 1.1em; text-indent: -1.1em; }
-    .agent-win.cc .a li::before { content: "- "; color: #8e8e95; }
+    .called { color: #8e8e95; padding-inline-start: 2ch; }
+    .dot { color: #f5f5f7; }
+    .agent-win.cc .a ul { margin: 0.4rem 0 0; padding-inline-start: 2ch; list-style: none; display: grid; gap: 0.2rem; }
+    .agent-win.cc .a li::before { content: "-"; color: #8e8e95; }
     .agent-win.cc .a b { font-weight: 600; }
     .took { color: #8e8e95; margin-top: 0.7rem !important; }
     /* An editor: a column of code beside the chat. */
@@ -820,16 +836,16 @@
             <div class="agent-win term cc" id="agent-claude" role="tabpanel" aria-label="Claude Code">
               <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Claude Code</strong><span>終端機</span></div>
               <div class="win-body">
-                <div class="earlier"><div class="q"><span class="ps">›</span> 現在呢</div><div class="a"><p><span class="dot">●</span> 在問佐藤昨天那件事，他還沒聯絡對方，說最近有點手忙腳亂。</p></div></div>
-                <div class="q"><span class="ps">›</span> 現在呢</div>
+                <div class="earlier"><div class="q"><span class="ps">›</span>現在呢</div><div class="a"><p><span class="dot">●</span><span>在問佐藤昨天那件事，他還沒聯絡對方，說最近有點手忙腳亂。</span></p></div></div>
+                <div class="q"><span class="ps">›</span>現在呢</div>
                 <div class="call"><span class="called">Called instant</span></div>
                 <div class="a">
-                  <p><span class="dot">●</span> 換到下週的發布了：</p>
+                  <p><span class="dot">●</span><span>換到下週的發布了：</span></p>
                   <ul>
-                    <li><b>[0:08]</b> 問發布趕不趕得上下週。</li>
-                    <li><b>[0:11]</b> 佐藤說老實說有點難，測試只做完一半。</li>
-                    <li><b>[0:14]</b> 約好下週一再確認一次。</li>
-                    <li><b>最新一句還在辨識中：</b>「資料は今日中に…」，應該是說資料今天之內會寄。</li>
+                    <li><span><b>[0:08]</b> 問發布趕不趕得上下週。</span></li>
+                    <li><span><b>[0:11]</b> 佐藤說老實說有點難，測試只做完一半。</span></li>
+                    <li><span><b>[0:14]</b> 約好下週一再確認一次。</span></li>
+                    <li><span><b>最新一句還在辨識中：</b>「資料は今日中に…」，應該是說資料今天之內會寄。</span></li>
                   </ul>
                   <p class="took">✻ Worked for 8s</p>
                 </div>
@@ -839,8 +855,8 @@
             <div class="agent-win term" id="agent-codex" role="tabpanel" aria-label="Codex" hidden>
               <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Codex</strong><span>終端機</span></div>
               <div class="win-body">
-                <div class="earlier"><div class="q"><span class="ps">›</span> 現在在聽哪一場？</div><div class="a"><p>週會：下週的發布 · 日本語 → 中文 · 聆聽中</p></div></div>
-                <div class="q"><span class="ps">›</span> 把這場會議的待辦列成 checklist</div>
+                <div class="earlier"><div class="q"><span class="ps">›</span>現在在聽哪一場？</div><div class="a"><p>週會：下週的發布 · 日本語 → 中文 · 聆聽中</p></div></div>
+                <div class="q"><span class="ps">›</span>把這場會議的待辦列成 checklist</div>
                 <div class="call"><code>instant · get_transcript</code></div>
                 <div class="a"><p>- [ ] 佐藤：今天之內聯絡對方<br>- [ ] 下週一再確認發布進度<br>- [ ] 資料今天之內寄出</p></div>
                 <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
@@ -862,8 +878,8 @@
             <div class="agent-win term" id="agent-gemini" role="tabpanel" aria-label="Gemini CLI" hidden>
               <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Gemini CLI</strong><span>終端機</span></div>
               <div class="win-body">
-                <div class="earlier"><div class="q"><span class="ps">&gt;</span> 「今日中」怎麼念？</div><div class="a"><p>きょうじゅう：今天之內。</p></div></div>
-                <div class="q"><span class="ps">&gt;</span> 「バタバタしてて」是什麼意思？</div>
+                <div class="earlier"><div class="q"><span class="ps">&gt;</span>「今日中」怎麼念？</div><div class="a"><p>きょうじゅう：今天之內。</p></div></div>
+                <div class="q"><span class="ps">&gt;</span>「バタバタしてて」是什麼意思？</div>
                 <div class="call"><code>instant · search_captions</code></div>
                 <div class="a"><p>手忙腳亂、忙得團團轉。很口語，佐藤用它委婉地說「最近很忙」。</p></div>
                 <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
