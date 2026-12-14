@@ -7,6 +7,16 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- Settings › AI covers more apps: Gemini CLI, VS Code, and an Add to Cursor button; for Codex,
+  that the line serves the Codex in the ChatGPT app too. Several can be connected at once.
+
+### Fixed
+
+- The Claude Code line in Settings › AI adds Instant for every folder (`--scope user`); before,
+  Claude Code could use it only in the folder where the line was run.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

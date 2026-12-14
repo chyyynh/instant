@@ -693,12 +693,12 @@
           </div>
           <div class="use reveal">
             <h3>用你已經在用的 AI</h3>
-            <p>Claude Desktop、Claude Code、Codex、Cursor、LM Studio，任何支援 MCP 的 app。</p>
+            <p>Claude Code、Codex、Gemini CLI、Cursor、VS Code、Claude Desktop、LM Studio，任何支援 MCP 的 app，而且可以同時接好幾個。</p>
           </div>
         </div>
 
-        <pre class="setup reveal"><code>claude mcp add instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp</code></pre>
-        <p class="setup-note">以 Claude Code 為例。其他 app 的設定在 Instant 的「設定 › AI」，拷貝貼上就好。目前只有 Mac 版。</p>
+        <pre class="setup reveal"><code>claude mcp add --scope user instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp</code></pre>
+        <p class="setup-note">以 Claude Code 為例。其他 app 的設定在 Instant 的「設定 › AI」，拷貝貼上就好；Cursor 按一下就加好。目前只有 Mac 版。</p>
       </div>
     </section>
 
@@ -731,7 +731,7 @@
         </details>
         <details>
           <summary>可以接哪些 AI？</summary>
-          <p>支援 MCP 的 app 都可以，例如 Claude Desktop、Claude Code、Codex、Cursor、LM Studio。Instant 裡附了一個小程式 instant-mcp，AI app 透過它讀你的聆聽紀錄和正在聽的字幕，只讀不改，也不開任何網路連接埠。設定方式在 Instant 的「設定 › AI」。</p>
+          <p>支援 MCP 的 app 都可以，例如 Claude Code、Codex、Gemini CLI、Cursor、VS Code、Claude Desktop、LM Studio，可以同時接好幾個。ChatGPT 的對話只能接網路上的服務，接不了；ChatGPT app 裡的 Codex 可以。Instant 裡附了一個小程式 instant-mcp，AI app 透過它讀你的聆聽紀錄和正在聽的字幕，只讀不改，也不開任何網路連接埠。設定方式在 Instant 的「設定 › AI」。</p>
         </details>
         <details>
           <summary>為什麼要「螢幕與系統錄音」權限？</summary>

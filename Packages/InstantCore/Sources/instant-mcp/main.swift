@@ -3,7 +3,9 @@
 // An AI app starts it (it's inside Instant.app, in Contents/MacOS) and asks over stdio. Saved
 // listenings are read from their files, read-only; what's being heard now is asked of the app.
 //
-//   claude mcp add instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp
+//   claude mcp add --scope user instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp
+//
+// Each app starts its own; any number can run at once (Settings › AI has the line for each app).
 //
 // INSTANT_LIBRARY_DIR=<dir> reads listenings from there instead (as the app's debug builds can
 // keep them).

@@ -39,14 +39,37 @@ private struct AIAppSettings: View {
 
     var body: some View {
         Section {
-            Text("Instant 本身不連任何 AI。這台 Mac 上的 AI app（Claude、Codex 等）可以讀你的聆聽紀錄，也能看到正在聽的字幕，例如問「剛剛他說什麼」。")
+            Text("Instant 本身不連任何 AI。這台 Mac 上的 AI app 可以讀你的聆聽紀錄，也能看到正在聽的字幕，例如問「剛剛他說什麼」。可以同時接好幾個，各自獨立。")
                 .foregroundStyle(.secondary)
         }
-        Section("Claude Code") {
-            CopyableCommand(text: "claude mcp add instant -- \(quoted)")
+        Section {
+            CopyableCommand(text: "claude mcp add --scope user instant -- \(quoted)")
+        } header: {
+            Text("Claude Code")
+        } footer: {
+            Text("在終端機執行一次，每個資料夾都能用。")
         }
-        Section("Codex") {
+        Section {
             CopyableCommand(text: "codex mcp add instant -- \(quoted)")
+        } header: {
+            Text("Codex")
+        } footer: {
+            Text("終端機的 Codex 和 ChatGPT app 裡的 Codex 共用這個設定。")
+        }
+        Section("Gemini CLI") {
+            CopyableCommand(text: "gemini mcp add --scope user instant \(quoted)")
+        }
+        Section("VS Code") {
+            CopyableCommand(text: "code --add-mcp '\(json(["name": "instant", "command": server]))'")
+        }
+        Section("Cursor") {
+            Button("加到 Cursor", systemImage: "plus.circle") {
+                // Cursor asks before it adds the server.
+                let config = Data(json(["command": server]).utf8).base64EncodedString()
+                var link = URLComponents(string: "cursor://anysphere.cursor-deeplink/mcp/install")!
+                link.queryItems = [URLQueryItem(name: "name", value: "instant"), URLQueryItem(name: "config", value: config)]
+                if let url = link.url { NSWorkspace.shared.open(url) }
+            }
         }
         Section {
             CopyableCommand(text: """
@@ -57,10 +80,16 @@ private struct AIAppSettings: View {
                 }
                 """)
         } header: {
-            Text("Claude Desktop 和其他 app")
+            Text("Claude Desktop、LM Studio 和其他 app")
         } footer: {
-            Text("加進該 app 的 MCP 設定檔。AI 會讀到所有聆聽紀錄的字幕與翻譯；整個過程都在這台 Mac 上，不經過網路。")
+            Text("加進該 app 的 MCP 設定檔。ChatGPT 的對話只能接網路上的服務，接不了 Instant。AI 會讀到所有聆聽紀錄的字幕與翻譯；整個過程都在這台 Mac 上，Instant 不經過網路。")
         }
+    }
+
+    /// One line of JSON, for a command or a link.
+    private func json(_ object: [String: String]) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])) ?? Data()
+        return String(decoding: data, as: UTF8.self)
     }
 
     /// The path for a shell, quoted if it has spaces.
