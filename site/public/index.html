@@ -379,64 +379,127 @@
       padding: 0.25rem 0.7rem;
     }
     .tool code { font-size: 0.8125rem; }
-    /* Instant on the left, listening; a line from it to each AI app on the right, every one
-       reading the same moment. The lines meet each app at its title row. */
-    .ai-hub {
-      --branch: 1.75rem;   /* each half of the gap the lines cross */
-      --row: 1.85rem;      /* from a pane's top to the middle of its title row */
-      --stack: 0.75rem;    /* between the apps */
+    /* The Mac window, as in the hero, with an AI app's window in front of its corner: a
+       different app every few seconds, asking about the same meeting. */
+    .ai-stage {
+      position: relative;
+      max-width: 62rem;
+      margin: 0 auto;
+      padding-inline-end: clamp(0rem, 6vw, 5rem);
+    }
+    .ai-stage .mac img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      filter: drop-shadow(0 2rem 4rem rgb(0 0 0 / 0.6)) brightness(0.8);
+    }
+    .agent-wins {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block-end: -14%;
+      inline-size: clamp(17rem, 44%, 25rem);
       display: grid;
-      gap: var(--stack);
-      margin-bottom: 1rem;
     }
-    .agents { display: grid; gap: var(--stack); align-content: start; }
-    .agent { gap: 0.6rem; padding-block: 1.1rem 1.2rem; }
-    .agent .ask { font-size: 0.9375rem; padding: 0.45rem 0.85rem; }
-    .agent-answer { font-size: 0.9375rem; line-height: 1.5; }
-    .agent-answer .tool { margin-inline-end: 0.5rem; padding-block: 0.05rem; vertical-align: 0.05em; }
-    .term .prompt, .term .agent-answer { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.8438rem; }
-    .term .prompt { color: var(--text); }
-    .hub-note { color: var(--muted); font-size: 0.875rem; margin: 0 0 clamp(2rem, 1.5rem + 2vw, 3rem); }
+    .agent-win {
+      grid-area: 1 / 1;
+      align-self: end;
+      color-scheme: dark;
+      color: #f5f5f7;
+      background: rgb(30 30 34 / 0.92);
+      backdrop-filter: blur(24px) saturate(1.4);
+      border: 1px solid rgb(255 255 255 / 0.12);
+      border-radius: 1rem;
+      box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.55);
+      overflow: hidden;
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .agent-win[hidden] { display: block; visibility: hidden; opacity: 0; }
+    .win-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 0.85rem;
+      font-size: 0.75rem;
+      color: #a1a1a8;
+      border-block-end: 1px solid rgb(255 255 255 / 0.08);
+    }
+    .win-bar strong { color: #f5f5f7; font-weight: 600; }
+    .lights { display: inline-flex; gap: 0.35rem; margin-inline-end: 0.35rem; }
+    .lights i { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: rgb(255 255 255 / 0.18); }
+    .win-body { display: grid; gap: 0.6rem; padding: 0.9rem 1rem 1.1rem; }
+    .win-body p { margin: 0; }
+    .call code {
+      display: inline-block;
+      font-size: 0.75rem;
+      color: #a1a1a8;
+      border: 1px solid rgb(255 255 255 / 0.12);
+      border-radius: 999px;
+      padding: 0.1rem 0.6rem;
+    }
+    .call code::before { content: "● "; color: #30d158; }
+    /* A chat: the question as a bubble on the right. */
+    .agent-win.chat .q {
+      justify-self: end;
+      max-inline-size: 85%;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      border-radius: 0.95rem 0.95rem 0.25rem 0.95rem;
+      padding: 0.4rem 0.8rem;
+    }
+    /* A terminal: monospaced, a prompt sign. */
+    .agent-win.term { background: rgb(14 14 16 / 0.94); }
+    .agent-win.term .win-body { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.8125rem; }
+    .agent-win.term .ps { color: #30d158; }
+    /* An editor: a column of code beside the chat. */
+    .win-body.split { grid-template-columns: 5.5rem 1fr; gap: 0.9rem; padding-inline-start: 0.85rem; }
+    .code { display: grid; align-content: start; gap: 0.45rem; padding-block-start: 0.2rem; border-inline-end: 1px solid rgb(255 255 255 / 0.08); padding-inline-end: 0.6rem; }
+    .code i { display: block; block-size: 0.3rem; border-radius: 0.15rem; inline-size: var(--w); margin-inline-start: calc(var(--x) * 0.6rem); background: rgb(255 255 255 / 0.12); }
+    .code i:nth-child(3n + 2) { background: rgb(100 160 255 / 0.28); }
+    .chat-col { display: grid; gap: 0.6rem; align-content: start; }
+    .agent-win.editor .q { color: #f5f5f7; font-weight: 600; }
+    /* Each arrives as if asked: the question, then the call, then the answer. */
+    @media (prefers-reduced-motion: no-preference) {
+      .agent-win:not([hidden]) { animation: win-in 0.45s ease-out both; }
+      .agent-win:not([hidden]) .q { animation: rise 0.4s ease-out 0.15s both; }
+      .agent-win:not([hidden]) .call { animation: rise 0.4s ease-out 0.7s both; }
+      .agent-win:not([hidden]) .a { animation: rise 0.5s ease-out 1.3s both; }
+    }
+    @keyframes win-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.98); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(0.35rem); } }
 
-    @media (width >= 52em) {
-      .ai-hub { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(2 * var(--branch)); }
-      .hub-source, .agent { position: relative; }
-      /* Out of Instant, at its title row… */
-      .hub-source::after {
-        content: "";
-        position: absolute;
-        inset-inline-start: 100%;
-        inset-block-start: var(--row);
-        inline-size: var(--branch);
-        border-block-start: 1px solid var(--line-strong);
-      }
-      /* …down the spine, from each app's title row to the next one's… */
-      .agent:not(:last-child)::after {
-        content: "";
-        position: absolute;
-        inset-inline-start: calc(-1 * var(--branch));
-        inset-block: var(--row) calc(-1 * (var(--stack) + var(--row)));
-        border-inline-start: 1px solid var(--line-strong);
-      }
-      /* …and into each app, a light running along it. */
-      .agent::before {
-        content: "";
-        position: absolute;
-        inset-inline-end: 100%;
-        inset-block-start: calc(var(--row) - 1px);
-        inline-size: var(--branch);
-        block-size: 3px;
-        background:
-          linear-gradient(90deg, transparent 0 35%, var(--green) 50%, transparent 65%) 0 0 / 300% 100% no-repeat,
-          linear-gradient(var(--line-strong), var(--line-strong)) 0 1px / 100% 1px no-repeat;
-        @media (prefers-reduced-motion: no-preference) {
-          animation: flow 2.4s linear infinite;
-        }
-      }
-      .agent:nth-child(2)::before { animation-delay: -0.8s; }
-      .agent:nth-child(3)::before { animation-delay: -1.6s; }
+    .agent-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: clamp(4.5rem, 3rem + 5vw, 7rem) 0 1rem;
     }
-    @keyframes flow { from { background-position: 100% 0, 0 1px; } to { background-position: 0% 0, 0 1px; } }
+    .agent-tabs[hidden] { display: none; }
+    .agent-tabs button {
+      font: inherit;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 0;
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      cursor: pointer;
+    }
+    .agent-tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; }
+    /* How long until the next app: the current one's pill fills with green. */
+    .agent-tabs button[aria-selected="true"] {
+      background: linear-gradient(rgb(48 209 88 / 0.22), rgb(48 209 88 / 0.22)) 0 0 / 100% 100% no-repeat, var(--surface);
+      animation: tab-time var(--dwell, 6s) linear both;
+      animation-play-state: var(--play, running);
+    }
+    @keyframes tab-time { from { background-size: 0% 100%, auto; } }
+    .hub-note { color: var(--muted); font-size: 0.875rem; text-align: center; margin: 0 auto clamp(2rem, 1.5rem + 2vw, 3rem); max-inline-size: 40rem; }
+    @media (width < 40em) {
+      .ai-stage { padding-inline-end: 0; }
+      .agent-wins { position: relative; inset: auto; inline-size: auto; margin: -2.5rem 0.5rem 0; }
+      .agent-tabs { margin-top: 1.25rem; }
+    }
 
     .answer { margin: 0; }
     .answer ul { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; }
@@ -713,33 +776,67 @@
           <p>剛剛他說了什麼？我有沒有聽錯？該怎麼回？在你平常用的 AI app 裡直接問。它會向 Instant 拿字幕，連還在聽的這一場也是即時的，問完繼續聽。</p>
         </div>
 
-        <div class="ai-hub reveal" role="group" aria-label="示範：三個 AI app 同時向 Instant 拿正在聽的字幕">
-          <div class="pane hub-source">
-            <div class="pane-head"><strong>Instant</strong><span>日本語 → 中文</span><span class="live">聆聽中</span></div>
-            <div class="cap old"><div class="tr">佐藤，昨天的事你最後有聯絡對方嗎？</div><div class="src">佐藤さん、昨日の件、結局先方には連絡したんですか。</div></div>
-            <div class="cap old"><div class="tr">不，還沒有。最近有點手忙腳亂。</div><div class="src">いや、まだです。ちょっとバタバタしてて。</div></div>
-            <div class="cap"><div class="tr">那今天之內可以拜託你嗎？</div><div class="src">じゃあ今日中にお願いできますか。</div></div>
-            <div class="heard" aria-hidden="true"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>正直厳しいですね…</div>
+        <div class="ai-stage reveal">
+          <div class="mac" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset="images/mac.avif 1x, images/mac-2x.avif 2x">
+              <img src="images/mac.png" width="957" height="669" alt="" loading="lazy">
+            </picture>
           </div>
-          <div class="agents">
-            <div class="pane agent">
-              <div class="pane-head"><strong>Claude Desktop</strong><span>對話</span></div>
-              <div class="ask">佐藤答應了嗎？</div>
-              <div class="agent-answer"><span class="tool"><code>get_live</code></span>還沒。他說最近很忙，現在正回「老實說有點難」。</div>
+          <div class="agent-wins" aria-live="off">
+            <div class="agent-win chat" id="agent-claude" role="tabpanel" aria-label="Claude">
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Claude</strong><span>對話</span></div>
+              <div class="win-body">
+                <div class="q">佐藤答應了嗎？</div>
+                <div class="call"><code>instant · get_live</code></div>
+                <div class="a"><p>還沒。他說最近很忙，被問能不能今天之內處理，回的是「老實說有點難」。</p></div>
+              </div>
             </div>
-            <div class="pane agent term">
-              <div class="pane-head"><strong>Codex</strong><span>終端機</span></div>
-              <div class="prompt">› 把這場會議的待辦列出來</div>
-              <div class="agent-answer"><span class="tool"><code>get_live</code></span>- [ ] 佐藤今天之內聯絡對方（還沒答應）</div>
+            <div class="agent-win term" id="agent-codex" role="tabpanel" aria-label="Codex" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Codex</strong><span>終端機</span></div>
+              <div class="win-body">
+                <div class="q"><span class="ps">›</span> 把這場會議的待辦列成 checklist</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>- [ ] 佐藤：今天之內聯絡對方<br>- [ ] 下週一再確認發布進度<br>- [ ] 資料今天之內寄出</p></div>
+              </div>
             </div>
-            <div class="pane agent">
-              <div class="pane-head"><strong>Cursor</strong><span>編輯器</span></div>
-              <div class="ask">「バタバタしてて」是什麼意思？</div>
-              <div class="agent-answer"><span class="tool"><code>get_live</code></span>「手忙腳亂」。很口語，常用來說最近事情多、很忙。</div>
+            <div class="agent-win editor" id="agent-cursor" role="tabpanel" aria-label="Cursor" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Cursor</strong><span>編輯器</span></div>
+              <div class="win-body split">
+                <div class="code" aria-hidden="true"><i style="--w:62%;--x:0"></i><i style="--w:80%;--x:1"></i><i style="--w:45%;--x:1"></i><i style="--w:70%;--x:2"></i><i style="--w:38%;--x:2"></i><i style="--w:55%;--x:1"></i><i style="--w:74%;--x:1"></i><i style="--w:30%;--x:0"></i><i style="--w:58%;--x:0"></i></div>
+                <div class="chat-col">
+                <div class="q">下週的發布趕得上嗎？</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>有風險：測試只做完一半，他們約好下週一再確認一次。</p></div>
+                </div>
+              </div>
+            </div>
+            <div class="agent-win term" id="agent-gemini" role="tabpanel" aria-label="Gemini CLI" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Gemini CLI</strong><span>終端機</span></div>
+              <div class="win-body">
+                <div class="q"><span class="ps">&gt;</span> 「バタバタしてて」是什麼意思？</div>
+                <div class="call"><code>instant · search_captions</code></div>
+                <div class="a"><p>手忙腳亂、忙得團團轉。很口語，佐藤用它委婉地說「最近很忙」。</p></div>
+              </div>
+            </div>
+            <div class="agent-win chat" id="agent-lmstudio" role="tabpanel" aria-label="LM Studio" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>LM Studio</strong><span>本機模型</span></div>
+              <div class="win-body">
+                <div class="q">用日文幫我回：資料收到了，謝謝</div>
+                <div class="call"><code>instant · get_live</code></div>
+                <div class="a"><p>資料、受け取りました。ありがとうございます。</p></div>
+              </div>
             </div>
           </div>
         </div>
-        <p class="hub-note reveal">每個 AI app 各自向 Instant 拿字幕，同時問也不會互相干擾；全部在這台 Mac 上。</p>
+        <div class="agent-tabs" role="tablist" aria-label="同一場會議，換個 AI 問" hidden>
+            <button type="button" role="tab" aria-controls="agent-claude" aria-selected="true">Claude</button>
+            <button type="button" role="tab" aria-controls="agent-codex" aria-selected="false">Codex</button>
+            <button type="button" role="tab" aria-controls="agent-cursor" aria-selected="false">Cursor</button>
+            <button type="button" role="tab" aria-controls="agent-gemini" aria-selected="false">Gemini CLI</button>
+            <button type="button" role="tab" aria-controls="agent-lmstudio" aria-selected="false">LM Studio</button>
+        </div>
+        <p class="hub-note reveal">同一場會議，Claude、Codex、Cursor、Gemini CLI、LM Studio 都問得到，同時開著也可以：每個 AI app 各自向 Instant 拿字幕，互不干擾，全部在這台 Mac 上。</p>
 
         <div class="uses">
           <div class="use reveal">
@@ -834,5 +931,43 @@
     </div>
   </footer>
 
+  <script>
+    // The AI section: a different AI app's window every few seconds; its tabs switch by hand.
+    {
+      const tabs = document.querySelector(".agent-tabs");
+      const buttons = [...tabs.querySelectorAll("button")];
+      const panels = buttons.map((b) => document.getElementById(b.getAttribute("aria-controls")));
+      const dwell = 6000;
+      let current = 0, timer = null, paused = false;
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const show = (i) => {
+        current = (i + buttons.length) % buttons.length;
+        buttons.forEach((b, k) => b.setAttribute("aria-selected", String(k === current)));
+        panels.forEach((p, k) => (p.hidden = k !== current));
+        schedule();
+      };
+      const schedule = () => {
+        clearTimeout(timer);
+        if (!still.matches && !paused && visible) timer = setTimeout(() => show(current + 1), dwell);
+      };
+      let visible = false;
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(tabs.previousElementSibling);
+      const pause = (on) => { paused = on; tabs.style.setProperty("--play", on ? "paused" : "running"); schedule(); };
+      for (const el of [tabs, tabs.previousElementSibling]) {
+        el.addEventListener("pointerenter", () => pause(true));
+        el.addEventListener("pointerleave", () => pause(false));
+      }
+      tabs.addEventListener("focusin", () => pause(true));
+      tabs.addEventListener("focusout", () => pause(false));
+      buttons.forEach((b, i) => b.addEventListener("click", () => show(i)));
+      tabs.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (step) { show(current + step); buttons[current].focus(); }
+      });
+      tabs.style.setProperty("--dwell", dwell + "ms");
+      if (still.matches) tabs.style.setProperty("--play", "paused");
+      tabs.hidden = false;
+    }
+  </script>
 </body>
 </html>
