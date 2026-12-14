@@ -283,19 +283,6 @@
     .iphone img { display: block; inline-size: 100%; block-size: auto; border-radius: 13.7% / 6.3%; }
     .feature .phone-shot { justify-self: center; inline-size: min(100%, 16.5rem); margin: 0; }
 
-    /* After listening: two screens side by side. */
-    .phone-pair {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: clamp(1rem, 0.5rem + 2vw, 2rem);
-      max-width: 34rem;
-      margin: 0;
-      justify-self: center;
-    }
-    .phone-pair figure { margin: 0; text-align: center; }
-    .phone-pair figcaption { margin-top: 0.9rem; color: var(--muted); font-size: 0.9375rem; }
-    .phone-pair figure:nth-child(2) { margin-top: 3rem; }
-
     .feature-text h3 {
       font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
       line-height: 1.2;
@@ -648,28 +635,15 @@
               <li>搜尋所有字幕和翻譯</li>
             </ul>
           </div>
-          <div class="phone-pair reveal" role="group" aria-label="iPhone 上的紀錄">
-            <figure>
-              <span class="iphone">
-                <picture>
+          <figure class="shot phone-shot reveal">
+            <span class="iphone">
+              <picture>
                 <source type="image/avif" srcset="images/iphone-listening.avif 1x, images/iphone-listening-2x.avif 2x">
                 <img src="images/iphone-listening.png" width="402" height="874" loading="lazy"
                      alt="iPhone 上的一則紀錄：正在播放的那句亮起，底下是上一句、播放、下一句和速度按鈕。">
               </picture>
-              </span>
-              <figcaption>點一句，重播那一句</figcaption>
-            </figure>
-            <figure>
-              <span class="iphone">
-                <picture>
-                <source type="image/avif" srcset="images/iphone-drawer.avif 1x, images/iphone-drawer-2x.avif 2x">
-                <img src="images/iphone-drawer.png" width="402" height="874" loading="lazy"
-                     alt="iPhone 的紀錄抽屜：上方是語言，中間是照日期排列的聆聽紀錄，底部是設定、搜尋和開始聆聽。">
-              </picture>
-              </span>
-              <figcaption>紀錄都在抽屜裡</figcaption>
-            </figure>
-          </div>
+            </span>
+          </figure>
         </div>
       </div>
     </section>
