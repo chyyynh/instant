@@ -11,25 +11,25 @@
   <style>
     :root {
       color-scheme: light;
-      --ink: #15131a;
-      --paper: #fffaf0;
+      --ink: #1c1a22;
+      --paper: #fbfaf7;
       --card: #ffffff;
-      --muted: #55505e;
-      --line: #15131a;
+      --muted: #6b6775;
+      --line: #ebe7e0;
       --red: #ff4b3e;
-      --green: #12b76a;
+      --green: #16b364;
       --yellow: #ffd84d;
       --lime: #b8f26b;
       --pink: #ff9ccf;
       --sky: #7cc8ff;
       --violet: #b9a2ff;
       --orange: #ffad5c;
-      /* Names the ported AI section uses. */
-      --surface: #f1ebdd;
+      --surface: #f1eee8;
       --text: var(--ink);
       --sans: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      --pop: 5px 5px 0 var(--ink);
-      --pop-sm: 3px 3px 0 var(--ink);
+      --soft: 0 1px 2px rgb(30 20 10 / 0.05), 0 14px 34px -14px rgb(30 20 10 / 0.22);
+      /* A die-cut sticker: a white edge that follows the shape, and a soft shadow under it. */
+      --die: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 5px 8px rgb(30 20 10 / 0.22));
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -40,62 +40,70 @@
     .wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
     h1, h2, h3 { text-wrap: balance; font-weight: 800; letter-spacing: -0.01em; }
     p { text-wrap: pretty; }
-    h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.6rem); line-height: 1.15; margin: 0 0 1rem; }
-    /* A word on a highlighter sticker. */
-    .mark-y, .mark-p, .mark-l { display: inline-block; padding: 0 0.18em; border-radius: 0.2em; rotate: -2deg; }
+    h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin: 0 0 1rem; }
+
+    /* ---------- Stickers ---------- */
+    .stk { display: inline-block; filter: var(--die); rotate: var(--r, 0deg); }
+    /* A word as a label sticker. */
+    .mark-y, .mark-p, .mark-l { display: inline-block; padding: 0.02em 0.22em; border-radius: 0.28em; filter: var(--die); rotate: -2.5deg; margin-inline: 0.08em; }
     .mark-y { background: var(--yellow); }
-    .mark-p { background: var(--pink); rotate: 1.5deg; }
+    .mark-p { background: var(--pink); rotate: 2deg; }
     .mark-l { background: var(--lime); }
+    .emo { position: absolute; font-size: clamp(2.4rem, 1.8rem + 2vw, 3.6rem); line-height: 1; filter: var(--die); rotate: var(--r, 0deg); font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 
     /* ---------- Header ---------- */
-    .site-header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-block-end: 2px solid var(--ink); }
+    .site-header { position: sticky; top: 0; z-index: 10; background: color-mix(in oklab, var(--paper) 85%, transparent); backdrop-filter: blur(16px) saturate(1.4); }
     .site-header .wrap { display: flex; align-items: center; gap: 1.5rem; block-size: 3.75rem; }
     .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.125rem; text-decoration: none; }
     .brand .mark { inline-size: 1.8rem; block-size: 1.8rem; }
     .site-header nav { display: flex; gap: 1.25rem; margin-inline-start: auto; font-size: 0.9375rem; font-weight: 600; }
-    .site-header nav a { text-decoration: none; }
-    .site-header nav a:hover { text-decoration: underline wavy var(--red); text-underline-offset: 0.3em; }
+    .site-header nav a { text-decoration: none; color: var(--muted); }
+    .site-header nav a:hover { color: var(--ink); }
     @media (width < 44em) { .site-header nav .optional { display: none; } }
 
-    /* ---------- Buttons: chunky, with a shadow they press into ---------- */
-    .button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.4rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-weight: 800; text-decoration: none; line-height: 1.2; box-shadow: var(--pop-sm); transition: translate 0.1s, box-shadow 0.1s; }
-    .button:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--ink); }
-    .button:active { translate: 3px 3px; box-shadow: 0 0 0 var(--ink); }
-    .button.primary { background: var(--red); color: #fff; }
+    /* ---------- Buttons ---------- */
+    .button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.5rem; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-weight: 800; text-decoration: none; line-height: 1.2; box-shadow: var(--soft); transition: translate 0.15s, box-shadow 0.15s; }
+    .button:hover { translate: 0 -2px; }
+    .button:active { translate: 0 1px; }
+    .button.primary { background: var(--red); color: #fff; box-shadow: 0 10px 22px -10px rgb(255 75 62 / 0.8); }
     .button.small { padding: 0.45rem 1rem; font-size: 0.875rem; }
     .button svg { inline-size: 1.1em; block-size: 1.1em; flex-shrink: 0; }
-    .button.soon { color: var(--muted); cursor: default; box-shadow: none; border-style: dashed; }
-    .button.soon:hover, .button.soon:active { translate: none; box-shadow: none; }
+    .button.soon { color: var(--muted); cursor: default; box-shadow: none; background: var(--surface); }
+    .button.soon:hover, .button.soon:active { translate: none; }
 
     /* ---------- Hero ---------- */
-    .hero { position: relative; overflow: clip; padding-block: clamp(3rem, 2rem + 5vw, 6rem) clamp(3.5rem, 2rem + 5vw, 6rem); text-align: center;
-      background: radial-gradient(circle at 1px 1px, rgb(21 19 26 / 0.12) 1px, transparent 0) 0 0 / 22px 22px, var(--paper); }
-    .hero h1 { font-size: clamp(3rem, 1.6rem + 6vw, 6.25rem); line-height: 1.08; margin: 0 0 1.25rem; }
+    .hero { position: relative; overflow: clip; padding-block: clamp(3.5rem, 2rem + 5vw, 6.5rem) clamp(3.5rem, 2rem + 5vw, 6rem); text-align: center;
+      background: radial-gradient(circle at 1px 1px, rgb(30 20 10 / 0.09) 1px, transparent 0) 0 0 / 24px 24px, var(--paper); }
+    .hero h1 { font-size: clamp(3rem, 1.6rem + 6vw, 6rem); line-height: 1.12; margin: 0 0 1.4rem; }
     .lede { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--muted); max-inline-size: 32em; margin: 0 auto 2rem; font-weight: 500; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; }
     .kicker { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
-    .kicker li { font-size: 0.8125rem; font-weight: 700; border: 2px solid var(--ink); border-radius: 999px; padding: 0.15rem 0.75rem; background: var(--card); }
+    .kicker li { font-size: 0.8125rem; font-weight: 700; border-radius: 999px; padding: 0.2rem 0.8rem; background: var(--card); box-shadow: var(--soft); color: var(--muted); }
 
-    /* Hello in many languages, stuck around the headline like stickers. */
+    /* Speech bubbles in many languages, stuck around the headline. */
     .bubbles { position: absolute; inset: 0; pointer-events: none; }
-    .bubble { position: absolute; font-weight: 800; font-size: clamp(0.9rem, 0.7rem + 0.6vw, 1.25rem); padding: 0.45em 0.9em; border: 2px solid var(--ink); border-radius: 1.2em; box-shadow: var(--pop-sm); rotate: var(--r); }
-    .bubble::after { content: ""; position: absolute; inset-block-end: -0.55em; inset-inline-start: 1.1em; inline-size: 0.9em; block-size: 0.9em; background: inherit; border-inline-end: 2px solid var(--ink); border-block-end: 2px solid var(--ink); rotate: 45deg; }
-    .bubble.b1 { --r: -8deg; inset-block-start: 14%; inset-inline-start: 6%; background: var(--yellow); }
-    .bubble.b2 { --r: 6deg; inset-block-start: 10%; inset-inline-end: 7%; background: var(--sky); }
-    .bubble.b3 { --r: 5deg; inset-block-start: 44%; inset-inline-start: 3%; background: var(--pink); }
-    .bubble.b4 { --r: -5deg; inset-block-start: 40%; inset-inline-end: 3%; background: var(--lime); }
-    .bubble.b5 { --r: -6deg; inset-block-start: 27%; inset-inline-end: 4%; background: var(--violet); }
+    .bubble { position: absolute; font-weight: 800; font-size: clamp(0.95rem, 0.75rem + 0.6vw, 1.3rem); padding: 0.45em 0.95em; border-radius: 1.2em; filter: var(--die); rotate: var(--r); }
+    .bubble::after { content: ""; position: absolute; inset-block-end: -0.42em; inset-inline-start: 1.1em; inline-size: 0.9em; block-size: 0.9em; background: inherit; rotate: 45deg; border-radius: 0 0 0.2em 0; }
+    .bubble.b1 { --r: -8deg; inset-block-start: 16rem; inset-inline-start: 7%; background: var(--yellow); }
+    .bubble.b2 { --r: 7deg; inset-block-start: 12rem; inset-inline-end: 8%; background: var(--sky); }
+    .bubble.b3 { --r: 5deg; inset-block-start: 50rem; inset-inline-start: 4%; background: var(--pink); }
+    .bubble.b4 { --r: -5deg; inset-block-start: 47rem; inset-inline-end: 4%; background: var(--lime); }
+    .bubble.b5 { --r: -6deg; inset-block-start: 31rem; inset-inline-end: 4%; background: var(--violet); }
+    .emo.e1 { --r: -12deg; inset-block-start: 29rem; inset-inline-start: 13%; }
+    .emo.e2 { --r: 10deg; inset-block-start: 21rem; inset-inline-end: 17%; }
+    .badge { position: absolute; inset-block-start: 38rem; inset-inline-start: 9%; display: grid; place-items: center; inline-size: 5.5rem; block-size: 5.5rem; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; font-size: 1rem; line-height: 1.15; text-align: center; filter: var(--die); rotate: -14deg; }
     @media (prefers-reduced-motion: no-preference) {
-      .bubble { animation: bob 4s ease-in-out infinite alternate; }
-      .bubble.b2 { animation-delay: -1s; } .bubble.b3 { animation-delay: -2s; } .bubble.b4 { animation-delay: -3s; } .bubble.b5 { animation-delay: -1.5s; }
+      .bubble, .emo, .badge { animation: bob 4s ease-in-out infinite alternate; }
+      .b2, .e2 { animation-delay: -1s; } .b3 { animation-delay: -2s; } .b4, .badge { animation-delay: -3s; } .b5, .e1 { animation-delay: -1.5s; }
     }
-    @keyframes bob { to { translate: 0 -10px; } }
-    @media (width < 62em) { .hero { padding-block-start: 5.5rem; } .bubble.b3, .bubble.b4, .bubble.b5 { display: none; } .bubble.b1 { inset-block-start: 1.2rem; } .bubble.b2 { inset-block-start: 1.2rem; } }
+    @keyframes bob { to { translate: 0 -8px; } }
+    @media (width < 62em) { .hero { padding-block-start: 5.5rem; } .bubble.b3, .bubble.b4, .bubble.b5, .emo, .badge { display: none; } .bubble.b1 { inset-block-start: 1.2rem; inset-inline-start: 4%; } .bubble.b2 { inset-block-start: 1.2rem; inset-inline-end: 4%; } }
     .hero-text { position: relative; }
 
-    /* The caption card: what Instant shows, a line at a time, in turn in many languages. */
-    .heard { position: relative; max-inline-size: 40rem; margin: clamp(2.5rem, 1.5rem + 3vw, 3.5rem) auto 0; text-align: start; background: var(--card); border: 2px solid var(--ink); border-radius: 1.75rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); box-shadow: 8px 8px 0 var(--ink); rotate: -1deg; }
-    .heard-top { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: 0.875rem; font-weight: 700; }
+    /* The caption card. */
+    .heard { position: relative; max-inline-size: 40rem; margin: clamp(2.5rem, 1.5rem + 3vw, 3.5rem) auto 0; text-align: start; background: var(--card); border-radius: 1.75rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); box-shadow: var(--soft); }
+    .heard::after { content: "LIVE"; position: absolute; inset-block-start: -0.9rem; inset-inline-end: 1.5rem; background: var(--red); color: #fff; font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.08em; padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 6deg; }
+    .heard-top { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
     .heard-top .live-dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--red); }
     @media (prefers-reduced-motion: no-preference) { .heard-top .live-dot { animation: pulse 1.4s ease-in-out infinite; } }
     @keyframes pulse { 50% { opacity: 0.25; } }
@@ -105,34 +113,34 @@
     .heard .orig { margin: 0 0 0.35rem; font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.5rem); line-height: 1.9; color: var(--muted); font-weight: 600; }
     .heard rt { font-size: 0.45em; color: var(--green); }
     .heard .tr { margin: 0 0 1rem; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); font-weight: 800; line-height: 1.25; }
-    .pair { display: inline-block; margin: 0; font-size: 0.75rem; font-weight: 700; border: 2px solid var(--ink); border-radius: 999px; padding: 0.05rem 0.6rem; background: var(--yellow); }
+    .pair { display: inline-block; margin: 0; font-size: 0.75rem; font-weight: 800; border-radius: 999px; padding: 0.1rem 0.65rem; background: var(--yellow); filter: var(--die); rotate: -3deg; }
     @media (prefers-reduced-motion: no-preference) {
       .heard li:not([hidden]) .orig { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) both; }
       .heard li:not([hidden]) .tr { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.3s both; }
       .heard li:not([hidden]) .pair { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.45s both; }
     }
-    @keyframes pop { from { opacity: 0; scale: 0.92; translate: 0 0.4rem; } }
+    @keyframes pop { from { opacity: 0; scale: 0.9; translate: 0 0.4rem; } }
 
     .devices { position: relative; max-inline-size: 62rem; margin: clamp(3.5rem, 2rem + 5vw, 6rem) auto 0; padding-inline-end: clamp(1.5rem, 7vw, 6rem); text-align: start; }
-    .devices .mac img { display: block; inline-size: 100%; block-size: auto; border-radius: 1.1rem; border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+    .devices .mac img { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 1.75rem 2.5rem rgb(30 20 10 / 0.28)); }
     .devices .iphone { position: absolute; inset-inline-end: 0; inset-block-end: -10%; inline-size: clamp(6.5rem, 25%, 15rem); }
 
-    /* ---------- Sections: blocks of color ---------- */
-    .section { padding-block: clamp(4.5rem, 3rem + 5vw, 8rem); border-block-start: 2px solid var(--ink); }
-    .section.tint-y { background: var(--yellow); }
-    .section.tint-s { background: #dff1ff; }
-    .eyebrow { display: inline-block; margin: 0 0 1rem; font-weight: 800; font-size: 0.875rem; border: 2px solid var(--ink); border-radius: 999px; padding: 0.15rem 0.8rem; background: var(--card); box-shadow: var(--pop-sm); rotate: -2deg; }
+    /* ---------- Sections ---------- */
+    .section { padding-block: clamp(4.5rem, 3rem + 5vw, 7.5rem); }
+    .eyebrow { display: inline-block; margin: 0 0 1rem; font-weight: 800; font-size: 0.875rem; border-radius: 999px; padding: 0.2rem 0.85rem; background: var(--sky); filter: var(--die); rotate: -3deg; }
+    #who .eyebrow { background: var(--pink); }
+    #privacy .eyebrow { background: var(--lime); }
     .intro { max-inline-size: 44rem; margin-block-end: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); }
     .intro p:not(.eyebrow) { color: var(--muted); margin: 0; font-size: 1.1875rem; font-weight: 500; }
 
-    /* ---------- Who: a bento of bright stickers ---------- */
+    /* ---------- Who: cards with a sticker on the corner ---------- */
     .bento { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(3, 1fr);
       grid-template-areas: "idol idol learn" "study travel learn" "work work work"; }
-    .who-card.idol { grid-area: idol; --tint: var(--pink); }
-    .who-card.learn { grid-area: learn; --tint: var(--lime); }
-    .who-card.study { grid-area: study; --tint: var(--sky); }
-    .who-card.travel { grid-area: travel; --tint: var(--orange); }
-    .who-card.work { grid-area: work; --tint: var(--violet); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; align-items: center; }
+    .who-card.idol { grid-area: idol; --tint: #ffe3ee; }
+    .who-card.learn { grid-area: learn; --tint: #e4f6dc; }
+    .who-card.study { grid-area: study; --tint: #e0efff; }
+    .who-card.travel { grid-area: travel; --tint: #ffecd6; }
+    .who-card.work { grid-area: work; --tint: #ece6ff; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; align-items: center; }
     @media (width < 56em) {
       .bento { grid-template-columns: 1fr 1fr; grid-template-areas: "idol idol" "learn learn" "study travel" "work work"; }
       .who-card.work { grid-template-columns: 1fr 1fr; }
@@ -142,42 +150,44 @@
       .bento { grid-template-columns: 1fr; grid-template-areas: "idol" "learn" "study" "travel" "work"; }
       .who-card.work { grid-template-columns: 1fr; }
     }
-    .who-card { display: flex; flex-direction: column; min-block-size: 17rem; padding: 1.6rem; border-radius: 1.75rem; background: var(--tint); border: 2px solid var(--ink); box-shadow: var(--pop); transition: translate 0.15s, box-shadow 0.15s; }
-    .who-card:hover { translate: -3px -3px; box-shadow: 8px 8px 0 var(--ink); }
+    .who-card { position: relative; display: flex; flex-direction: column; min-block-size: 17rem; padding: 1.6rem; border-radius: 1.75rem; background: var(--tint); }
+    .who-card .emo { inset-block-start: -1.1rem; inset-inline-end: 1.1rem; font-size: clamp(2.6rem, 2rem + 1.6vw, 3.4rem); }
+    @media (prefers-reduced-motion: no-preference) { .who-card:hover .emo { animation: wiggle 0.5s ease-in-out; } }
+    @keyframes wiggle { 30% { rotate: calc(var(--r) - 10deg); } 70% { rotate: calc(var(--r) + 8deg); } }
     .who-card.idol { min-block-size: 21rem; }
-    .who-scene { margin: 0; font-size: 0.8125rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
-    .live { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.06em; background: var(--red); color: #fff; border: 2px solid var(--ink); border-radius: 0.4rem; padding: 0 0.4rem; }
+    .who-scene { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
+    .live { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.06em; background: var(--red); color: #fff; border-radius: 0.35rem; padding: 0.05rem 0.45rem; filter: var(--die); rotate: -4deg; }
     .who-card h3 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.15; }
-    .who-card.idol h3 { font-size: clamp(2.3rem, 1.5rem + 2.6vw, 3.5rem); }
-    .who-desc { margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.6; font-weight: 500; max-inline-size: 30rem; }
+    .who-card.idol h3 { font-size: clamp(2.3rem, 1.5rem + 2.6vw, 3.4rem); }
+    .who-desc { margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.6; font-weight: 500; color: #4a4652; max-inline-size: 30rem; }
     .who-card.work .who-desc { margin-block-end: 0; }
-    .who-caption { margin-top: auto; padding: 0.85rem 1rem; border-radius: 1.1rem; background: var(--card); border: 2px solid var(--ink); display: grid; gap: 0.1rem; }
+    .who-caption { margin-top: auto; padding: 0.9rem 1rem; border-radius: 1.1rem; background: var(--card); display: grid; gap: 0.1rem; box-shadow: var(--soft); }
     .who-caption p, .study-line p, .ask p { margin: 0; }
     .who-caption .prev { opacity: 0.4; margin-block-end: 0.4rem; }
     .who-caption .zh { font-weight: 800; font-size: 1rem; }
     .who-card.idol .who-caption .zh { font-size: 1.3rem; }
     .who-caption .ja { font-size: 0.8125rem; color: var(--muted); line-height: 2; font-weight: 500; }
-    .who-caption .pair, .study-line .pair { justify-self: start; margin-block-start: 0.4rem; font-size: 0.6875rem; }
+    .who-caption .pair, .study-line .pair { justify-self: start; margin-block-start: 0.5rem; font-size: 0.6875rem; }
     .who-card rt { font-size: 0.5em; color: var(--muted); }
     .study-line { margin-top: auto; padding-block: 1.5rem 1rem; }
     .study-line .ja { font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 800; line-height: 2.1; }
-    .study-line rt { font-size: 0.45em; color: var(--ink); font-weight: 700; }
-    .study-line .zh { font-size: 1.0625rem; font-weight: 600; }
-    .mini-player { display: flex; gap: 0.5rem; }
-    .mini-player span { font-size: 0.8125rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--card); border: 2px solid var(--ink); }
-    .mini-player .on { background: var(--ink); color: var(--lime); }
-    .ask { padding: 0.85rem 1rem; border-radius: 1.1rem; background: var(--card); border: 2px solid var(--ink); display: grid; gap: 0.5rem; }
+    .study-line rt { font-size: 0.45em; color: var(--green); font-weight: 700; }
+    .study-line .zh { font-size: 1.0625rem; font-weight: 600; color: #4a4652; }
+    .mini-player { display: flex; gap: 0.6rem; }
+    .mini-player span { font-size: 0.8125rem; font-weight: 800; padding: 0.3rem 0.85rem; border-radius: 999px; background: var(--card); box-shadow: var(--soft); }
+    .mini-player .on { background: var(--green); color: #fff; filter: var(--die); box-shadow: none; rotate: 4deg; }
+    .ask { padding: 0.9rem 1rem; border-radius: 1.1rem; background: var(--card); display: grid; gap: 0.5rem; box-shadow: var(--soft); }
     .ask-q { justify-self: end; background: var(--ink); color: #fff; border-radius: 1rem 1rem 0.25rem 1rem; padding: 0.3rem 0.8rem; font-size: 0.9375rem; font-weight: 600; }
     .ask-a { font-size: 0.9375rem; line-height: 1.55; font-weight: 500; }
     .ask-a::before { content: "● get_live"; display: block; font: 700 0.75rem ui-monospace, "SF Mono", Menlo, monospace; color: var(--green); margin-block-end: 0.3rem; }
 
-    /* ---------- How: three numbered stickers, then the features ---------- */
+    /* ---------- How ---------- */
     .moments { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block-end: clamp(3rem, 2rem + 4vw, 5rem); }
-    .moment { background: var(--card); border: 2px solid var(--ink); border-radius: 1.5rem; padding: 1.5rem; text-decoration: none; box-shadow: var(--pop); transition: translate 0.15s, box-shadow 0.15s; }
-    .moment:hover { translate: -3px -3px; box-shadow: 8px 8px 0 var(--ink); }
-    .moment .n { display: inline-grid; place-items: center; inline-size: 2.6rem; block-size: 2.6rem; border-radius: 50%; border: 2px solid var(--ink); font-weight: 800; background: var(--yellow); }
-    .moment:nth-child(2) .n { background: var(--pink); }
-    .moment:nth-child(3) .n { background: var(--lime); }
+    .moment { background: var(--card); border-radius: 1.5rem; padding: 1.5rem; text-decoration: none; box-shadow: var(--soft); transition: translate 0.15s; }
+    .moment:hover { translate: 0 -3px; }
+    .moment .n { display: inline-grid; place-items: center; inline-size: 2.8rem; block-size: 2.8rem; border-radius: 50%; font-weight: 800; background: var(--yellow); filter: var(--die); rotate: -8deg; }
+    .moment:nth-child(2) .n { background: var(--pink); rotate: 6deg; }
+    .moment:nth-child(3) .n { background: var(--lime); rotate: -4deg; }
     .moment h3 { margin: 0.8rem 0 0.25rem; font-size: 1.375rem; }
     .moment p { margin: 0; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
     .feature { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem); }
@@ -186,27 +196,24 @@
     .feature-text > p { color: var(--muted); margin: 0 0 1.25rem; font-weight: 500; }
     .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
     .points li { display: flex; gap: 0.6rem; font-weight: 600; }
-    .points li::before { content: "✓"; flex-shrink: 0; display: grid; place-items: center; inline-size: 1.4rem; block-size: 1.4rem; margin-block-start: 0.15rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--lime); font-size: 0.75rem; font-weight: 900; }
-    .tag { display: inline-block; margin: 0 0 0.75rem; font-size: 0.8125rem; font-weight: 800; border: 2px solid var(--ink); border-radius: 999px; padding: 0.1rem 0.7rem; background: var(--sky); }
-    .shot { margin: 0; }
-    .shot.overlay-scene { border-radius: 1.75rem; padding: clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1rem, 0.5rem + 2vw, 2.5rem); background: var(--violet); border: 2px solid var(--ink); box-shadow: var(--pop); }
-    .shot.overlay-scene img { display: block; inline-size: 100%; block-size: auto; border-radius: 1rem; border: 2px solid var(--ink); }
+    .points li::before { content: "✓"; flex-shrink: 0; display: grid; place-items: center; inline-size: 1.4rem; block-size: 1.4rem; margin-block-start: 0.15rem; border-radius: 50%; background: var(--green); color: #fff; font-size: 0.75rem; font-weight: 900; }
+    .tag { display: inline-block; margin: 0 0 0.9rem; font-size: 0.8125rem; font-weight: 800; border-radius: 999px; padding: 0.15rem 0.75rem; background: var(--yellow); filter: var(--die); rotate: -3deg; }
+    .shot { margin: 0; position: relative; }
+    .shot.overlay-scene { border-radius: 1.75rem; padding: clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1rem, 0.5rem + 2vw, 2.5rem); background: linear-gradient(135deg, #e0efff, #ffe3ee); }
+    .shot.overlay-scene img { display: block; inline-size: 100%; block-size: auto; border-radius: 1rem; box-shadow: 0 1.25rem 2.5rem -1rem rgb(0 0 0 / 0.45); }
     .phone-shot { justify-self: center; inline-size: min(100%, 16.5rem); }
-    .iphone { display: block; background: #0c0c0e; border-radius: 16.5% / 7.6%; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+    .iphone { display: block; background: #0c0c0e; border-radius: 16.5% / 7.6%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 1.5rem 3rem rgb(30 20 10 / 0.3); }
     .iphone picture { display: block; margin: 3.2%; }
     .iphone img { display: block; inline-size: 100%; block-size: auto; border-radius: 13.7% / 6.3%; }
+    .shot .emo { inset-block-start: -1.4rem; inset-inline-end: -0.6rem; }
 
-    /* ---------- AI: a dark block ---------- */
-    .ai-band { background: var(--ink); color: #fffaf0; --muted: #b9b3c4; --surface: #2a2730; --text: #fffaf0; }
-    .ai-band .intro p:not(.eyebrow) { color: var(--muted); }
-    .ai-band .eyebrow { background: var(--lime); color: var(--ink); border-color: #fffaf0; box-shadow: 3px 3px 0 #fffaf0; }
-    .ai-band .mark-l { color: var(--ink); }
-    .ai-stage .mac img { border-radius: 1rem; }
+    /* ---------- AI ---------- */
+    .ai-band .wrap { background: var(--card); border-radius: 2.25rem; padding: clamp(2rem, 1rem + 4vw, 4rem); box-shadow: var(--soft); width: min(100% - 2rem, 76rem); }
     .uses { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: clamp(2rem, 1.5rem + 2vw, 3rem) 2rem; }
-    .use { border: 2px solid #fffaf0; border-radius: 1.25rem; padding: 1.25rem; }
+    .use { background: var(--surface); border-radius: 1.25rem; padding: 1.25rem; }
     .use h3 { margin: 0 0 0.35rem; font-size: 1.1875rem; }
     .use p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
-    .setup { margin: 0; padding: 1rem 1.25rem; border-radius: 1rem; background: #000; color: var(--lime); border: 2px solid #fffaf0; font-size: 0.875rem; overflow-x: auto; }
+    .setup { margin: 0; padding: 1rem 1.25rem; border-radius: 1rem; background: #1c1a22; color: var(--lime); font-size: 0.875rem; overflow-x: auto; }
     .setup code { white-space: pre; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
     .setup-note { color: var(--muted); font-size: 0.875rem; margin: 0.75rem 0 0; }
 
@@ -214,21 +221,21 @@
     .privacy-grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); }
     @media (width >= 52em) { .privacy-grid { grid-template-columns: 1fr 1.2fr; align-items: start; } }
     .facts { display: grid; gap: 1rem; }
-    .fact { display: grid; gap: 0.2rem; padding: 1.1rem 1.25rem; border: 2px solid var(--ink); border-radius: 1.25rem; background: var(--card); box-shadow: var(--pop-sm); }
+    .fact { display: grid; gap: 0.2rem; padding: 1.1rem 1.25rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--soft); }
     .fact strong { font-size: 1.0625rem; font-weight: 800; }
     .fact span { color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
 
     /* ---------- Closing ---------- */
-    .download { text-align: center; background: var(--red); color: #fff; }
-    .download h2 { font-size: clamp(2.4rem, 1.5rem + 3.5vw, 4.2rem); margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
-    .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; max-inline-size: 48rem; margin: 0 auto; text-align: start; color: var(--ink); }
-    .platform { background: var(--card); border: 2px solid var(--ink); border-radius: 1.5rem; padding: 1.75rem; box-shadow: var(--pop); }
+    .download { text-align: center; position: relative; overflow: clip; }
+    .download h2 { font-size: clamp(2.4rem, 1.5rem + 3.5vw, 4rem); margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+    .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; max-inline-size: 48rem; margin: 0 auto; text-align: start; }
+    .platform { background: var(--card); border-radius: 1.5rem; padding: 1.75rem; box-shadow: var(--soft); }
     .platform h3 { margin: 0 0 0.5rem; font-size: 1.5rem; }
     .platform p { margin: 0 0 1.25rem; color: var(--muted); font-weight: 500; }
-    .download .button.primary { background: var(--yellow); color: var(--ink); }
-    .fineprint { font-size: 0.875rem; margin: 1.75rem 0 0; font-weight: 600; }
+    .fineprint { font-size: 0.875rem; margin: 1.75rem 0 0; color: var(--muted); }
+    .faq details { border-color: var(--line) !important; }
     .faq summary { font-weight: 800 !important; }
-    footer { border-top: 2px solid var(--ink); color: var(--muted); font-size: 0.875rem; padding-block: 2rem 3rem; font-weight: 500; }
+    footer { color: var(--muted); font-size: 0.875rem; padding-block: 2rem 3rem; }
     footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
     footer a { color: var(--muted); }
 
@@ -487,6 +494,9 @@
         <span class="bubble b3" lang="ja">マジで？</span>
         <span class="bubble b4" lang="fr">Bonjour !</span>
         <span class="bubble b5" lang="es">¡Hola!</span>
+        <span class="emo e1">🎧</span>
+        <span class="emo e2">🌏</span>
+        <span class="badge">免費<br>開源</span>
       </div>
       <div class="wrap hero-text">
         <ul class="kicker"><li>Mac</li><li>iPhone</li><li>免費開源</li><li>裝置上處理</li></ul>
@@ -552,6 +562,7 @@
         </div>
         <ul class="bento">
           <li class="who-card idol reveal">
+            <span class="emo" style="--r:12deg" aria-hidden="true">🎤</span>
             <p class="who-scene"><span class="live">LIVE</span> 偶像直播 · Mac 聲音</p>
             <h3>追星</h3>
             <p class="who-desc">韓團、日本偶像、歐美歌手的直播、見面會、綜藝，官方字幕還沒出來，現在就聽懂在說什麼。</p>
@@ -563,6 +574,7 @@
             </div>
           </li>
           <li class="who-card learn reveal">
+            <span class="emo" style="--r:-10deg" aria-hidden="true">📚</span>
             <p class="who-scene">日劇 · 一句句重聽</p>
             <h3>學語言</h3>
             <p class="who-desc">原文和翻譯上下對照，日文漢字還會標上振假名。聽不清的那句放慢，重複到聽懂為止。</p>
@@ -574,6 +586,7 @@
             <div class="mini-player" aria-hidden="true"><span>↻ 重複這句</span><span class="on">0.75×</span></div>
           </li>
           <li class="who-card study reveal">
+            <span class="emo" style="--r:8deg" aria-hidden="true">🎓</span>
             <p class="who-scene">課堂 · iPhone 麥克風</p>
             <h3>留學生</h3>
             <p class="who-desc">上課、討論課、辦手續都開著，漏聽的下課點回去重聽。</p>
@@ -584,6 +597,7 @@
             </div>
           </li>
           <li class="who-card travel reveal">
+            <span class="emo" style="--r:-8deg" aria-hidden="true">✈️</span>
             <p class="who-scene">地鐵 · iPhone · 不用網路</p>
             <h3>出國玩</h3>
             <p class="who-desc">車站廣播、導覽、店員說的話，拿起 iPhone 就有字幕。</p>
@@ -594,6 +608,7 @@
             </div>
           </li>
           <li class="who-card work reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">💼</span>
             <div>
               <p class="who-scene">線上會議 · 邊聽邊問 AI</p>
               <h3>跟國外團隊開會</h3>
@@ -614,7 +629,7 @@
       </div>
     </section>
 
-    <section class="section tint-s" id="how" aria-labelledby="how-title">
+    <section class="section" id="how" aria-labelledby="how-title">
       <div class="wrap">
         <div class="intro reveal">
           <p class="eyebrow">怎麼用</p>
@@ -638,6 +653,7 @@
             </ul>
           </div>
           <figure class="shot overlay-scene reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
             <picture>
               <source type="image/avif" srcset="../images/overlay.avif 1x, ../images/overlay-2x.avif 2x">
               <img src="../images/overlay.png" width="500" height="214" loading="lazy" alt="浮動字幕面板：最近幾句翻譯和原文，底下是正在說的話。">
@@ -646,7 +662,7 @@
         </div>
         <div class="feature flip">
           <div class="feature-text reveal">
-            <p class="tag">01 · iPhone</p>
+            <p class="tag" style="background:var(--sky)">01 · iPhone</p>
             <h3>手機放桌上，聽身邊的人說話</h3>
             <p>上課、開會、問路，用麥克風聽，字幕馬上出現。想學語言，就讓原文當主角：原文放大在上，翻譯縮小在下，日文漢字標上振假名。</p>
             <ul class="points">
@@ -666,7 +682,7 @@
         </div>
         <div class="feature" id="review">
           <div class="feature-text reveal">
-            <p class="tag">02 · 聽完以後</p>
+            <p class="tag" style="background:var(--pink)">02 · 聽完以後</p>
             <h3>每一場都留下來，一句一句重聽</h3>
             <p>字幕和錄音存成一則紀錄，照日期排好。剛剛沒聽懂的那句，點一下就從那句開始播。你每天在聽的，就是最好的教材。</p>
             <ul class="points">
@@ -796,7 +812,7 @@
       </div>
     </section>
 
-    <section class="section tint-y" id="privacy" aria-labelledby="privacy-title">
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
       <div class="wrap privacy-grid">
         <div class="intro reveal">
           <p class="eyebrow">隱私</p>
