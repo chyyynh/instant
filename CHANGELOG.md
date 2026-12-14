@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
 ### Changed
 
 - Stopping a listening no longer reshuffles the screen: the captions stay where they were, at the
@@ -163,7 +165,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/chyyynh/instant/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/chyyynh/instant/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/chyyynh/instant/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/chyyynh/instant/releases/tag/v0.1.0
