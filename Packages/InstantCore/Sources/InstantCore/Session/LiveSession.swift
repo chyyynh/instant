@@ -44,6 +44,14 @@ public final class LiveSession {
     public private(set) var captions: [Line] = []
     /// Recognized text not yet a caption (Japanese only).
     public private(set) var pendingText = ""
+    /// A draft translation of `pendingText`, kept up as it grows so the meaning shows while the
+    /// sentence is still being spoken. The lines' own translations replace it as captions.
+    /// Empty when the provider translates, or until the first draft arrives.
+    public private(set) var pendingTranslation = ""
+    /// Lines are translated on device, so `pendingTranslation` follows the speech.
+    public var draftsTranslation: Bool { translator != nil || demoDrafts }
+    /// A demo state with a draft translation (`showDemoState`).
+    private var demoDrafts = false
     public private(set) var status: Status = .idle {
         didSet { if status != oldValue { Trace.shared.event("session.status", ["status": "\(status)"]) } }
     }
@@ -77,6 +85,9 @@ public final class LiveSession {
     /// With no new recognition for this long, the in-progress segment is treated as complete.
     /// Longer than the recognizer's ~1s update cadence so ongoing speech isn't cut.
     public var settleDelay: Duration = .milliseconds(1500)
+    /// Sooner than that, it's complete once the audio has been quiet this long and the recognizer
+    /// has caught up with the end of the speech. Nil: wait for `settleDelay` only.
+    public var silenceToSettle: Duration? = .milliseconds(500)
     /// A provisional line is translated only after its text has stayed the same this long; the
     /// recognizer often revises the last second or two. Final lines are translated immediately.
     public var stableDelay: Duration = .milliseconds(400)
@@ -87,6 +98,13 @@ public final class LiveSession {
     private var translator: Translator?
     private var eventsTask: Task<Void, Never>?
     private var settleTask: Task<Void, Never>?
+    /// Where speech last ended in the audio, from its loudness.
+    private var silence = SilenceDetector()
+    /// Audio time the recognizer's latest result reaches.
+    private var recognizedThrough: TimeInterval = 0
+    private var draftTask: Task<Void, Never>?
+    /// The `pendingText` that `pendingTranslation` translates.
+    private var draftedSource = ""
     private var stableTimers: [String: Task<Void, Never>] = [:]
     private var stallProbe: Task<Void, Never>?
     private var audioTasks: [Task<Void, Never>] = []
@@ -143,8 +161,11 @@ public final class LiveSession {
 
             if !provider.translates {
                 status = .preparing(String(localized: "準備翻譯…", bundle: .module))
-                translator = try await makeTranslator()
+                let translator = try await makeTranslator()
+                self.translator = translator
                 try checkCancelled()
+                // The first translation loads the model (~0.5s); do it before anyone is waiting.
+                Task { _ = try? await translator.translate("OK.", context: []) }
             }
 
             status = .preparing(String(localized: "開啟音訊…", bundle: .module))
@@ -164,18 +185,19 @@ public final class LiveSession {
                 recordingURL = url
                 recorderTask = Task.detached(priority: .utility) { await recorder.run(forRecorder) }
             }
-            if !consumers.isEmpty {
-                let (forRecognition, toRecognition) = AsyncStream<AudioChunk>.makeStream()
-                consumers.append(toRecognition)
-                let input = chunks
-                audioTasks.append(Task.detached(priority: .userInitiated) { [consumers] in
-                    for await chunk in input {
-                        for consumer in consumers { consumer.yield(chunk) }
-                    }
-                    for consumer in consumers { consumer.finish() }
-                })
-                chunks = forRecognition
-            }
+            let (forRecognition, toRecognition) = AsyncStream<AudioChunk>.makeStream()
+            consumers.append(toRecognition)
+            let input = chunks
+            silence = SilenceDetector()
+            recognizedThrough = 0
+            audioTasks.append(Task.detached(priority: .userInitiated) { [consumers, silence] in
+                for await chunk in input {
+                    silence.feed(chunk.buffer)
+                    for consumer in consumers { consumer.yield(chunk) }
+                }
+                for consumer in consumers { consumer.finish() }
+            })
+            chunks = forRecognition
 
             status = .preparing(engine.isCloud ? String(localized: "連線到 \(engine.name)…", bundle: .module) : String(localized: "準備語音辨識…", bundle: .module))
             self.provider = provider
@@ -228,6 +250,8 @@ public final class LiveSession {
         discardRecording()
         transcript = Transcript()
         captions = []
+        pendingTranslation = ""
+        draftedSource = ""
         status = .idle
     }
 
@@ -242,7 +266,7 @@ public final class LiveSession {
     /// without running the pipeline, so the UI can be checked where speech recognition can't run,
     /// such as the Simulator.
     public func showDemoState(captions demo: [(source: String, translation: String)],
-                              pending: String, elapsed: TimeInterval) {
+                              pending: String, pendingTranslation draft: String = "", elapsed: TimeInterval) {
         captions = demo.enumerated().map { index, line in
             var caption = Line(id: index, source: line.source, translation: line.translation, isFinal: true)
             // Spread over the elapsed time, leaving the last stretch for the pending line.
@@ -250,6 +274,8 @@ public final class LiveSession {
             return caption
         }
         pendingText = pending
+        pendingTranslation = draft
+        demoDrafts = !draft.isEmpty
         sourceDescription = input == .microphone ? "麥克風" : "Mac 聲音"
         startedAt = .now - elapsed
         status = .running
@@ -263,7 +289,50 @@ public final class LiveSession {
             captions.append(contentsOf: transcript.lines[captions.count..<transcript.shownCount])
         }
         let pending = transcript.pendingText
-        if pending != pendingText { pendingText = pending }
+        if pending != pendingText {
+            pendingText = pending
+            if !draftedSource.isEmpty, !Self.sameStart(pending, draftedSource) {
+                // Its first line became a caption (or was revised): the draft would repeat it.
+                pendingTranslation = ""
+                draftedSource = ""
+            }
+            draftPending()
+        }
+    }
+
+    /// Keeps `pendingTranslation` up with `pendingText`, one request at a time: whatever arrived
+    /// meanwhile is translated as soon as the previous draft is back.
+    private func draftPending() {
+        guard draftTask == nil, let translator, !awaitingLanguagePack else { return }
+        guard !pendingText.isEmpty else {
+            pendingTranslation = ""
+            draftedSource = ""
+            return
+        }
+        draftTask = Task { [weak self] in
+            while let self, !Task.isCancelled {
+                let source = pendingText
+                guard !source.isEmpty, source != draftedSource else { break }
+                let requested = Trace.shared.elapsed
+                guard let draft = try? await translator.translate(source, context: []) else { break }
+                guard !Task.isCancelled else { return }
+                // Only if the speech it translates is still what's pending (perhaps grown since).
+                if Self.sameStart(pendingText, source) {
+                    pendingTranslation = draft
+                    draftedSource = source
+                    Trace.shared.event("mt.draft", ["source": source, "translation": draft,
+                                                    "ms": Int((Trace.shared.elapsed - requested) * 1000)])
+                }
+            }
+            self?.draftTask = nil
+        }
+    }
+
+    /// Whether two versions of the pending text begin alike: the same speech, grown or with its
+    /// last words revised, rather than one whose first line has gone on to be a caption.
+    private static func sameStart(_ a: String, _ b: String) -> Bool {
+        let n = min(4, a.count, b.count)
+        return n > 0 && a.prefix(n) == b.prefix(n)
     }
 
     public func translationDownloadFinished() {
@@ -306,21 +375,53 @@ public final class LiveSession {
         let start = transcript.mutableStart
         let before = Array(transcript.lines[start...])
         transcript.apply(event)
+        switch event {
+        case .volatile(let tokens), .final(let tokens, _):
+            recognizedThrough = max(recognizedThrough, tokens.last?.end ?? 0)
+        }
         traceSegmentation(before: before, from: start, cause: { if case .final = event { "final" } else { "volatile" } }())
         // The provider translates: lines come complete with their translations.
         guard translator != nil else { return }
         scheduleTranslations()
         settleTask?.cancel()
         guard !transcript.volatile.isEmpty else { return }
-        settleTask = Task { [weak self, settleDelay] in
-            try? await Task.sleep(for: settleDelay)
+        settleTask = Task { [weak self, settleDelay, silenceToSettle] in
+            let deadline = ContinuousClock.now + settleDelay
+            while ContinuousClock.now < deadline {
+                try? await Task.sleep(for: .milliseconds(50))
+                guard !Task.isCancelled, let self else { return }
+                if let silenceToSettle, speechEnded(after: silenceToSettle) {
+                    settle(cause: "silence")
+                    return
+                }
+            }
             guard !Task.isCancelled, let self else { return }
-            let start = transcript.mutableStart
-            let before = Array(transcript.lines[start...])
-            transcript.settleTail()
-            traceSegmentation(before: before, from: start, cause: "settle")
-            scheduleTranslations()
+            settle(cause: "settle")
         }
+    }
+
+    /// The speaker has been quiet for `quiet`, and the latest result covers the speech up to then,
+    /// so no more words of this segment are on their way.
+    private func speechEnded(after quiet: Duration) -> Bool {
+        let (heard, lastVoice) = silence.state
+        guard lastVoice > 0 else { return false }
+        return heard - lastVoice >= Trace.seconds(quiet) && recognizedThrough >= lastVoice - 0.1
+    }
+
+    /// Treats the in-progress segment as complete. After a silence it's as settled as it gets, so
+    /// it's translated at once rather than after `stableDelay`.
+    private func settle(cause: String) {
+        let start = transcript.mutableStart
+        let before = Array(transcript.lines[start...])
+        transcript.settleTail()
+        traceSegmentation(before: before, from: start, cause: cause)
+        if cause == "silence" {
+            for line in transcript.untranslated where !line.isFinal {
+                stableTimers.removeValue(forKey: line.source)?.cancel()
+                translate(lineID: line.id)
+            }
+        }
+        scheduleTranslations()
     }
 
     /// Final lines are translated now; provisional ones once they've stopped changing.
@@ -454,6 +555,8 @@ public final class LiveSession {
         recordingURL = nil
         settleTask?.cancel()
         settleTask = nil
+        draftTask?.cancel()
+        draftTask = nil
         stableTimers.values.forEach { $0.cancel() }
         stableTimers = [:]
         stallProbe?.cancel()

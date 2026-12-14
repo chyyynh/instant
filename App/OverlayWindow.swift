@@ -247,9 +247,9 @@ private struct OverlayView: View {
             CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: true, player: nil,
                          languageCode: session.sourceLanguageCode, style: .compact,
                          hidesOriginal: translationOnly)
-            if session.status == .running, !translationOnly,
+            if session.status == .running, !translationOnly || session.draftsTranslation,
                !session.captions.isEmpty || !session.pendingText.isEmpty {
-                LiveCard(points: captionPoints)
+                LiveCard(points: captionPoints, translationOnly: translationOnly)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }

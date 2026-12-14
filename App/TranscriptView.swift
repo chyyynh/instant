@@ -338,10 +338,14 @@ struct CaptionRow: View, Equatable {
 
 /// Speech not yet captioned, in a glass card pinned under the captions (the window's and floating
 /// captions' alike): a waveform moving with the sound level, then the recognized text on one
-/// sliding line.
+/// sliding line, and its draft translation on another, so the meaning shows while the sentence
+/// is still being spoken.
 struct LiveCard: View {
     @Environment(LiveSession.self) private var session
+    @AppStorage(Pref.originalFirst) private var originalFirst = false
     let points: Double
+    /// The draft translation alone (the floating captions without originals).
+    var translationOnly = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -352,11 +356,27 @@ struct LiveCard: View {
                     .accessibilityLabel("音量")
             }
             if session.pendingText.isEmpty {
-                Text("聆聽中…")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("聆聽中…")
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // Keeps the card as tall as with a draft, so it doesn't jump between sentences.
+                    if drafts && !translationOnly { draftLine.hidden() }
+                }
+            } else if drafts {
+                VStack(alignment: .leading, spacing: 2) {
+                    if translationOnly {
+                        draftLine
+                    } else if originalFirst {
+                        originalLine
+                        draftLine
+                    } else {
+                        draftLine
+                        originalLine
+                    }
+                }
             } else {
-                TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))
+                originalLine
             }
         }
         .font(CaptionMetrics.originalFont(points))
@@ -365,6 +385,19 @@ struct LiveCard: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
+    }
+
+    private var drafts: Bool { session.draftsTranslation }
+
+    private var originalLine: some View {
+        TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))
+            .foregroundStyle(.secondary)
+    }
+
+    /// Until the first draft arrives (a moment after the speech), an empty line holds its place.
+    private var draftLine: some View {
+        TickerLine(text: session.pendingTranslation.isEmpty ? " " : session.pendingTranslation,
+                   font: CaptionMetrics.originalFont(points).weight(.semibold))
     }
 
     /// Maps peak level (dBFS -60…0) to 0…1 so quiet speech still registers.

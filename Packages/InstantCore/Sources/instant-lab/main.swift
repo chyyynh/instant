@@ -4,7 +4,7 @@ import InstantCore
 // End-to-end runs of the live pipeline on real audio, played at real-time speed.
 //
 //   instant-lab run <audio> [--start s] [--duration s] [--source ja-JP] [--target zh-Hant-TW] [--trace file]
-//                   [--engine apple|soniox|elevenLabs]
+//                   [--engine apple|soniox|elevenLabs] [--settle ms] [--stable ms] [--silence ms|off]
 //   instant-lab report <trace.jsonl>
 //
 // `run` writes a trace (default /tmp/instant-trace.jsonl) and prints the report.
@@ -24,12 +24,18 @@ func run(_ args: [String]) async -> Int32 {
     let startAt = TimeInterval(option("--start", "0")) ?? 0
     let duration = TimeInterval(option("--duration", "0")) ?? 0
     let tracePath = option("--trace", "/tmp/instant-trace.jsonl")
+    let settle = Int(option("--settle", ""))
+    let stable = Int(option("--stable", ""))
+    let silence = option("--silence", "")
     guard let engine = SpeechEngine(rawValue: option("--engine", "apple")) else { return usage() }
     guard let path = args.first else { return usage() }
 
     setenv("INSTANT_TRACE", tracePath, 1)
     let session = LiveSession(sourceLocale: Locale(identifier: source), targetLanguage: Locale.Language(identifier: target))
     session.engine = engine
+    if let settle { session.settleDelay = .milliseconds(settle) }
+    if let stable { session.stableDelay = .milliseconds(stable) }
+    if silence == "off" { session.silenceToSettle = nil } else if let ms = Int(silence) { session.silenceToSettle = .milliseconds(ms) }
     session.apiKey = { engine in
         engine.info.key.flatMap { ProcessInfo.processInfo.environment[$0.environment] }.flatMap { $0.isEmpty ? nil : $0 }
     }
@@ -103,6 +109,8 @@ func report(_ path: String) {
         if let source = response["source"] as? String, translated[source] == nil { translated[source] = t(response) }
     }
     let firstTranslated = [responses.first, providerTranslated.first].compactMap { $0 }.map(t).min()
+    let drafts = stage("mt.draft")
+    let settles = segs.compactMap { $0["cause"] as? String }.filter { $0 == "settle" || $0 == "silence" }
     let lineWait = finalSources.compactMap { source in
         appeared[source].flatMap { start in translated[source].map { $0 - start } }
     }
@@ -118,6 +126,8 @@ func report(_ path: String) {
     audio played             \(fmt(audioEnd))s
     first recognized text    \(results.first.map { fmt(t($0)) + "s" } ?? "—")
     first translated line    \(firstTranslated.map { fmt($0) + "s" } ?? "—")
+    first draft translation  \(drafts.first.map { fmt(t($0)) + "s" } ?? "—") (\(drafts.count) drafts)
+    segments settled by      silence \(settles.filter { $0 == "silence" }.count), timer \(settles.filter { $0 == "settle" }.count)
     asr results              \(results.count) (\(results.filter { $0["kind"] as? String == "final" }.count) final)
     asr lag behind audio     \(stats(results.compactMap { $0["lag"] as? Double }))
     asr update interval      \(stats(zip(results.dropFirst(), results).map { t($0) - t($1) }))

@@ -40,6 +40,8 @@ import ScreenCaptureKit
 private struct DemoMeeting: Decodable {
     let captions: [[String]]
     let pending: String
+    /// The pending line's draft translation, if the demo shows one.
+    let pendingTranslation: String?
 }
 
 enum DevAutomation {
@@ -107,8 +109,10 @@ enum DevAutomation {
         if let path = env["INSTANT_DEMO_UI"], path != "1",
            let data = FileManager.default.contents(atPath: path),
            let demo = try? JSONDecoder().decode(DemoMeeting.self, from: data) {
-            // The same, in other languages: {"captions": [[source, translation], …], "pending": "…"}.
-            session.showDemoState(captions: demo.captions.map { ($0[0], $0[1]) }, pending: demo.pending, elapsed: 134)
+            // The same, in other languages: {"captions": [[source, translation], …], "pending": "…",
+            // "pendingTranslation": "…"}.
+            session.showDemoState(captions: demo.captions.map { ($0[0], $0[1]) }, pending: demo.pending,
+                                  pendingTranslation: demo.pendingTranslation ?? "", elapsed: 134)
             return
         }
         if env["INSTANT_DEMO_UI"] == "1" {
@@ -119,7 +123,7 @@ enum DevAutomation {
                 ("じゃあ今日中にお願いできますか。", "那今天之內可以拜託你嗎？"),
                 ("ちなみにあれって来週のリリースに間に合いそうですか。", "順帶一提，那個趕得上下週的發布嗎？"),
                 ("正直厳しいですね。テストはまだ半分くらいです。", "老實說有點難，測試大概只做完一半。"),
-            ], pending: "じゃあ来週の月曜にもう一回確認しましょう", elapsed: 134)
+            ], pending: "じゃあ来週の月曜にもう一回確認しましょう", pendingTranslation: "那下週一再確認一次吧", elapsed: 134)
             return
         }
         #if os(iOS)

@@ -14,6 +14,15 @@ saved data.
 - Instant speaks English, Japanese, Korean and Simplified Chinese besides Traditional Chinese,
   following the system language. Until a target language is chosen, captions are in that
   language too (of Japanese, or of English for someone who reads Japanese).
+- While a sentence is still being spoken, a draft of its translation shows above it in the
+  card under the captions (in the floating captions without originals too), kept up as the
+  words come; the caption replaces it once the sentence is done.
+
+### Changed
+
+- Captions come sooner: a sentence is done as soon as the speaker has been quiet for half a
+  second, rather than after a second and a half without new words. On recorded meetings, a
+  line's translation now shows 0.1–0.6s after its last word was recognized, down from 0.5–2.4s.
 
 ### Fixed
 
