@@ -43,6 +43,10 @@ targets:
         NSSpeechRecognitionUsageDescription: Instant 在裝置上辨識語音，以便即時翻譯。
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # iPad multitasking needs every orientation; App Store Connect rejects the upload otherwise.
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # Only HTTPS (cloud speech services): exempt, so TestFlight doesn't ask on every build.
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
         PRODUCT_NAME: Instant

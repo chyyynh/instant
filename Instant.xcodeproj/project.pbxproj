@@ -20,6 +20,7 @@
 		54DD38C9824C321C6266BD06 /* InstantTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAFE111B05535BAA5CC3F3F7 /* InstantTools.swift */; };
 		64F3FE36EA63CA069FA61076 /* ListeningDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6512FFD9E24FFD525CC8B2E /* ListeningDetail.swift */; };
 		728AEBD14CEFD6E3EDB6A9C0 /* FurifontSansVF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 302DFE912349D69456358860 /* FurifontSansVF.woff2 */; };
+		74E67AF6AF7756C0A56F1C16 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CDA2B91D9BFA3066EDDB4BFB /* PrivacyInfo.xcprivacy */; };
 		872E2EED3BF08B178358ED59 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB7C46A192D1E05E17E174E /* main.swift */; };
 		97B7838565B8F86414CCC690 /* Furifont-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 583558AB020536EC44210974 /* Furifont-OFL.txt */; };
 		9B8BCF8A928CD142FCAE592A /* InstantCore in Frameworks */ = {isa = PBXBuildFile; productRef = 517D7986924C3B80AF6ACC6E /* InstantCore */; };
@@ -84,6 +85,7 @@
 		BAB4A2D07C668E5D558A2C5A /* OverlayWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayWindow.swift; sourceTree = "<group>"; };
 		C4455B330CBFA82039426D0E /* Sidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sidebar.swift; sourceTree = "<group>"; };
 		CC6B516380E8F98BC82433B6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CDA2B91D9BFA3066EDDB4BFB /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CE606314CB675D017F4EB425 /* PlaybackViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackViews.swift; sourceTree = "<group>"; };
 		E71D58778461EFB91CB322D1 /* MCPServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPServer.swift; sourceTree = "<group>"; };
 		E77F61BF109033ADFCA3D716 /* Furigana.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Furigana.swift; sourceTree = "<group>"; };
@@ -199,6 +201,7 @@
 				405004CE415A8F34B426EBB7 /* MenuBarContent.swift */,
 				BAB4A2D07C668E5D558A2C5A /* OverlayWindow.swift */,
 				CE606314CB675D017F4EB425 /* PlaybackViews.swift */,
+				CDA2B91D9BFA3066EDDB4BFB /* PrivacyInfo.xcprivacy */,
 				63CC483FCE2C36648F15AB40 /* SettingsView.swift */,
 				C4455B330CBFA82039426D0E /* Sidebar.swift */,
 				88F8C7BD56A062D128D9B9C7 /* TranscriptView.swift */,
@@ -302,6 +305,7 @@
 				A9DD62A097093143D2310596 /* Furifont-DATA-LICENSE.md in Resources */,
 				97B7838565B8F86414CCC690 /* Furifont-OFL.txt in Resources */,
 				728AEBD14CEFD6E3EDB6A9C0 /* FurifontSansVF.woff2 in Resources */,
+				74E67AF6AF7756C0A56F1C16 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
