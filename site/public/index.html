@@ -550,6 +550,56 @@
       .agent-tabs { margin-top: 1.25rem; }
     }
 
+    /* Who it's for: a row of situations to scroll sideways, each with the caption Instant
+       would show there. No faces or names: nobody to quote yet. */
+    .who-row {
+      list-style: none;
+      margin: 0;
+      padding: 0.5rem max(1.5rem, (100% - 72rem) / 2) 1.5rem;
+      display: flex;
+      gap: 1rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: max(1.5rem, (100% - 72rem) / 2);
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+    .who-row:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+    .who-card {
+      flex: 0 0 clamp(16.5rem, 26vw, 21rem);
+      min-block-size: clamp(21rem, 30vw, 25rem);
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      padding: 1.4rem 1.4rem 1.2rem;
+      border-radius: 1.25rem;
+      color: #f5f5f7;
+      background: radial-gradient(120% 90% at 85% 0%, var(--tint) 0%, transparent 60%), #141418;
+      border: 1px solid rgb(255 255 255 / 0.08);
+      overflow: hidden;
+    }
+    .who-card.idol   { --tint: rgb(255 80 140 / 0.45); }
+    .who-card.study  { --tint: rgb(80 140 255 / 0.45); }
+    .who-card.learn  { --tint: rgb(48 209 88 / 0.38); }
+    .who-card.work   { --tint: rgb(120 120 255 / 0.42); }
+    .who-card.travel { --tint: rgb(255 160 60 / 0.42); }
+    .who-card.stream { --tint: rgb(190 90 255 / 0.42); }
+    .who-scene { margin: 0; font-size: 0.8125rem; color: rgb(245 245 247 / 0.7); }
+    .who-card h3 { margin: 0.35rem 0 0.6rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); line-height: 1.2; }
+    .who-desc { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: rgb(245 245 247 / 0.82); }
+    /* The caption, as the floating panel shows it. */
+    .who-caption {
+      margin-top: auto;
+      padding: 0.75rem 0.9rem;
+      border-radius: 0.85rem;
+      background: rgb(0 0 0 / 0.55);
+      border: 1px solid rgb(255 255 255 / 0.1);
+    }
+    .who-caption p { margin: 0; }
+    .who-caption .zh { font-weight: 600; font-size: 1rem; }
+    .who-caption .ja { font-size: 0.8125rem; color: #a1a1a8; line-height: 2; }
+    .who-caption rt { font-size: 0.5em; color: #8e8e95; }
+
     .answer { margin: 0; }
     .answer ul { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; }
     .answer li::marker { color: var(--muted); }
@@ -738,6 +788,72 @@
           </span>
         </div>
       </div>
+    </section>
+
+    <section class="section who" id="who" aria-labelledby="who-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">誰在用</p>
+          <h2 id="who-title">沒有字幕的地方，<br>都用得上</h2>
+          <p>追星、留學、學日文、跟日本人開會、去日本玩：聽的是日文，就打開 Instant。</p>
+        </div>
+      </div>
+      <ul class="who-row" tabindex="0" aria-label="使用情境，可以左右捲動">
+          <li class="who-card idol">
+            <p class="who-scene">偶像直播 · Mac 聲音</p>
+            <h3>追星</h3>
+            <p class="who-desc">IG 直播、見面會、綜藝，官方還沒上字幕，現在就聽得懂偶像在說什麼。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">大家今天也來了，謝謝！</p>
+              <p class="ja" lang="ja">みんな、<ruby>今日<rt>きょう</rt></ruby>も<ruby>来<rt>き</rt></ruby>てくれてありがとう！</p>
+            </div>
+          </li>
+          <li class="who-card study">
+            <p class="who-scene">課堂 · iPhone 麥克風</p>
+            <h3>留學生</h3>
+            <p class="who-desc">上課、討論課、辦手續都開著。漏聽的地方下課點回去重聽，或問 AI 幫你整理筆記。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">報告的截止日是下週五。</p>
+              <p class="ja" lang="ja">レポートの<ruby>締<rt>し</rt></ruby>め<ruby>切<rt>き</rt></ruby>りは<ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>金曜日<rt>きんようび</rt></ruby>です。</p>
+            </div>
+          </li>
+          <li class="who-card learn">
+            <p class="who-scene">日劇 · 一句句重聽</p>
+            <h3>學日文</h3>
+            <p class="who-desc">原文標好振假名，和翻譯上下對照。聽不清的那句放慢到 0.75 倍，重複到聽懂為止。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">老實說有點難。</p>
+              <p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+            </div>
+          </li>
+          <li class="who-card work">
+            <p class="who-scene">線上會議 · 邊聽邊問 AI</p>
+            <h3>跟日本公司開會</h3>
+            <p class="who-desc">Zoom、Teams、Meet 都能翻。開完會問 AI：誰答應了什麼、待辦有哪些。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">那下週一再確認一次吧。</p>
+              <p class="ja" lang="ja"><ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>月曜日<rt>げつようび</rt></ruby>にもう<ruby>一回<rt>いっかい</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>しましょう。</p>
+            </div>
+          </li>
+          <li class="who-card travel">
+            <p class="who-scene">車站 · iPhone</p>
+            <h3>去日本玩</h3>
+            <p class="who-desc">車站廣播、導覽、店員說的話，拿起 iPhone 就有字幕，不用網路也行。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">這班電車不停新宿。</p>
+              <p class="ja" lang="ja">この<ruby>電車<rt>でんしゃ</rt></ruby>は<ruby>新宿<rt>しんじゅく</rt></ruby>には<ruby>止<rt>と</rt></ruby>まりません。</p>
+            </div>
+          </li>
+          <li class="who-card stream">
+            <p class="who-scene">直播 · 浮動字幕</p>
+            <h3>動畫、遊戲、VTuber</h3>
+            <p class="who-desc">字幕浮在全螢幕上面，看直播、玩日版遊戲，不用切視窗。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">今天來玩恐怖遊戲！</p>
+              <p class="ja" lang="ja"><ruby>今日<rt>きょう</rt></ruby>はホラーゲームやっていきます！</p>
+            </div>
+          </li>
+      </ul>
     </section>
 
     <section class="section" id="listen" aria-labelledby="listen-title">
