@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Instant: live translated captions for Mac and iPhone</title>
+  <meta name="description" content="Hear any language, read it in yours. Livestreams, lectures, meetings and the people around you become bilingual captions as they speak, processed on your device. Free and open source.">
+  <link rel="canonical" href="https://instantcaptions.app/en/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://instantcaptions.app/">
+  <link rel="alternate" hreflang="en" href="https://instantcaptions.app/en/">
+  <link rel="alternate" hreflang="ja" href="https://instantcaptions.app/ja/">
+  <link rel="alternate" hreflang="ko" href="https://instantcaptions.app/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://instantcaptions.app/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://instantcaptions.app/en/">
+  <meta property="og:title" content="Instant: live translated captions">
+  <meta property="og:description" content="Hear any language, read it in yours. Livestreams, lectures, meetings and the people around you become bilingual captions as they speak, processed on your device. Free and open source.">
+  <meta property="og:image" content="https://instantcaptions.app/images/mac.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='229' fill='%23ff453a'/%3E%3Cg transform='translate%2810 -15%29' fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822' stroke-width='88'/%3E%3Cpath d='M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532' stroke-width='76'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/en/"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="229" fill="#ff453a"/><g transform="translate(10 -15)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822" stroke-width="80"/><path d="M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532" stroke-width="68"/></g></svg>Instant</a>
+      <nav aria-label="Main">
+        <a class="optional" href="#who">Who it’s for</a>
+        <a class="optional" href="#how">How it works</a>
+        <a class="optional" href="#ai">AI</a>
+        <a class="optional" href="#faq">FAQ</a>
+        <a href="https://github.com/chyyynh/instant">GitHub</a>
+      </nav>
+      <details class="langs">
+        <summary aria-label="Language · 語言"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></svg>English</summary>
+        <ul>
+          <li><a href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
+          <li><a href="/en/" hreflang="en" lang="en" aria-current="page">English</a></li>
+          <li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="/ko/" hreflang="ko" lang="ko">한국어</a></li>
+        </ul>
+      </details>
+      <a class="button primary small" href="#download">Download</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="bubbles" aria-hidden="true">
+        <span class="bubble b1" lang="ko">안녕하세요!</span>
+        <span class="bubble b2" lang="zh-Hant">真的假的？</span>
+        <span class="bubble b3" lang="ja">マジで？</span>
+        <span class="bubble b4" lang="fr">Bonjour !</span>
+        <span class="bubble b5" lang="es">¡Hola!</span>
+        <span class="emo e1">🎧</span>
+        <span class="emo e2">🌏</span>
+        <span class="badge">Free &amp;<br>open</span>
+        <span class="doodle spark s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle spark s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle spark s3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle waves"><svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 17c4 4 4 10 0 14"/><path d="M15 10c8 7 8 21 0 28"/><path d="M24 3c12 10 12 32 0 42"/></svg></span>
+        <span class="doodle arrow"><svg viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 6C40 4 18 22 30 40c10 15 34 4 26-10C48 16 18 34 20 62c2 24 10 38 20 48"/><path d="M26 104l14 8 4-16"/></svg></span>
+        <span class="doodle note">hear it, read it</span>
+      </div>
+      <div class="wrap hero-text">
+        <ul class="kicker"><li>Mac</li><li>iPhone</li><li>Free &amp; open source</li><li>On device</li></ul>
+        <h1>Hear <span class="mark-y">any language</span>,<br>read it in <span class="mark-p">yours</span>.</h1>
+        <p class="lede">Livestreams, lectures, meetings, the people around you: <span class="squig">bilingual captions</span> as they speak. Afterwards, replay it line by line.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Mac</a>
+          <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone</a>
+        </div>
+        <div class="heard" aria-label="Caption examples: one app, many languages">
+          <p class="heard-top"><span class="live-dot" aria-hidden="true"></span>Listening</p>
+          <ul>
+            <li>
+              <p class="orig" lang="ko">다음 투어 때 런던에도 갈게요!</p>
+              <p class="tr">We’re coming to London on the next tour!</p>
+              <p class="pair">한국어 → English</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="zh-Hant">期中報告下週五要交。</p>
+              <p class="tr">The midterm paper is due next Friday.</p>
+              <p class="pair">中文 → English</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="tr">Honestly, it’s tough.</p>
+              <p class="pair">日本語 → English</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="fr">Le prochain train arrive dans trois minutes.</p>
+              <p class="tr">The next train arrives in three minutes.</p>
+              <p class="pair">Français → English</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="es">¿Nos vemos mañana a las diez?</p>
+              <p class="tr">See you tomorrow at ten?</p>
+              <p class="pair">Español → English</p>
+            </li>
+          </ul>
+        </div>
+        <div class="devices">
+          <div class="mac">
+            <picture>
+              <source type="image/avif" srcset="/images/mac.avif 1x, /images/mac-2x.avif 2x">
+              <img src="/images/mac.png" width="957" height="669" alt="The Mac window: listenings by date on the left; on the right, a meeting’s captions in Chinese with the originals, the line playing highlighted.">
+            </picture>
+          </div>
+          <span class="iphone">
+            <picture>
+              <source type="image/avif" srcset="/images/iphone-live.avif 1x, /images/iphone-live-2x.avif 2x">
+              <img src="/images/iphone-live.png" width="402" height="874" alt="The iPhone app listening: Chinese translations and the originals appear line by line, a red stop button below.">
+            </picture>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="who" aria-labelledby="who-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">Who it’s for</p>
+          <h2 id="who-title">Wherever there are<br>no subtitles, <span class="mark-l">it helps</span></h2>
+          <p>Korean, Japanese, Chinese, French, Spanish… <span class="squig">whatever you hear</span>, read it in the language you know.</p>
+        </div>
+        <ul class="bento">
+          <li class="who-card idol reveal">
+            <span class="emo" style="--r:12deg" aria-hidden="true">🎤</span>
+            <p class="who-scene"><span class="live">LIVE</span> Idol livestream · Mac Audio</p>
+            <h3>Fans</h3>
+            <p class="who-desc">Livestreams, fan meetings and variety shows from K-pop groups, Japanese idols and more: understood now, before the official subtitles are out.</p>
+            <div class="who-caption" aria-label="Caption example">
+              <div class="prev"><p class="zh">Thanks for coming again today, everyone!</p><p class="ja" lang="ko">다들 오늘도 와줘서 고마워요!</p></div>
+              <p class="zh">We’re coming to London on the next tour!</p>
+              <p class="ja" lang="ko">다음 투어 때 런던에도 갈게요!</p>
+              <p class="pair">한국어 → English</p>
+            </div>
+          </li>
+          <li class="who-card learn reveal">
+            <span class="emo" style="--r:-10deg" aria-hidden="true">📚</span>
+            <p class="who-scene">Japanese drama · line by line</p>
+            <h3>Language learners</h3>
+            <p class="who-desc">The original and the translation one above the other, with furigana over Japanese kanji. Slow down the line you missed and repeat it until you get it.</p>
+            <div class="study-line" aria-label="Caption example">
+              <p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="zh">Honestly, it’s tough.</p>
+              <p class="pair">日本語 → English</p>
+            </div>
+            <div class="mini-player" aria-hidden="true"><span>↻ Repeat line</span><span class="on">0.75×</span></div>
+          </li>
+          <li class="who-card study reveal">
+            <span class="emo" style="--r:8deg" aria-hidden="true">🎓</span>
+            <p class="who-scene">Lecture · iPhone mic</p>
+            <h3>Studying abroad</h3>
+            <p class="who-desc">Keep it on through lectures, seminars and paperwork, and replay what you missed after class.</p>
+            <div class="who-caption" aria-label="Caption example">
+              <p class="zh">The midterm paper is due next Friday.</p>
+              <p class="ja" lang="zh-Hant">期中報告下週五要交。</p>
+              <p class="pair">中文 → English</p>
+            </div>
+          </li>
+          <li class="who-card travel reveal">
+            <span class="emo" style="--r:-8deg" aria-hidden="true">✈️</span>
+            <p class="who-scene">Metro · iPhone · offline</p>
+            <h3>Travel</h3>
+            <p class="who-desc">Station announcements, tours, what the shop clerk said: hold up your iPhone and there are captions.</p>
+            <div class="who-caption" aria-label="Caption example">
+              <p class="zh">The next train arrives in three minutes.</p>
+              <p class="ja" lang="fr">Le prochain train arrive dans trois minutes.</p>
+              <p class="pair">Français → English</p>
+            </div>
+          </li>
+          <li class="who-card work reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">💼</span>
+            <div>
+              <p class="who-scene">Online meeting · asking AI as you go</p>
+              <h3>Meetings with teams abroad</h3>
+              <p class="who-desc">Zoom, Teams, Meet, in whatever language they speak. Mid-meeting, ask your AI: did they agree? Afterwards, have it list the to-dos.</p>
+            </div>
+            <div class="who-caption" aria-label="Caption example">
+              <div class="prev"><p class="zh">Honestly, it’s tough. Testing is only half done.</p><p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストはまだ<ruby>半分<rt>はんぶん</rt></ruby>くらいです。</p></div>
+              <p class="zh">Let’s check again next Monday.</p>
+              <p class="ja" lang="ja"><ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>月曜日<rt>げつようび</rt></ruby>にもう<ruby>一回<rt>いっかい</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>しましょう。</p>
+              <p class="pair">日本語 → English</p>
+            </div>
+            <div class="ask" aria-label="Asking AI, an example">
+              <p class="ask-q">Did Sato agree?</p>
+              <p class="ask-a">Not yet. He said testing is only half done; they’ll check again next Monday.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">How it works</p>
+          <h2 id="how-title">From <span class="mark-y">hearing</span> to <span class="mark-p">understanding</span></h2>
+        </div>
+        <div class="moments">
+          <a class="moment reveal" href="#listen"><span class="n">01</span><h3>While you listen</h3><p>Captions appear line by line, keeping up with the conversation.</p></a>
+          <a class="moment reveal" href="#review"><span class="n">02</span><h3>Afterwards</h3><p>Every session is kept. Tap a line to replay from there.</p></a>
+          <a class="moment reveal" href="#ai"><span class="n">03</span><h3>Ask AI</h3><p>Let your AI read the captions, and ask as you listen.</p></a>
+        </div>
+
+        <div class="feature" id="listen">
+          <div class="feature-text reveal">
+            <p class="tag">01 · Mac</p>
+            <h3>Captions float above every window,<br>even full screen</h3>
+            <p>YouTube, livestreams, podcasts, online meetings: whatever any app plays can be translated, with no extra cables. Drag the caption bar anywhere; clicking it doesn’t take focus from the video.</p>
+            <ul class="points">
+              <li>The previous line stays, faded, so you never lose the thread</li>
+              <li>Translation only, or the original too</li>
+              <li>Start and stop from the menu bar</li>
+            </ul>
+          </div>
+          <figure class="shot overlay-scene reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
+            <picture>
+              <source type="image/avif" srcset="/images/overlay.avif 1x, /images/overlay-2x.avif 2x">
+              <img src="/images/overlay.png" width="500" height="214" loading="lazy" alt="The floating caption panel: the last few translations with their originals, and what’s being said now below.">
+            </picture>
+          </figure>
+        </div>
+        <div class="feature flip">
+          <div class="feature-text reveal">
+            <p class="tag" style="background:var(--sky)">01 · iPhone</p>
+            <h3>Put your phone on the table and hear the people around you</h3>
+            <p>Lectures, meetings, asking for directions: it listens with the mic and captions appear right away. Learning a language? Make the original the star: the original large on top, the translation small below, furigana over Japanese kanji.</p>
+            <ul class="points">
+              <li>Original or translation on top: you choose</li>
+              <li>Resize captions on the fly, readable from farther away</li>
+              <li>The Mac can listen with its mic too</li>
+            </ul>
+          </div>
+          <figure class="shot phone-shot reveal">
+            <span class="iphone">
+              <picture>
+                <source type="image/avif" srcset="/images/iphone-study.avif 1x, /images/iphone-study-2x.avif 2x">
+                <img src="/images/iphone-study.png" width="402" height="874" loading="lazy" alt="The iPhone listening: the original on top with furigana over the kanji, the translation small below.">
+              </picture>
+            </span>
+          </figure>
+        </div>
+        <div class="feature" id="review">
+          <div class="feature-text reveal">
+            <p class="tag" style="background:var(--pink)">02 · Afterwards</p>
+            <h3>Every session kept, to replay line by line</h3>
+            <p>Captions and audio are saved as a listening, sorted by date. The line you didn’t catch? Tap it and playback starts there. What you listen to every day is the best study material.</p>
+            <ul class="points">
+              <li>Tap any line to replay from there</li>
+              <li>Step line by line, or repeat one</li>
+              <li>Slow down to 0.75× until it clicks</li>
+              <li>Search every caption and translation</li>
+            </ul>
+          </div>
+          <figure class="shot phone-shot reveal">
+            <span class="iphone">
+              <picture>
+                <source type="image/avif" srcset="/images/iphone-listening.avif 1x, /images/iphone-listening-2x.avif 2x">
+                <img src="/images/iphone-listening.png" width="402" height="874" loading="lazy" alt="A listening on iPhone: the line playing is highlighted, with previous, play, next and speed buttons below.">
+              </picture>
+            </span>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ai-band" id="ai" aria-labelledby="ai-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">03 · Ask AI</p>
+          <h2 id="ai-title">Ask as you listen.<br>AI <span class="mark-l">reads</span> what’s being said</h2>
+          <p>What did they just say? Did I hear that right? How should I reply? Ask in the AI app you already use. It gets the captions from Instant, live, even for the session still going.</p>
+        </div>
+        <div class="ai-stage reveal">
+          <div class="mac" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset="/images/mac.avif 1x, /images/mac-2x.avif 2x">
+              <img src="/images/mac.png" width="957" height="669" alt="" loading="lazy">
+            </picture>
+          </div>
+          <div class="agent-wins" aria-live="off">
+            <div class="agent-win term cc" id="agent-claude" role="tabpanel" aria-label="Claude Code">
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Claude Code</strong><span>Terminal</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">›</span>what now</div><div class="a"><p><span class="dot">●</span><span>They’re asking Sato about yesterday’s issue. He hasn’t contacted them yet; says he’s been swamped.</span></p></div></div>
+                <div class="q"><span class="ps">›</span>what now</div>
+                <div class="call"><span class="called">Called instant</span></div>
+                <div class="a">
+                  <p><span class="dot">●</span><span>They’ve moved on to next week’s release:</span></p>
+                  <ul>
+                    <li><span><b>[0:08]</b> Asked whether the release will make next week.</span></li>
+                    <li><span><b>[0:11]</b> Sato said honestly it’s tough: testing is only half done.</span></li>
+                    <li><span><b>[0:14]</b> They’ll check again next Monday.</span></li>
+                    <li><span><b>Latest line, still being recognized:</b> “資料は今日中に…”, probably that the files will be sent today.</span></li>
+                  </ul>
+                  <p class="took">✻ Worked for 8s</p>
+                </div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win term" id="agent-codex" role="tabpanel" aria-label="Codex" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Codex</strong><span>Terminal</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">›</span>Which session is on now?</div><div class="a"><p>Weekly: next week’s release · 日本語 → English · Listening</p></div></div>
+                <div class="q"><span class="ps">›</span>List this meeting’s to-dos as a checklist</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>- [ ] Sato: contact them today<br>- [ ] Check the release again next Monday<br>- [ ] Send the files today</p></div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win editor" id="agent-cursor" role="tabpanel" aria-label="Cursor" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Cursor</strong><span>Editor</span></div>
+              <div class="win-body split">
+                <div class="code" aria-hidden="true"><i style="--w:62%;--x:0"></i><i style="--w:80%;--x:1"></i><i style="--w:45%;--x:1"></i><i style="--w:70%;--x:2"></i><i style="--w:38%;--x:2"></i><i style="--w:55%;--x:1"></i><i style="--w:74%;--x:1"></i><i style="--w:30%;--x:0"></i><i style="--w:58%;--x:0"></i></div>
+                <div class="chat-col">
+                <div class="earlier"><div class="q">Who’s on testing?</div><div class="a"><p>Sato. He says it’s only half done.</p></div></div>
+                <div class="q">Will next week’s release make it?</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>At risk: testing is only half done. They’ll check again next Monday.</p></div>
+                <div class="composer" aria-hidden="true">Ask anything…</div>
+                </div>
+              </div>
+            </div>
+            <div class="agent-win term" id="agent-gemini" role="tabpanel" aria-label="Gemini CLI" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Gemini CLI</strong><span>Terminal</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">&gt;</span>How do you read 「今日中」?</div><div class="a"><p>きょうじゅう: by the end of today.</p></div></div>
+                <div class="q"><span class="ps">&gt;</span>What does 「バタバタしてて」 mean?</div>
+                <div class="call"><code>instant · search_captions</code></div>
+                <div class="a"><p>Swamped, running around. Very casual; Sato uses it as a soft way to say he’s been busy.</p></div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win chat" id="agent-lmstudio" role="tabpanel" aria-label="LM Studio" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>LM Studio</strong><span>Local model</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q">What did that last line say?</div><div class="a"><p>Could you take care of it by the end of today?</p></div></div>
+                <div class="q">Reply in Japanese: got the files, thanks</div>
+                <div class="call"><code>instant · get_live</code></div>
+                <div class="a"><p><span lang="ja">資料、受け取りました。ありがとうございます。</span></p></div>
+                <div class="composer" aria-hidden="true">Ask anything…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="agent-tabs" role="tablist" aria-label="The same meeting, asked in another AI" hidden>
+            <button type="button" role="tab" aria-controls="agent-claude" aria-selected="true">Claude Code</button>
+            <button type="button" role="tab" aria-controls="agent-codex" aria-selected="false">Codex</button>
+            <button type="button" role="tab" aria-controls="agent-cursor" aria-selected="false">Cursor</button>
+            <button type="button" role="tab" aria-controls="agent-gemini" aria-selected="false">Gemini CLI</button>
+            <button type="button" role="tab" aria-controls="agent-lmstudio" aria-selected="false">LM Studio</button>
+        </div>
+        <p class="hub-note reveal">One meeting, and Claude Code, Codex, Cursor, Gemini CLI and LM Studio can all ask about it, even at once: each AI app gets the captions from Instant on its own, all on this Mac.</p>
+
+        <div class="uses">
+          <div class="use reveal">
+            <h3>Live, as you listen</h3>
+            <p>No need to wait for the end. The latest captions, even the line still being recognized, are there for your AI.</p>
+          </div>
+          <div class="use reveal">
+            <h3>Everything you’ve heard, searchable</h3>
+            <p>“Who’s doing the quote from last week’s meeting?” Your AI searches all your listenings.</p>
+          </div>
+          <div class="use reveal">
+            <h3>With the AI you already use</h3>
+            <p>Claude Code, Codex, Gemini CLI, Cursor, VS Code, Claude Desktop, LM Studio: any app that speaks MCP, several at once.</p>
+          </div>
+        </div>
+
+        <pre class="setup reveal"><code>claude mcp add --scope user instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp</code></pre>
+        <p class="setup-note">Claude Code, for example. The other apps’ settings are in Instant’s Settings › AI, to copy and paste; Cursor takes one click. Mac only for now.</p>
+      </div>
+    </section>
+
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap privacy-grid">
+        <div class="intro reveal">
+          <p class="eyebrow">Privacy</p>
+          <h2 id="privacy-title">Your audio <span class="mark-p">never leaves</span> your device</h2>
+          <p>By default it uses Apple’s built-in speech recognition and translation, all on this Mac or iPhone. Whether to use the cloud is up to you.</p>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><strong>On-device recognition and translation</strong><span>Apple SpeechAnalyzer and Translation, with no account.</span></div>
+          <div class="fact reveal"><strong>Cloud recognition is optional</strong><span>For more accuracy, connect Soniox or ElevenLabs with your own key; only then is audio uploaded.</span></div>
+          <div class="fact reveal"><strong>Instant doesn’t connect to AI</strong><span>Only the AI apps you connect can read the caption text, never the audio. With a local model, nothing leaves this Mac.</span></div>
+          <div class="fact reveal"><strong>Listenings stay on your device</strong><span>Recordings and captions are stored only on your device. Delete them and they’re gone.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <h2 id="faq-title" class="reveal">FAQ</h2>
+        <details>
+          <summary>Which languages?</summary>
+          <p>Chinese, English, Japanese and Korean all translate into each other, and you can pick any other language Apple’s speech recognition and translation support, such as Spanish, French or German. It’s tuned most for Japanese → Traditional Chinese; line breaks in other languages may still be rough.</p>
+        </details>
+        <details>
+          <summary>Does it cost anything?</summary>
+          <p>Instant is free and open source (Apache 2.0). Only if you choose cloud recognition do you need that service’s own API key, and the service bills you. AI apps you connect bill their own way.</p>
+        </details>
+        <details>
+          <summary>Which AI can I connect?</summary>
+          <p>Any app that supports MCP, such as Claude Code, Codex, Gemini CLI, Cursor, VS Code, Claude Desktop and LM Studio, several at once. ChatGPT chats can only connect to services on the internet, so they can’t; Codex in the ChatGPT app can. Instant comes with a small program, instant-mcp, through which AI apps read your listenings and the captions you’re hearing now. It only reads, never changes anything, and opens no network port. Setup is in Instant’s Settings › AI.</p>
+        </details>
+        <details>
+          <summary>Why does it need Screen &amp; System Audio Recording?</summary>
+          <p>macOS puts hearing what the Mac plays under this permission. Instant captures only sound, never your screen. If you only use the microphone, it doesn’t need it.</p>
+        </details>
+        <details>
+          <summary>Where do I get the iPhone app?</summary>
+          <p>The iPhone app is in TestFlight testing; once public testing opens, the link will be <a href="#iphone">here</a>. Can’t wait? Install it from source with Xcode: the steps are in the <a href="https://github.com/chyyynh/instant#develop">README on GitHub</a>.</p>
+        </details>
+        <details>
+          <summary>Is it OK to record other people?</summary>
+          <p>Live captions don’t need a recording, and recording can be turned off in Settings. Before recording a conversation, get the other person’s consent and follow local law.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="closing-doodles" aria-hidden="true"><span class="doodle spark d1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="doodle spark d2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="doodle spark d3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="emo d4" style="--r:-12deg">🎉</span></div>
+        <h2 id="download-title" class="reveal">Next time you can’t follow,<br>open Instant.</h2>
+        <div class="platforms">
+          <div class="platform reveal">
+            <h3>Mac</h3>
+            <p>macOS 26 or later. Notarized by Apple: download and go.</p>
+            <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Mac</a>
+          </div>
+          <div class="platform reveal" id="iphone">
+            <h3>iPhone</h3>
+            <p>iOS 26 or later. In TestFlight testing now; the link goes here when public testing opens.</p>
+            <span class="button soon" aria-disabled="true">TestFlight soon</span>
+          </div>
+        </div>
+        <p class="fineprint">Free and open source. <a href="https://github.com/chyyynh/instant/releases">Releases</a></p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>Instant · Apache License 2.0</span>
+      <span><a href="https://github.com/chyyynh/instant">GitHub</a> · <a href="https://github.com/chyyynh/instant/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/chyyynh/instant/issues">Report an issue</a></span>
+    </div>
+  </footer>
+  <script src="/site.js"></script>
+</body>
+</html>

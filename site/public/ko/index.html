@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Instant: Mac과 iPhone을 위한 실시간 번역 자막</title>
+  <meta name="description" content="외국어를 듣고, 한국어로 읽으세요. 라이브 방송, 수업, 회의, 바로 옆의 대화까지 말하는 즉시 이중 언어 자막으로. 처리는 기기에서. 무료 오픈소스.">
+  <link rel="canonical" href="https://instantcaptions.app/ko/">
+  <link rel="alternate" hreflang="zh-Hant" href="https://instantcaptions.app/">
+  <link rel="alternate" hreflang="en" href="https://instantcaptions.app/en/">
+  <link rel="alternate" hreflang="ja" href="https://instantcaptions.app/ja/">
+  <link rel="alternate" hreflang="ko" href="https://instantcaptions.app/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://instantcaptions.app/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://instantcaptions.app/ko/">
+  <meta property="og:title" content="Instant: 실시간 번역 자막">
+  <meta property="og:description" content="외국어를 듣고, 한국어로 읽으세요. 라이브 방송, 수업, 회의, 바로 옆의 대화까지 말하는 즉시 이중 언어 자막으로. 처리는 기기에서. 무료 오픈소스.">
+  <meta property="og:image" content="https://instantcaptions.app/images/mac.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='229' fill='%23ff453a'/%3E%3Cg transform='translate%2810 -15%29' fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822' stroke-width='88'/%3E%3Cpath d='M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532' stroke-width='76'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/ko/"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="229" fill="#ff453a"/><g transform="translate(10 -15)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822" stroke-width="80"/><path d="M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532" stroke-width="68"/></g></svg>Instant</a>
+      <nav aria-label="주 메뉴">
+        <a class="optional" href="#who">이런 분께</a>
+        <a class="optional" href="#how">사용법</a>
+        <a class="optional" href="#ai">AI</a>
+        <a class="optional" href="#faq">자주 묻는 질문</a>
+        <a href="https://github.com/chyyynh/instant">GitHub</a>
+      </nav>
+      <details class="langs">
+        <summary aria-label="언어 · Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z"/></svg>한국어</summary>
+        <ul>
+          <li><a href="/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></li>
+          <li><a href="/en/" hreflang="en" lang="en">English</a></li>
+          <li><a href="/ja/" hreflang="ja" lang="ja">日本語</a></li>
+          <li><a href="/ko/" hreflang="ko" lang="ko" aria-current="page">한국어</a></li>
+        </ul>
+      </details>
+      <a class="button primary small" href="#download">다운로드</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="bubbles" aria-hidden="true">
+        <span class="bubble b1" lang="zh-Hant">你好！</span>
+        <span class="bubble b2" lang="en">Wait, what?</span>
+        <span class="bubble b3" lang="ja">マジで？</span>
+        <span class="bubble b4" lang="fr">Bonjour !</span>
+        <span class="bubble b5" lang="es">¡Hola!</span>
+        <span class="emo e1">🎧</span>
+        <span class="emo e2">🌏</span>
+        <span class="badge">무료<br>오픈소스</span>
+        <span class="doodle spark s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle spark s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle spark s3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle waves"><svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 17c4 4 4 10 0 14"/><path d="M15 10c8 7 8 21 0 28"/><path d="M24 3c12 10 12 32 0 42"/></svg></span>
+        <span class="doodle arrow"><svg viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 6C40 4 18 22 30 40c10 15 34 4 26-10C48 16 18 34 20 62c2 24 10 38 20 48"/><path d="M26 104l14 8 4-16"/></svg></span>
+        <span class="doodle note">듣는 즉시 번역</span>
+      </div>
+      <div class="wrap hero-text">
+        <ul class="kicker"><li>Mac</li><li>iPhone</li><li>무료 오픈소스</li><li>기기에서 처리</li></ul>
+        <h1><span class="mark-y">외국어</span>를 듣고,<br><span class="mark-p">한국어</span>로 읽다.</h1>
+        <p class="lede">라이브 방송, 수업, 회의, 바로 옆의 대화까지. 말하는 즉시 <span class="squig">이중 언어 자막</span>으로. 끝난 뒤에도 한 문장씩 다시 들을 수 있어요.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Mac용 다운로드</a>
+          <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone용</a>
+        </div>
+        <div class="heard" aria-label="자막 예시: 하나의 앱으로 여러 언어를">
+          <p class="heard-top"><span class="live-dot" aria-hidden="true"></span>듣는 중</p>
+          <ul>
+            <li>
+              <p class="orig" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="tr">솔직히 좀 힘드네요.</p>
+              <p class="pair">日本語 → 한국어</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="en">The midterm paper is due next Friday.</p>
+              <p class="tr">중간 리포트는 다음 주 금요일까지 내야 해요.</p>
+              <p class="pair">English → 한국어</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="zh-Hant">下一班車三分鐘後進站。</p>
+              <p class="tr">다음 열차는 3분 후에 도착합니다.</p>
+              <p class="pair">中文 → 한국어</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="fr">C’est vraiment délicieux !</p>
+              <p class="tr">정말 맛있어요!</p>
+              <p class="pair">Français → 한국어</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="es">¿Nos vemos mañana a las diez?</p>
+              <p class="tr">내일 10시에 볼까요?</p>
+              <p class="pair">Español → 한국어</p>
+            </li>
+          </ul>
+        </div>
+        <div class="devices">
+          <div class="mac">
+            <picture>
+              <source type="image/avif" srcset="/images/mac.avif 1x, /images/mac-2x.avif 2x">
+              <img src="/images/mac.png" width="957" height="669" alt="Mac 버전 창: 왼쪽은 날짜순 듣기 기록, 오른쪽은 회의의 중국어 자막과 원문이며 재생 중인 문장이 강조되어 있어요.">
+            </picture>
+          </div>
+          <span class="iphone">
+            <picture>
+              <source type="image/avif" srcset="/images/iphone-live.avif 1x, /images/iphone-live-2x.avif 2x">
+              <img src="/images/iphone-live.png" width="402" height="874" alt="듣는 중인 iPhone 버전: 중국어 번역과 원문이 한 문장씩 나타나고, 아래에 빨간 중지 버튼이 있어요.">
+            </picture>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="who" aria-labelledby="who-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">이런 분께</p>
+          <h2 id="who-title">자막이 없는 곳이라면,<br>어디서든 <span class="mark-l">쓸모 있어요</span></h2>
+          <p>일본어, 영어, 중국어, 프랑스어, 스페인어…… <span class="squig">어떤 언어든</span> 내가 읽을 수 있는 언어로 바꿔 줘요.</p>
+        </div>
+        <ul class="bento">
+          <li class="who-card idol reveal">
+            <span class="emo" style="--r:12deg" aria-hidden="true">🎤</span>
+            <p class="who-scene"><span class="live">LIVE</span> 아이돌 라이브 · Mac 사운드</p>
+            <h3>덕질</h3>
+            <p class="who-desc">일본 아이돌, 해외 아티스트의 라이브 방송, 팬미팅, 예능. 공식 자막이 나오기 전에 지금 바로 알아들어요.</p>
+            <div class="who-caption" aria-label="자막 예시">
+              <div class="prev"><p class="zh">다들 오늘도 와줘서 고마워요!</p><p class="ja" lang="ja">みんな、<ruby>今日<rt>きょう</rt></ruby>も<ruby>来<rt>き</rt></ruby>てくれてありがとう！</p></div>
+              <p class="zh">다음 투어 때는 서울에도 갈게요!</p>
+              <p class="ja" lang="ja"><ruby>次<rt>つぎ</rt></ruby>のツアーではソウルにも<ruby>行<rt>い</rt></ruby>きます！</p>
+              <p class="pair">日本語 → 한국어</p>
+            </div>
+          </li>
+          <li class="who-card learn reveal">
+            <span class="emo" style="--r:-10deg" aria-hidden="true">📚</span>
+            <p class="who-scene">일드 · 한 문장씩 다시 듣기</p>
+            <h3>언어 공부</h3>
+            <p class="who-desc">원문과 번역을 위아래로 나란히. 일본어 한자에는 후리가나도 달아 줘요. 놓친 문장은 느리게, 알아들을 때까지 반복해서.</p>
+            <div class="study-line" aria-label="자막 예시">
+              <p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="zh">솔직히 좀 힘드네요.</p>
+              <p class="pair">日本語 → 한국어</p>
+            </div>
+            <div class="mini-player" aria-hidden="true"><span>↻ 이 문장 반복</span><span class="on">0.75×</span></div>
+          </li>
+          <li class="who-card study reveal">
+            <span class="emo" style="--r:8deg" aria-hidden="true">🎓</span>
+            <p class="who-scene">강의 · iPhone 마이크</p>
+            <h3>유학생</h3>
+            <p class="who-desc">수업, 토론, 행정 절차까지 켜 두고, 놓친 부분은 수업이 끝난 뒤 다시 들어요.</p>
+            <div class="who-caption" aria-label="자막 예시">
+              <p class="zh">중간 리포트는 다음 주 금요일까지 내야 해요.</p>
+              <p class="ja" lang="en">The midterm paper is due next Friday.</p>
+              <p class="pair">English → 한국어</p>
+            </div>
+          </li>
+          <li class="who-card travel reveal">
+            <span class="emo" style="--r:-8deg" aria-hidden="true">✈️</span>
+            <p class="who-scene">지하철 · iPhone · 오프라인</p>
+            <h3>해외여행</h3>
+            <p class="who-desc">역 안내 방송, 가이드 투어, 점원의 말까지. iPhone을 들면 자막이 나와요.</p>
+            <div class="who-caption" aria-label="자막 예시">
+              <p class="zh">다음 열차는 3분 후에 도착합니다.</p>
+              <p class="ja" lang="zh-Hant">下一班車三分鐘後進站。</p>
+              <p class="pair">中文 → 한국어</p>
+            </div>
+          </li>
+          <li class="who-card work reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">💼</span>
+            <div>
+              <p class="who-scene">온라인 회의 · AI에게 물어보며</p>
+              <h3>해외 팀과의 회의</h3>
+              <p class="who-desc">Zoom, Teams, Meet 모두 번역하고, 상대가 어떤 언어로 말해도 괜찮아요. 회의 중에 AI에게 물어보세요: 상대가 동의했나요? 끝나면 할 일 목록도 뽑아 줘요.</p>
+            </div>
+            <div class="who-caption" aria-label="자막 예시">
+              <div class="prev"><p class="zh">솔직히 좀 힘들어요. 테스트가 절반밖에 안 끝났어요.</p><p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストはまだ<ruby>半分<rt>はんぶん</rt></ruby>くらいです。</p></div>
+              <p class="zh">다음 주 월요일에 한 번 더 확인하죠.</p>
+              <p class="ja" lang="ja"><ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>月曜日<rt>げつようび</rt></ruby>にもう<ruby>一回<rt>いっかい</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>しましょう。</p>
+              <p class="pair">日本語 → 한국어</p>
+            </div>
+            <div class="ask" aria-label="AI에게 묻는 예시">
+              <p class="ask-q">사토 씨가 동의했어?</p>
+              <p class="ask-a">아직요. 테스트가 절반밖에 안 끝나서, 다음 주 월요일에 다시 확인하기로 했어요.</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">사용법</p>
+          <h2 id="how-title"><span class="mark-y">듣는</span> 순간부터 <span class="mark-p">이해</span>까지, 세 장면</h2>
+        </div>
+        <div class="moments">
+          <a class="moment reveal" href="#listen"><span class="n">01</span><h3>듣는 동안</h3><p>자막이 한 문장씩 나타나 대화를 따라갈 수 있어요.</p></a>
+          <a class="moment reveal" href="#review"><span class="n">02</span><h3>듣고 난 뒤</h3><p>매번 기록이 남고, 원하는 문장부터 다시 들어요.</p></a>
+          <a class="moment reveal" href="#ai"><span class="n">03</span><h3>AI에게 묻기</h3><p>AI가 자막을 읽게 하고, 들으면서 물어보세요.</p></a>
+        </div>
+
+        <div class="feature" id="listen">
+          <div class="feature-text reveal">
+            <p class="tag">01 · Mac</p>
+            <h3>자막이 모든 창 위에,<br>전체 화면에서도</h3>
+            <p>YouTube, 라이브 방송, 팟캐스트, 온라인 회의. 어떤 앱에서 나오는 소리든 번역하고, 따로 연결할 필요도 없어요. 자막 바는 어디든 옮길 수 있고, 클릭해도 영상의 포커스를 빼앗지 않아요.</p>
+            <ul class="points">
+              <li>이전 문장이 흐리게 남아 대화를 놓치지 않아요</li>
+              <li>번역만 보거나 원문도 함께</li>
+              <li>메뉴 막대에서 한 번에 시작·중지</li>
+            </ul>
+          </div>
+          <figure class="shot overlay-scene reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
+            <picture>
+              <source type="image/avif" srcset="/images/overlay.avif 1x, /images/overlay-2x.avif 2x">
+              <img src="/images/overlay.png" width="500" height="214" loading="lazy" alt="플로팅 자막 패널: 최근 번역과 원문, 아래에는 지금 말하고 있는 내용.">
+            </picture>
+          </figure>
+        </div>
+        <div class="feature flip">
+          <div class="feature-text reveal">
+            <p class="tag" style="background:var(--sky)">01 · iPhone</p>
+            <h3>휴대폰을 책상에 두고, 주변 사람의 말을 들어요</h3>
+            <p>수업, 회의, 길을 물을 때도 마이크로 듣고 바로 자막을 보여 줘요. 언어 공부라면 원문을 주인공으로: 원문은 크게 위에, 번역은 작게 아래에, 일본어 한자에는 후리가나까지.</p>
+            <ul class="points">
+              <li>원문과 번역 중 무엇을 위에 둘지 선택</li>
+              <li>자막 크기를 바로 조절해 멀리서도 잘 보여요</li>
+              <li>Mac에서도 마이크로 들을 수 있어요</li>
+            </ul>
+          </div>
+          <figure class="shot phone-shot reveal">
+            <span class="iphone">
+              <picture>
+                <source type="image/avif" srcset="/images/iphone-study.avif 1x, /images/iphone-study-2x.avif 2x">
+                <img src="/images/iphone-study.png" width="402" height="874" loading="lazy" alt="듣는 중인 iPhone: 원문이 위에 있고 한자에 후리가나, 번역은 작게 아래에.">
+              </picture>
+            </span>
+          </figure>
+        </div>
+        <div class="feature" id="review">
+          <div class="feature-text reveal">
+            <p class="tag" style="background:var(--pink)">02 · 듣고 난 뒤</p>
+            <h3>매번 기록을 남기고, 한 문장씩 다시 듣기</h3>
+            <p>자막과 녹음은 하나의 기록으로 날짜순 저장돼요. 방금 못 알아들은 문장은 탭 한 번이면 거기서부터 재생. 매일 듣는 것이 가장 좋은 교재가 됩니다.</p>
+            <ul class="points">
+              <li>어느 문장이든 탭하면 거기서부터 재생</li>
+              <li>한 문장씩 넘기거나 같은 문장 반복</li>
+              <li>0.75배속으로 천천히 이해</li>
+              <li>모든 자막과 번역 검색</li>
+            </ul>
+          </div>
+          <figure class="shot phone-shot reveal">
+            <span class="iphone">
+              <picture>
+                <source type="image/avif" srcset="/images/iphone-listening.avif 1x, /images/iphone-listening-2x.avif 2x">
+                <img src="/images/iphone-listening.png" width="402" height="874" loading="lazy" alt="iPhone의 기록: 재생 중인 문장이 강조되고, 아래에 이전·재생·다음·속도 버튼.">
+              </picture>
+            </span>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ai-band" id="ai" aria-labelledby="ai-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">03 · AI에게 묻기</p>
+          <h2 id="ai-title">들으면서 물어보세요.<br>AI가 지금 하는 말을 <span class="mark-l">읽어요</span></h2>
+          <p>방금 뭐라고 했지? 내가 잘못 들었나? 뭐라고 답하지? 평소 쓰는 AI 앱에서 바로 물어보세요. AI는 Instant에서 자막을 받아 오고, 아직 듣고 있는 회의도 실시간으로 읽어요.</p>
+        </div>
+        <div class="ai-stage reveal">
+          <div class="mac" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset="/images/mac.avif 1x, /images/mac-2x.avif 2x">
+              <img src="/images/mac.png" width="957" height="669" alt="" loading="lazy">
+            </picture>
+          </div>
+          <div class="agent-wins" aria-live="off">
+            <div class="agent-win term cc" id="agent-claude" role="tabpanel" aria-label="Claude Code">
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Claude Code</strong><span>터미널</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">›</span>지금은?</div><div class="a"><p><span class="dot">●</span><span>사토 씨에게 어제 그 건을 묻고 있어요. 아직 상대에게 연락하지 않았고, 요즘 정신이 없다고 하네요.</span></p></div></div>
+                <div class="q"><span class="ps">›</span>지금은?</div>
+                <div class="call"><span class="called">Called instant</span></div>
+                <div class="a">
+                  <p><span class="dot">●</span><span>다음 주 릴리스 이야기로 넘어갔어요:</span></p>
+                  <ul>
+                    <li><span><b>[0:08]</b> 릴리스를 다음 주에 맞출 수 있는지 질문.</span></li>
+                    <li><span><b>[0:11]</b> 사토 씨는 솔직히 좀 힘들다, 테스트가 절반만 끝났다고 답함.</span></li>
+                    <li><span><b>[0:14]</b> 다음 주 월요일에 다시 확인하기로 함.</span></li>
+                    <li><span><b>최신 문장은 아직 인식 중:</b> “資料は今日中に…”, 자료를 오늘 안에 보낸다는 말인 것 같아요.</span></li>
+                  </ul>
+                  <p class="took">✻ Worked for 8s</p>
+                </div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win term" id="agent-codex" role="tabpanel" aria-label="Codex" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Codex</strong><span>터미널</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">›</span>지금 어떤 회의를 듣고 있어?</div><div class="a"><p>주간 회의: 다음 주 릴리스 · 日本語 → 한국어 · 듣는 중</p></div></div>
+                <div class="q"><span class="ps">›</span>이 회의의 할 일을 체크리스트로 정리해 줘</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>- [ ] 사토: 오늘 안에 상대에게 연락<br>- [ ] 다음 주 월요일에 릴리스 진행 상황 재확인<br>- [ ] 자료 오늘 안에 발송</p></div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win editor" id="agent-cursor" role="tabpanel" aria-label="Cursor" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Cursor</strong><span>에디터</span></div>
+              <div class="win-body split">
+                <div class="code" aria-hidden="true"><i style="--w:62%;--x:0"></i><i style="--w:80%;--x:1"></i><i style="--w:45%;--x:1"></i><i style="--w:70%;--x:2"></i><i style="--w:38%;--x:2"></i><i style="--w:55%;--x:1"></i><i style="--w:74%;--x:1"></i><i style="--w:30%;--x:0"></i><i style="--w:58%;--x:0"></i></div>
+                <div class="chat-col">
+                <div class="earlier"><div class="q">테스트 담당은 누구야?</div><div class="a"><p>사토 씨요. 아직 절반만 끝났다고 해요.</p></div></div>
+                <div class="q">다음 주 릴리스 맞출 수 있을까?</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>위험해요: 테스트가 절반만 끝났어요. 다음 주 월요일에 다시 확인하기로 했어요.</p></div>
+                <div class="composer" aria-hidden="true">무엇이든 물어보세요…</div>
+                </div>
+              </div>
+            </div>
+            <div class="agent-win term" id="agent-gemini" role="tabpanel" aria-label="Gemini CLI" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Gemini CLI</strong><span>터미널</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">&gt;</span>「今日中」은 어떻게 읽어?</div><div class="a"><p>きょうじゅう: 오늘 안에.</p></div></div>
+                <div class="q"><span class="ps">&gt;</span>「バタバタしてて」는 무슨 뜻이야?</div>
+                <div class="call"><code>instant · search_captions</code></div>
+                <div class="a"><p>정신없이 바쁘다는 뜻이에요. 아주 구어적인 표현으로, 사토 씨는 ‘요즘 바빠서’를 부드럽게 말하려고 썼어요.</p></div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win chat" id="agent-lmstudio" role="tabpanel" aria-label="LM Studio" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>LM Studio</strong><span>로컬 모델</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q">방금 그 문장 영어로 번역해 줘</div><div class="a"><p>Could you take care of it by the end of today?</p></div></div>
+                <div class="q">일본어로 답장해 줘: 자료 잘 받았어요, 감사합니다</div>
+                <div class="call"><code>instant · get_live</code></div>
+                <div class="a"><p><span lang="ja">資料、受け取りました。ありがとうございます。</span></p></div>
+                <div class="composer" aria-hidden="true">무엇이든 물어보세요…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="agent-tabs" role="tablist" aria-label="같은 회의를 다른 AI로" hidden>
+            <button type="button" role="tab" aria-controls="agent-claude" aria-selected="true">Claude Code</button>
+            <button type="button" role="tab" aria-controls="agent-codex" aria-selected="false">Codex</button>
+            <button type="button" role="tab" aria-controls="agent-cursor" aria-selected="false">Cursor</button>
+            <button type="button" role="tab" aria-controls="agent-gemini" aria-selected="false">Gemini CLI</button>
+            <button type="button" role="tab" aria-controls="agent-lmstudio" aria-selected="false">LM Studio</button>
+        </div>
+        <p class="hub-note reveal">같은 회의를 Claude Code, Codex, Cursor, Gemini CLI, LM Studio 어디서든 물어볼 수 있고, 동시에 열어도 괜찮아요. 각 AI 앱이 따로 Instant에서 자막을 받아 오며, 모두 이 Mac 안에서 이루어져요.</p>
+
+        <div class="uses">
+          <div class="use reveal">
+            <h3>듣는 중에도, 실시간으로</h3>
+            <p>끝날 때까지 기다릴 필요 없어요. 최신 자막은 물론 아직 인식 중인 문장도 AI가 받아 볼 수 있어요.</p>
+          </div>
+          <div class="use reveal">
+            <h3>들었던 것도, 모두 검색</h3>
+            <p>“지난주 회의에서 견적은 누가 맡았지?” AI가 모든 듣기 기록을 검색해요.</p>
+          </div>
+          <div class="use reveal">
+            <h3>지금 쓰는 AI 그대로</h3>
+            <p>Claude Code, Codex, Gemini CLI, Cursor, VS Code, Claude Desktop, LM Studio 등 MCP를 지원하는 앱이라면 무엇이든, 여러 개를 동시에 연결할 수 있어요.</p>
+          </div>
+        </div>
+
+        <pre class="setup reveal"><code>claude mcp add --scope user instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp</code></pre>
+        <p class="setup-note">Claude Code의 예예요. 다른 앱 설정은 Instant의 ‘설정 › AI’에 있어 복사해서 붙여 넣기만 하면 돼요. Cursor는 버튼 한 번이면 추가돼요. 현재는 Mac 버전만 지원해요.</p>
+      </div>
+    </section>
+
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap privacy-grid">
+        <div class="intro reveal">
+          <p class="eyebrow">개인정보 보호</p>
+          <h2 id="privacy-title">소리는 기기 밖으로 <span class="mark-p">나가지 않아요</span></h2>
+          <p>기본으로 Apple 내장 음성 인식과 번역을 사용해, 모두 이 Mac이나 iPhone에서 처리해요. 클라우드를 쓸지는 직접 정하세요.</p>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><strong>기기에서 인식과 번역</strong><span>Apple SpeechAnalyzer와 Translation을 사용하며, 계정이 필요 없어요.</span></div>
+          <div class="fact reveal"><strong>클라우드 인식은 선택 사항</strong><span>더 정확하게 하고 싶다면 내 키로 Soniox나 ElevenLabs를 연결하세요. 그때만 소리가 업로드돼요.</span></div>
+          <div class="fact reveal"><strong>Instant는 AI에 연결하지 않아요</strong><span>자막 텍스트는 내가 연결한 AI 앱만 읽을 수 있고, 소리는 넘기지 않아요. 로컬 모델을 쓰면 이 Mac 밖으로 전혀 나가지 않아요.</span></div>
+          <div class="fact reveal"><strong>기록은 기기에 저장</strong><span>녹음과 자막은 내 기기에만 저장되고, 삭제하면 사라져요.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <h2 id="faq-title" class="reveal">자주 묻는 질문</h2>
+        <details>
+          <summary>어떤 언어를 지원하나요?</summary>
+          <p>중국어, 영어, 일본어, 한국어는 서로 번역할 수 있고, 스페인어, 프랑스어, 독일어 등 Apple 음성 인식과 번역이 지원하는 다른 언어도 고를 수 있어요. 가장 많이 다듬은 조합은 일본어 → 번체 중국어이고, 다른 언어는 문장 나누기가 아직 매끄럽지 않을 수 있어요.</p>
+        </details>
+        <details>
+          <summary>유료인가요?</summary>
+          <p>Instant는 무료 오픈소스(Apache 2.0)예요. 클라우드 인식을 선택할 때만 해당 서비스의 API 키가 필요하고, 요금은 서비스 회사가 청구해요. 연결한 AI 앱은 각자의 방식으로 요금이 부과돼요.</p>
+        </details>
+        <details>
+          <summary>어떤 AI를 연결할 수 있나요?</summary>
+          <p>Claude Code, Codex, Gemini CLI, Cursor, VS Code, Claude Desktop, LM Studio 등 MCP를 지원하는 앱이라면 모두 가능하고, 여러 개를 동시에 연결할 수 있어요. ChatGPT 대화는 인터넷 서비스에만 연결할 수 있어 안 되지만, ChatGPT 앱의 Codex는 돼요. Instant에는 instant-mcp라는 작은 프로그램이 들어 있어, AI 앱이 이를 통해 듣기 기록과 지금 듣고 있는 자막을 읽어요. 읽기만 하고 바꾸지 않으며, 네트워크 포트도 열지 않아요. 설정은 Instant의 ‘설정 › AI’에서 할 수 있어요.</p>
+        </details>
+        <details>
+          <summary>왜 ‘화면 및 시스템 오디오 녹음’ 권한이 필요한가요?</summary>
+          <p>macOS는 Mac에서 재생되는 소리를 듣는 기능을 이 권한에 포함하고 있어요. Instant는 소리만 가져오고 화면은 녹화하지 않아요. 마이크만 쓴다면 이 권한은 필요 없어요.</p>
+        </details>
+        <details>
+          <summary>iPhone 버전은 어디서 받나요?</summary>
+          <p>iPhone 버전은 지금 TestFlight에서 테스트 중이에요. 공개 테스트가 열리면 <a href="#iphone">여기</a>에 링크를 올릴게요. 기다리기 어렵다면 소스 코드로 Xcode에서 설치할 수 있어요. 방법은 <a href="https://github.com/chyyynh/instant#develop">GitHub README</a>에 있어요.</p>
+        </details>
+        <details>
+          <summary>다른 사람의 말을 녹음해도 되나요?</summary>
+          <p>실시간 자막에는 녹음이 필요 없고, 녹음은 설정에서 끌 수 있어요. 대화를 녹음할 때는 먼저 상대의 동의를 받고 현지 법을 지켜 주세요.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="closing-doodles" aria-hidden="true"><span class="doodle spark d1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="doodle spark d2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="doodle spark d3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="emo d4" style="--r:-12deg">🎉</span></div>
+        <h2 id="download-title" class="reveal">다음에 못 알아들을 땐,<br>Instant를 여세요.</h2>
+        <div class="platforms">
+          <div class="platform reveal">
+            <h3>Mac</h3>
+            <p>macOS 26 이상. Apple 공증을 받아 다운로드하면 바로 쓸 수 있어요.</p>
+            <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Mac용 다운로드</a>
+          </div>
+          <div class="platform reveal" id="iphone">
+            <h3>iPhone</h3>
+            <p>iOS 26 이상. 지금 TestFlight에서 테스트 중이며, 공개 테스트가 열리면 여기에 링크를 올릴게요.</p>
+            <span class="button soon" aria-disabled="true">TestFlight 곧 공개</span>
+          </div>
+        </div>
+        <p class="fineprint">무료 오픈소스. <a href="https://github.com/chyyynh/instant/releases">릴리스 기록</a></p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>Instant · Apache License 2.0</span>
+      <span><a href="https://github.com/chyyynh/instant">GitHub</a> · <a href="https://github.com/chyyynh/instant/blob/main/CHANGELOG.md">변경 기록</a> · <a href="https://github.com/chyyynh/instant/issues">문제 신고</a></span>
+    </div>
+  </footer>
+  <script src="/site.js"></script>
+</body>
+</html>
