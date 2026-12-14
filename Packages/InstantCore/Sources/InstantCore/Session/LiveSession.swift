@@ -123,6 +123,11 @@ public final class LiveSession {
         // A recorded session's captions belong to its recording: start afresh.
         if recording != nil { clear() }
         startCancelled = false
+        // Say so at once rather than show "preparing" for a moment and take it back.
+        if override == nil, input == .microphone, let problem = MicrophoneSource.unavailable {
+            status = .failed(problem.localizedDescription)
+            return
+        }
         Trace.shared.begin()
         Trace.shared.event("session.start", [
             "source": sourceLocale.identifier(.bcp47),

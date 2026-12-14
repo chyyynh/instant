@@ -16,7 +16,7 @@ import ScreenCaptureKit
 ///
 /// - INSTANT_DEMO_AUDIO=<file> plays a file instead of listening; INSTANT_DEMO_START=<s> skips into
 ///   it, INSTANT_DEMO_SPEED=<rate> plays it faster, INSTANT_DEMO_DELAY=<s> waits before starting.
-/// - INSTANT_INPUT=system starts listening to Mac audio instead.
+/// - INSTANT_INPUT=system starts listening to Mac audio instead; INSTANT_INPUT=mic to the microphone.
 /// - INSTANT_DEMO_UI=1 shows a canned listening state (a short meeting) without running the
 ///   pipeline, e.g. in the Simulator, which has no speech recognition.
 /// - Mac: INSTANT_SNAPSHOT=<prefix> with INSTANT_SNAPSHOT_AT=<s,s,…> captures the main window, plus
@@ -110,6 +110,8 @@ enum DevAutomation {
             let start = env["INSTANT_DEMO_START"].flatMap(TimeInterval.init) ?? 0
             let speed = env["INSTANT_DEMO_SPEED"].flatMap(Double.init) ?? 1
             await session.start(audioSource: FileAudioSource(url: URL(fileURLWithPath: audio), startTime: start, speed: speed))
+        } else if env["INSTANT_INPUT"] == "mic" {
+            await session.start()
         } else if env["INSTANT_INPUT"] == "system" {
             session.input = .systemAudio
             await session.start()

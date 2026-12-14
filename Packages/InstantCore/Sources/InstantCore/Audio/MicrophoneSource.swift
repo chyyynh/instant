@@ -8,6 +8,18 @@ public final class MicrophoneSource: AudioSource {
 
     public init() {}
 
+    /// Why listening to the microphone can't start, when that's known before trying: there's no
+    /// microphone at all (a Mac mini with nothing plugged in).
+    public static var unavailable: AudioSourceError? {
+        #if os(macOS)
+        AVCaptureDevice.default(for: .audio) == nil ? .unavailable(noMicrophone) : nil
+        #else
+        nil
+        #endif
+    }
+
+    private static let noMicrophone = "找不到麥克風。Mac mini 沒有內建麥克風，請接上外接麥克風、AirPods，或在「系統設定 › 聲音 › 輸入」選 iPhone。"
+
     public func start() async throws -> AsyncStream<AudioChunk> {
         guard await AVAudioApplication.requestRecordPermission() else {
             throw AudioSourceError.permissionDenied("麥克風")
@@ -20,8 +32,13 @@ public final class MicrophoneSource: AudioSource {
 
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0, format.channelCount > 0 else {
-            throw AudioSourceError.unavailable("找不到麥克風。Mac mini 沒有內建麥克風，請接上外接麥克風、AirPods，或在「系統設定 › 聲音 › 輸入」選 iPhone。")
+        // The input format is the device's: empty with no input device at all (a Mac mini with
+        // nothing plugged in). The output format looks fine regardless, and a tap on it then
+        // throws an Objective-C exception that AppKit catches, abandoning this task halfway and
+        // leaving the main thread marked as running it: the next main-actor check crashes.
+        let device = input.inputFormat(forBus: 0)
+        guard device.sampleRate > 0, device.channelCount > 0, format.sampleRate > 0, format.channelCount > 0 else {
+            throw AudioSourceError.unavailable(Self.noMicrophone)
         }
 
         let (stream, continuation) = AsyncStream<AudioChunk>.makeStream(bufferingPolicy: .bufferingNewest(64))

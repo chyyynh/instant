@@ -39,8 +39,8 @@ saved data.
 
 ### Fixed
 
-- The Mac app could crash a few seconds after opening or when a listening started, while the
-  pointer moved over the window: the sidebar no longer uses an AppKit list.
+- Listening to the microphone on a Mac with no microphone at all (a Mac mini with nothing
+  plugged in) no longer crashes the app moments later; it says no microphone was found.
 - English captions never appeared on Macs with only the standard English → Chinese model:
   Instant asked for the low-latency one, which macOS reports as installed but doesn't download.
   It now falls back to the standard model.
