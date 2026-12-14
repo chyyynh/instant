@@ -35,6 +35,20 @@ struct APIKey {
         return ProcessInfo.processInfo.environment[environment].flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// Whether there's a key, without reading it: reading asks for the keychain when the key was
+    /// saved by another build of Instant (a debug one, or before 0.2), so it waits until a cloud
+    /// engine starts.
+    var isSet: Bool {
+        guard !account.isEmpty else { return false }
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["INSTANT_NO_KEYCHAIN"] == "1" { return false }
+        #endif
+        var query = query
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        if SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess { return true }
+        return ProcessInfo.processInfo.environment[environment].map { !$0.isEmpty } ?? false
+    }
+
     func save(_ key: String?) {
         SecItemDelete(query as CFDictionary)
         guard let key, !key.isEmpty else { return }

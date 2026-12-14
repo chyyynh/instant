@@ -7,6 +7,13 @@ saved data.
 
 ## [Unreleased]
 
+### Fixed
+
+- The Mac app no longer asks for the keychain password at launch. It used to read the saved
+  Soniox and ElevenLabs keys to see whether there were any, which macOS lets only the build that
+  saved them do unasked; now it checks they're there without reading them, and reads one only
+  when listening starts with that engine.
+
 ## [0.2.1] - 2026-12-15
 
 ### Added
