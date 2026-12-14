@@ -63,7 +63,17 @@ struct CaptionsView: View {
     private var showsTimes: Bool { !compact }
     /// Opens at the newest line.
     private var atEnd: Bool { live || justHeard }
-    private var pendingShown: Bool { showsPending && session.status == .running }
+    private var pendingShown: Bool { showsPending && session.status == .running && !session.pendingText.isEmpty }
+
+    /// The sentence being heard, set as a caption: with its draft translation when there are drafts
+    /// (a blank line holds the translation's place until the first arrives), else the original.
+    private func pendingCaption(furigana: Bool) -> some View {
+        let draft = session.draftsTranslation
+        let translation = draft ? (session.pendingTranslation.isEmpty ? " " : session.pendingTranslation) : session.pendingText
+        let shownOriginal = draft && original ? session.pendingText : nil
+        return CaptionRow(translation: translation, original: shownOriginal, points: points,
+                          furigana: furigana, originalFirst: originalFirst)
+    }
 
     /// Caption size on screen: the chosen size, scaled with Dynamic Type on iOS.
     private var points: Double {
@@ -122,11 +132,20 @@ struct CaptionsView: View {
                         Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
                     }
                 }
-                // What's being said now, where it will be a caption: stopping leaves it in place.
+                // What's being said now, as the caption it will become, only fainter: when it's
+                // translated, or listening stops, it turns into that caption where it is.
                 if pendingShown {
-                    HStack(alignment: .top, spacing: SentenceTime.gap) {
-                        if showsTimes { Color.clear.frame(width: SentenceTime.width, height: 1) }
-                        LiveCard(points: points, inList: true)
+                    HStack(alignment: .firstLineCenter, spacing: SentenceTime.gap) {
+                        if showsTimes {
+                            Image(systemName: "waveform")
+                                .symbolEffect(.variableColor.iterative)
+                                .font(.system(size: SentenceTime.size, weight: .medium))
+                                .foregroundStyle(.tertiary)
+                                .frame(width: SentenceTime.width, alignment: .trailing)
+                                .accessibilityLabel("聆聽中")
+                        }
+                        pendingCaption(furigana: furigana)
+                            .opacity(0.5)
                     }
                     .id("pending")
                     .transition(.opacity)
@@ -366,19 +385,14 @@ struct LiveCard: View {
     let points: Double
     /// The draft translation alone (the floating captions without originals).
     var translationOnly = false
-    /// As the last row of the captions: on a plain ground, without the level meter (the controls
-    /// below have it), the width of the captions.
-    var inList = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            if !inList {
             TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
                 Image(systemName: "waveform", variableValue: Self.meterValue(session.audioLevel))
                     .symbolEffect(.variableColor.iterative, isActive: session.status == .running && session.pendingText.isEmpty)
                     .foregroundStyle(.green)
                     .accessibilityLabel("音量")
-            }
             }
             if session.pendingText.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
@@ -405,27 +419,14 @@ struct LiveCard: View {
             }
         }
         .font(CaptionMetrics.originalFont(points))
-        .padding(.horizontal, inList ? 14 : 16)
-        .padding(.vertical, inList ? 10 : 12)
-        .modifier(CardGround(inList: inList))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+        .padding(.horizontal, 12)
+        .padding(.bottom, 12)
     }
 
     private var drafts: Bool { session.draftsTranslation }
-
-    private struct CardGround: ViewModifier {
-        let inList: Bool
-
-        func body(content: Content) -> some View {
-            if inList {
-                content.background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 14))
-            } else {
-                content
-                    .glassEffect(.regular, in: .rect(cornerRadius: 18))
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 12)
-            }
-        }
-    }
 
     private var originalLine: some View {
         TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))

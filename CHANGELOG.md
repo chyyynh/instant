@@ -17,8 +17,9 @@ saved data.
 
 - A listening's controls are one floating capsule at the bottom, the same size whether listening
   or stopped, so nothing moves when listening stops: the time, the level and 停止 while listening;
-  playback and 接著錄 after. The sentence still being heard is the last row of the captions, where
-  it stays as a caption. On iPhone, 大小 and Share are at the top.
+  playback and 接著錄 after. The sentence still being heard is the captions' last row, set like
+  them but faint, with no card of its own, and it turns into its caption where it is. On iPhone,
+  大小 and Share are at the top.
 - On the Mac, Space plays and pauses a saved listening's recording.
 
 ### Fixed
