@@ -229,8 +229,9 @@ extension CaptionsView.Item {
 
 /// When a sentence was said, in the margin beside it: right-aligned against the text and
 /// centered on its first line, as type of two sizes on one line is set (their baselines would put
-/// the small type low). Under the pointer, or while it plays, it's in the tint with a symbol
-/// before it; the time itself stays put.
+/// the small type low). Under the pointer, or while it plays, it's in the tint, with a symbol
+/// before it on the Mac (the time itself stays put). iPhone: just the time, in a narrow margin,
+/// the lit row saying which is playing.
 private struct SentenceTime: View {
     let time: TimeInterval
     let playable: Bool
@@ -241,10 +242,12 @@ private struct SentenceTime: View {
 
     var body: some View {
         HStack(spacing: 4) {
+            #if os(macOS)
             Image(systemName: playing ? "speaker.wave.2.fill" : "play.fill")
                 .font(.system(size: 9, weight: .bold))
                 .opacity(active ? 1 : 0)
                 .accessibilityHidden(true)
+            #endif
             Text(PlaybackBar.format(time))
                 .alignmentGuide(.firstLineCenter) { $0[.firstTextBaseline] - Self.size * 0.36 }
         }
@@ -254,8 +257,14 @@ private struct SentenceTime: View {
     }
 
     static let size: CGFloat = 12
+    #if os(macOS)
     static let width: CGFloat = 52
     static let gap: CGFloat = 14
+    #else
+    /// "12:34" at 12 points, and no more.
+    static let width: CGFloat = 36
+    static let gap: CGFloat = 10
+    #endif
     /// How far the times take the text from the column's edge.
     static var hang: CGFloat { width + gap }
 }

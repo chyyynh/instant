@@ -4,7 +4,7 @@ import SwiftUI
 /// A recording's controls, by sentence: the previous and next sentence around play / pause, the
 /// position on a track that shows the sentence being played, what happens at the end of a
 /// sentence (play on, pause, or repeat it), and the speed. Mac: one line on a glass pill.
-/// iPhone: a card for the thumb, as in Podcasts, the track across the top and big buttons below.
+/// iPhone: one row of big buttons on a glass pill.
 struct PlaybackBar: View {
     let player: Player
     @Environment(\.colorScheme) private var colorScheme
@@ -18,58 +18,62 @@ struct PlaybackBar: View {
     }
 
     #if os(iOS)
+    /// One row for the thumb. No track to drag: the captions are the way through a recording
+    /// here (tap one to play from it, ⏮ ⏭ a sentence at a time, the one playing lit), so a hairline
+    /// along the foot only says how far along it is.
     private var phone: some View {
-        VStack(spacing: 6) {
-            Scrubber(player: player, large: true)
-            HStack {
-                Text(Self.format(player.currentTime))
-                Spacer()
-                Text("-" + Self.format(max(player.duration - player.currentTime, 0)))
-            }
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(.secondary)
-            HStack {
-                modeMenu
-                    .font(.body.weight(.semibold))
-                Spacer()
-                Button("上一句", systemImage: "backward.end.fill") { player.step(-1) }
-                    .font(.title2)
+        HStack(spacing: 0) {
+            modeMenu
+                .font(.body.weight(.semibold))
+            Spacer(minLength: 0)
+            Button("上一句", systemImage: "backward.end.fill") { player.step(-1) }
+                .font(.title3)
+                .frame(width: 48, height: 48)
+                .disabled(player.sentences.isEmpty)
+            Spacer(minLength: 0)
+            Button {
+                player.toggle()
+            } label: {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 22, weight: .bold))
+                    .contentTransition(.symbolEffect(.replace))
+                    // Fixed colors: on glass, .primary comes out grey.
+                    .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
                     .frame(width: 52, height: 52)
-                    .disabled(player.sentences.isEmpty)
-                Spacer()
-                Button {
-                    player.toggle()
-                } label: {
-                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                        .font(.system(size: 26, weight: .bold))
-                        .contentTransition(.symbolEffect(.replace))
-                        // The opposite of the page: black on a light one, white on a dark one.
-                        // Fixed colors: on glass, .primary comes out grey.
-                        .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
-                        .frame(width: 64, height: 64)
-                        .background(colorScheme == .dark ? Color.white : Color.black, in: .circle)
-                        .shadow(color: .black.opacity(0.15), radius: 6, y: 2)
-                }
-                .accessibilityLabel(player.isPlaying ? "暫停" : "播放")
-                Spacer()
-                Button("下一句", systemImage: "forward.end.fill") { player.step(1) }
-                    .font(.title2)
-                    .frame(width: 52, height: 52)
-                    .disabled(player.sentences.isEmpty)
-                Spacer()
-                rateMenu
-                    .font(.body.weight(.semibold).monospacedDigit())
+                    .background(colorScheme == .dark ? Color.white : Color.black, in: .circle)
             }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.plain)
-            .menuStyle(.button)
-            .menuIndicator(.hidden)
-            .foregroundStyle(.primary)
+            .accessibilityLabel(player.isPlaying ? "暫停" : "播放")
+            Spacer(minLength: 0)
+            Button("下一句", systemImage: "forward.end.fill") { player.step(1) }
+                .font(.title3)
+                .frame(width: 48, height: 48)
+                .disabled(player.sentences.isEmpty)
+            Spacer(minLength: 0)
+            rateMenu
+                .font(.body.weight(.semibold).monospacedDigit())
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 16)
-        .padding(.bottom, 10)
-        .glassEffect(.regular, in: .rect(cornerRadius: 32))
+        .labelStyle(.iconOnly)
+        .buttonStyle(.plain)
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .foregroundStyle(.primary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .overlay(alignment: .bottom) {
+            GeometryReader { geometry in
+                Capsule()
+                    .fill(.tint)
+                    .frame(width: geometry.size.width * min(player.currentTime / max(player.duration, 1), 1))
+            }
+            .frame(height: 2)
+            .background(.quaternary, in: .capsule)
+            .padding(.horizontal, 30)
+            .padding(.bottom, 3)
+            .accessibilityElement()
+            .accessibilityLabel("播放位置")
+            .accessibilityValue("\(Self.format(player.currentTime))，共 \(Self.format(player.duration))")
+        }
+        .glassEffect(.regular, in: .capsule)
     }
     #endif
 
@@ -189,9 +193,6 @@ extension Player.Mode {
 /// sentence being played a shade lighter; drag to move the playhead.
 private struct Scrubber: View {
     let player: Player
-    /// iPhone: a thicker track and a bigger knob, for a thumb.
-    var large = false
-    @State private var dragging = false
 
     var body: some View {
         GeometryReader { geometry in
@@ -210,25 +211,21 @@ private struct Scrubber: View {
                 }
                 Capsule().fill(.tint).frame(width: played)
             }
-            .frame(height: large ? (dragging ? 10 : 6) : 4)
+            .frame(height: 4)
             .overlay(alignment: .leading) {
-                let knob: CGFloat = large ? (dragging ? 22 : 16) : 10
                 Circle()
                     .fill(.white)
                     .shadow(color: .black.opacity(0.3), radius: 1.5, y: 0.5)
-                    .frame(width: knob, height: knob)
-                    .offset(x: min(max(played - knob / 2, 0), width - knob))
+                    .frame(width: 10, height: 10)
+                    .offset(x: min(max(played - 5, 0), width - 10))
             }
             .frame(maxHeight: .infinity)
             .contentShape(.rect)
-            .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { drag in
-                    if !dragging { withAnimation(.snappy(duration: 0.15)) { dragging = true } }
-                    player.seek(to: duration * drag.location.x / max(width, 1))
-                }
-                .onEnded { _ in withAnimation(.snappy(duration: 0.2)) { dragging = false } })
+            .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
+                player.seek(to: duration * drag.location.x / max(width, 1))
+            })
         }
-        .frame(height: large ? 28 : 24)
+        .frame(height: 24)
         .accessibilityRepresentation {
             Slider(value: Binding(get: { player.currentTime }, set: { player.seek(to: $0) }), in: 0...max(player.duration, 1)) {
                 Text("播放位置")
