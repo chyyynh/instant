@@ -550,55 +550,91 @@
       .agent-tabs { margin-top: 1.25rem; }
     }
 
-    /* Who it's for: a row of situations to scroll sideways, each with the caption Instant
-       would show there. No faces or names: nobody to quote yet. */
-    .who-row {
+    /* Who it's for: a bento of situations, each ending on what Instant shows there. No faces,
+       names or quotes: nobody to quote yet. */
+    .bento {
       list-style: none;
       margin: 0;
-      padding: 0.5rem max(1.5rem, (100% - 72rem) / 2) 1.5rem;
-      display: flex;
+      padding: 0;
+      display: grid;
       gap: 1rem;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-padding-inline: max(1.5rem, (100% - 72rem) / 2);
-      overscroll-behavior-x: contain;
-      scrollbar-width: thin;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-areas:
+        "idol  idol  learn"
+        "study travel learn"
+        "work  work  work";
     }
-    .who-row:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+    .who-card.idol   { grid-area: idol; }
+    .who-card.learn  { grid-area: learn; }
+    .who-card.study  { grid-area: study; }
+    .who-card.travel { grid-area: travel; }
+    .who-card.work   { grid-area: work; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; align-items: center; }
+    @media (width < 56em) {
+      .bento { grid-template-columns: 1fr 1fr; grid-template-areas: "idol idol" "learn learn" "study travel" "work work"; }
+      .who-card.work { grid-template-columns: 1fr 1fr; }
+      .who-card.work > div:first-child { grid-column: 1 / -1; }
+      .who-card.work .who-desc { margin-block-end: 0; }
+    }
+    @media (width < 36em) {
+      .bento { grid-template-columns: 1fr; grid-template-areas: "idol" "learn" "study" "travel" "work"; }
+      .who-card.work { grid-template-columns: 1fr; }
+    }
     .who-card {
-      flex: 0 0 clamp(16.5rem, 26vw, 21rem);
-      min-block-size: clamp(21rem, 30vw, 25rem);
-      scroll-snap-align: start;
       display: flex;
       flex-direction: column;
-      padding: 1.4rem 1.4rem 1.2rem;
-      border-radius: 1.25rem;
+      gap: 0;
+      min-block-size: 17rem;
+      padding: 1.5rem;
+      border-radius: 1.5rem;
       color: #f5f5f7;
-      background: radial-gradient(120% 90% at 85% 0%, var(--tint) 0%, transparent 60%), #141418;
+      background: radial-gradient(110% 90% at 90% 0%, var(--tint) 0%, transparent 60%), #141418;
       border: 1px solid rgb(255 255 255 / 0.08);
       overflow: hidden;
     }
-    .who-card.idol   { --tint: rgb(255 80 140 / 0.45); }
+    .who-card.idol   { --tint: rgb(255 80 140 / 0.5); min-block-size: 22rem; }
+    .who-card.learn  { --tint: rgb(48 209 88 / 0.4); }
     .who-card.study  { --tint: rgb(80 140 255 / 0.45); }
-    .who-card.learn  { --tint: rgb(48 209 88 / 0.38); }
-    .who-card.work   { --tint: rgb(120 120 255 / 0.42); }
     .who-card.travel { --tint: rgb(255 160 60 / 0.42); }
-    .who-card.stream { --tint: rgb(190 90 255 / 0.42); }
-    .who-scene { margin: 0; font-size: 0.8125rem; color: rgb(245 245 247 / 0.7); }
-    .who-card h3 { margin: 0.35rem 0 0.6rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); line-height: 1.2; }
-    .who-desc { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: rgb(245 245 247 / 0.82); }
-    /* The caption, as the floating panel shows it. */
+    .who-card.work .who-desc { margin-block-end: 0; }
+    .who-card.work   { --tint: rgb(120 120 255 / 0.42); background: radial-gradient(60% 120% at 100% 0%, var(--tint) 0%, transparent 60%), #141418; }
+    .who-scene { margin: 0; font-size: 0.8125rem; color: rgb(245 245 247 / 0.7); display: flex; align-items: center; gap: 0.5rem; }
+    .live { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; background: #ff375f; color: #fff; border-radius: 0.3rem; padding: 0.05rem 0.4rem; }
+    .who-card h3 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; }
+    .who-card.idol h3 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
+    .who-desc { margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.6; color: rgb(245 245 247 / 0.8); max-inline-size: 30rem; }
+    /* The caption, as the floating panel shows it: the line before faded above. */
     .who-caption {
       margin-top: auto;
-      padding: 0.75rem 0.9rem;
-      border-radius: 0.85rem;
+      padding: 0.8rem 1rem;
+      border-radius: 0.9rem;
       background: rgb(0 0 0 / 0.55);
       border: 1px solid rgb(255 255 255 / 0.1);
+      display: grid;
+      gap: 0.1rem;
     }
-    .who-caption p { margin: 0; }
+    .who-card:not(.work) .who-caption { margin-block-start: auto; }
+    .who-caption p, .study-line p, .ask p { margin: 0; }
+    .who-caption .prev { opacity: 0.45; margin-block-end: 0.4rem; }
     .who-caption .zh { font-weight: 600; font-size: 1rem; }
+    .who-card.idol .who-caption .zh { font-size: 1.25rem; }
     .who-caption .ja { font-size: 0.8125rem; color: #a1a1a8; line-height: 2; }
-    .who-caption rt { font-size: 0.5em; color: #8e8e95; }
+    .who-card rt { font-size: 0.5em; color: #8e8e95; }
+    .pair { justify-self: start; margin-block-start: 0.4rem !important; font-size: 0.6875rem; color: #8e8e95; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 999px; padding: 0.05rem 0.55rem; }
+    .study-line .pair { display: inline-block; }
+    /* Learning: one line, large, furigana you can read; the player's repeat and speed. */
+    .study-line { margin-top: auto; padding-block: 1.5rem 1rem; }
+    .study-line .ja { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); font-weight: 600; line-height: 2.1; }
+    .study-line rt { font-size: 0.45em; color: #30d158; font-weight: 500; }
+    .study-line .zh { color: #a1a1a8; font-size: 1rem; }
+    .mini-player { display: flex; gap: 0.5rem; }
+    .mini-player span { font-size: 0.8125rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.08); color: #c7c7cc; }
+    .mini-player .on { background: #30d158; color: #0b0b0c; font-weight: 600; }
+    /* The meeting: the captions, and an AI asked about them. */
+    .ask { padding: 0.8rem 1rem; border-radius: 0.9rem; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.1); display: grid; gap: 0.5rem; }
+    .ask-q { justify-self: end; background: #f5f5f7; color: #1d1d1f; border-radius: 0.9rem 0.9rem 0.25rem 0.9rem; padding: 0.3rem 0.75rem; font-size: 0.9375rem; }
+    .ask-a { font-size: 0.9375rem; line-height: 1.55; color: #f5f5f7; }
+    .ask-a::before { content: "● get_live"; display: block; font: 0.75rem ui-monospace, "SF Mono", Menlo, monospace; color: #8e8e95; margin-block-end: 0.3rem; }
+
 
     .answer { margin: 0; }
     .answer ul { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; }
@@ -795,65 +831,70 @@
         <div class="intro reveal">
           <p class="eyebrow">誰在用</p>
           <h2 id="who-title">沒有字幕的地方，<br>都用得上</h2>
-          <p>追星、留學、學日文、跟日本人開會、去日本玩：聽的是日文，就打開 Instant。</p>
+          <p>韓文、英文、日文、法文、西班牙文……聽到的是哪種語言都行，翻成你讀得懂的那一種。</p>
         </div>
-      </div>
-      <ul class="who-row" tabindex="0" aria-label="使用情境，可以左右捲動">
-          <li class="who-card idol">
-            <p class="who-scene">偶像直播 · Mac 聲音</p>
+        <ul class="bento">
+          <li class="who-card idol reveal">
+            <p class="who-scene"><span class="live">LIVE</span> 偶像直播 · Mac 聲音</p>
             <h3>追星</h3>
-            <p class="who-desc">IG 直播、見面會、綜藝，官方還沒上字幕，現在就聽得懂偶像在說什麼。</p>
+            <p class="who-desc">韓團、日本偶像、歐美歌手的直播、見面會、綜藝，官方字幕還沒出來，現在就聽懂在說什麼。</p>
             <div class="who-caption" aria-label="字幕範例">
-              <p class="zh">大家今天也來了，謝謝！</p>
-              <p class="ja" lang="ja">みんな、<ruby>今日<rt>きょう</rt></ruby>も<ruby>来<rt>き</rt></ruby>てくれてありがとう！</p>
+              <div class="prev"><p class="zh">大家今天也來了，謝謝！</p><p class="ja" lang="ko">다들 오늘도 와줘서 고마워요!</p></div>
+              <p class="zh">下次巡演也會去台北喔！</p>
+              <p class="ja" lang="ko">다음 투어 때 타이베이에도 갈게요!</p>
+              <p class="pair">한국어 → 中文</p>
             </div>
           </li>
-          <li class="who-card study">
+          <li class="who-card learn reveal">
+            <p class="who-scene">日劇 · 一句句重聽</p>
+            <h3>學語言</h3>
+            <p class="who-desc">原文和翻譯上下對照，日文漢字還會標上振假名。聽不清的那句放慢，重複到聽懂為止。</p>
+            <div class="study-line" aria-label="字幕範例">
+              <p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="zh">老實說，有點難。</p>
+              <p class="pair">日本語 → 中文</p>
+            </div>
+            <div class="mini-player" aria-hidden="true"><span>↻ 重複這句</span><span class="on">0.75×</span></div>
+          </li>
+          <li class="who-card study reveal">
             <p class="who-scene">課堂 · iPhone 麥克風</p>
             <h3>留學生</h3>
-            <p class="who-desc">上課、討論課、辦手續都開著。漏聽的地方下課點回去重聽，或問 AI 幫你整理筆記。</p>
+            <p class="who-desc">上課、討論課、辦手續都開著，漏聽的下課點回去重聽。</p>
             <div class="who-caption" aria-label="字幕範例">
-              <p class="zh">報告的截止日是下週五。</p>
-              <p class="ja" lang="ja">レポートの<ruby>締<rt>し</rt></ruby>め<ruby>切<rt>き</rt></ruby>りは<ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>金曜日<rt>きんようび</rt></ruby>です。</p>
+              <p class="zh">期中報告下週五要交。</p>
+              <p class="ja" lang="en">The midterm paper is due next Friday.</p>
+              <p class="pair">English → 中文</p>
             </div>
           </li>
-          <li class="who-card learn">
-            <p class="who-scene">日劇 · 一句句重聽</p>
-            <h3>學日文</h3>
-            <p class="who-desc">原文標好振假名，和翻譯上下對照。聽不清的那句放慢到 0.75 倍，重複到聽懂為止。</p>
+          <li class="who-card travel reveal">
+            <p class="who-scene">地鐵 · iPhone · 不用網路</p>
+            <h3>出國玩</h3>
+            <p class="who-desc">車站廣播、導覽、店員說的話，拿起 iPhone 就有字幕。</p>
             <div class="who-caption" aria-label="字幕範例">
-              <p class="zh">老實說有點難。</p>
-              <p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="zh">下一班車三分鐘後進站。</p>
+              <p class="ja" lang="fr">Le prochain train arrive dans trois minutes.</p>
+              <p class="pair">Français → 中文</p>
             </div>
           </li>
-          <li class="who-card work">
-            <p class="who-scene">線上會議 · 邊聽邊問 AI</p>
-            <h3>跟日本公司開會</h3>
-            <p class="who-desc">Zoom、Teams、Meet 都能翻。開完會問 AI：誰答應了什麼、待辦有哪些。</p>
+          <li class="who-card work reveal">
+            <div>
+              <p class="who-scene">線上會議 · 邊聽邊問 AI</p>
+              <h3>跟國外團隊開會</h3>
+              <p class="who-desc">Zoom、Teams、Meet 都能翻，對方說哪種語言都行。開到一半問 AI：對方答應了沒？開完再請它列待辦。</p>
+            </div>
             <div class="who-caption" aria-label="字幕範例">
+              <div class="prev"><p class="zh">老實說有點難，測試只做完一半。</p><p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストはまだ<ruby>半分<rt>はんぶん</rt></ruby>くらいです。</p></div>
               <p class="zh">那下週一再確認一次吧。</p>
               <p class="ja" lang="ja"><ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>月曜日<rt>げつようび</rt></ruby>にもう<ruby>一回<rt>いっかい</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>しましょう。</p>
+              <p class="pair">日本語 → 中文</p>
+            </div>
+            <div class="ask" aria-label="問 AI 的範例">
+              <p class="ask-q">佐藤答應了嗎？</p>
+              <p class="ask-a">還沒。他說測試只做完一半，約好下週一再確認。</p>
             </div>
           </li>
-          <li class="who-card travel">
-            <p class="who-scene">車站 · iPhone</p>
-            <h3>去日本玩</h3>
-            <p class="who-desc">車站廣播、導覽、店員說的話，拿起 iPhone 就有字幕，不用網路也行。</p>
-            <div class="who-caption" aria-label="字幕範例">
-              <p class="zh">這班電車不停新宿。</p>
-              <p class="ja" lang="ja">この<ruby>電車<rt>でんしゃ</rt></ruby>は<ruby>新宿<rt>しんじゅく</rt></ruby>には<ruby>止<rt>と</rt></ruby>まりません。</p>
-            </div>
-          </li>
-          <li class="who-card stream">
-            <p class="who-scene">直播 · 浮動字幕</p>
-            <h3>動畫、遊戲、VTuber</h3>
-            <p class="who-desc">字幕浮在全螢幕上面，看直播、玩日版遊戲，不用切視窗。</p>
-            <div class="who-caption" aria-label="字幕範例">
-              <p class="zh">今天來玩恐怖遊戲！</p>
-              <p class="ja" lang="ja"><ruby>今日<rt>きょう</rt></ruby>はホラーゲームやっていきます！</p>
-            </div>
-          </li>
-      </ul>
+        </ul>
+      </div>
     </section>
 
     <section class="section" id="listen" aria-labelledby="listen-title">
