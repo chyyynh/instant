@@ -28,6 +28,8 @@
 	<string>Instant 需要麥克風來聽身邊的人說話並即時翻譯。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Instant 在裝置上辨識語音，以便即時翻譯。</string>
+	<key>SUAutomaticallyUpdate</key>
+	<true/>
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>

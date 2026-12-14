@@ -124,8 +124,10 @@ private struct GeneralSettings: View {
             @Bindable var updater = Updater.shared
             Section {
                 Toggle("自動檢查更新", isOn: $updater.checksAutomatically)
+                Toggle("自動下載更新", isOn: $updater.downloadsAutomatically)
+                    .disabled(!updater.checksAutomatically)
             } footer: {
-                Text("目前是 \(Bundle.main.version)。也可以從選單列的「Instant › 檢查更新…」手動檢查。")
+                Text("目前是 \(Bundle.main.version)。下載好的更新不會打斷你：側邊欄底下會出現「重新開啟以更新」，或等你結束 Instant 時安裝。也可以從「Instant › 檢查更新…」手動檢查。")
             }
         }
     }

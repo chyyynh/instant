@@ -351,8 +351,10 @@ private struct SearchField: View {
 
 #if os(macOS)
 
-/// Under the list: settings.
+/// Under the list: settings, and a new version when there is one.
 private struct BottomBar: View {
+    @Environment(LiveSession.self) private var session
+
     var body: some View {
         HStack {
             SettingsLink {
@@ -361,7 +363,12 @@ private struct BottomBar: View {
             .buttonStyle(.titleBar)
             .help("設定")
             Spacer()
+            if let offer = Updater.shared.offer {
+                UpdatePill(offer: offer, listening: session.status.isActive) { Updater.shared.install() }
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
+            }
         }
+        .animation(.snappy, value: Updater.shared.offer)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
     }

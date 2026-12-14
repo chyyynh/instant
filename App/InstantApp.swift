@@ -72,7 +72,7 @@ struct InstantApp: App {
         .defaultLaunchBehavior(.presented)
         .commands {
             InstantCommands(session: session, ui: ui)
-            UpdateCommands(updater: .shared)
+            UpdateCommands(updater: .shared, session: session)
         }
 
         MenuBarExtra(isInserted: $showMenuBarExtra) {

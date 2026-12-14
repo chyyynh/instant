@@ -55,10 +55,12 @@ targets:
         # Only HTTPS (cloud speech services): exempt, so TestFlight doesn't ask on every build.
         ITSAppUsesNonExemptEncryption: false
         # Sparkle (Mac): where new versions are announced, and the public half of the key
-        # script/release.sh signs them with. Checks daily without first asking whether to.
+        # script/release.sh signs them with. Checks daily without first asking whether to, and
+        # downloads what it finds, for the sidebar to offer (App/Updater.swift).
         SUFeedURL: https://instantcaptions.app/appcast.xml
         SUPublicEDKey: 4/iaQrkG8WFlQpX8YJc6u0htEZ54p3ZmHZfk63x9e8M=
         SUEnableAutomaticChecks: true
+        SUAutomaticallyUpdate: true
     settings:
       base:
         PRODUCT_NAME: Instant
