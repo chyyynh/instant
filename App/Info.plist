@@ -28,6 +28,12 @@
 	<string>Instant 需要麥克風來聽身邊的人說話並即時翻譯。</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Instant 在裝置上辨識語音，以便即時翻譯。</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUFeedURL</key>
+	<string>https://instantcaptions.app/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>4/iaQrkG8WFlQpX8YJc6u0htEZ54p3ZmHZfk63x9e8M=</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

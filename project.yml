@@ -15,6 +15,10 @@ options:
 packages:
   InstantCore:
     path: Packages/InstantCore
+  # Updates for the Mac app downloaded from the website (App/Updater.swift).
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.11.0
 
 targets:
   Instant:
@@ -25,6 +29,8 @@ targets:
     dependencies:
       - package: InstantCore
         product: InstantCore
+      - package: Sparkle
+        destinationFilters: [macOS]
       # The Mac app carries instant-mcp (Contents/MacOS), for AI apps to start.
       - target: instant-mcp
         destinationFilters: [macOS]
@@ -48,6 +54,11 @@ targets:
         UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         # Only HTTPS (cloud speech services): exempt, so TestFlight doesn't ask on every build.
         ITSAppUsesNonExemptEncryption: false
+        # Sparkle (Mac): where new versions are announced, and the public half of the key
+        # script/release.sh signs them with. Checks daily without first asking whether to.
+        SUFeedURL: https://instantcaptions.app/appcast.xml
+        SUPublicEDKey: 4/iaQrkG8WFlQpX8YJc6u0htEZ54p3ZmHZfk63x9e8M=
+        SUEnableAutomaticChecks: true
     settings:
       base:
         PRODUCT_NAME: Instant

@@ -13,6 +13,10 @@ saved data.
 
 - Instant has an icon: a white ear on red, its line running on into a caption. On macOS and
   iOS 26 it's a layered icon, drawn in Liquid Glass. The website uses it too.
+- The Mac app updates itself, with Sparkle: it looks for a new version once a day (or when you
+  choose Instant › Check for Updates…), shows what's new, and installs it when you say so. An
+  update is installed only if it's signed with Instant's key. Settings › General can turn the
+  daily check off. Copies of 0.1.0 have no updater: download 0.2.0 once by hand.
 - AI apps on your Mac can read your listenings: Claude Code, Codex, Claude Desktop and other
   apps that speak MCP start `instant-mcp`, which comes inside Instant.app, and can list and
   search listenings, read their captions with the translations, and see what's being heard right

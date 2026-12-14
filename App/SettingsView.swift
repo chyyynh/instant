@@ -120,6 +120,23 @@ private struct GeneralSettings: View {
         Section {
             Toggle("在選單列顯示 Instant", isOn: $showMenuBarExtra)
         }
+        if Updater.shared.isAvailable {
+            @Bindable var updater = Updater.shared
+            Section {
+                Toggle("自動檢查更新", isOn: $updater.checksAutomatically)
+            } footer: {
+                Text("目前是 \(Bundle.main.version)。也可以從選單列的「Instant › 檢查更新…」手動檢查。")
+            }
+        }
+    }
+}
+
+extension Bundle {
+    /// "0.2.0（5）": the version and the build.
+    var version: String {
+        let short = object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+        let build = object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
+        return "\(short)（\(build)）"
     }
 }
 #else

@@ -20,6 +20,7 @@
 		54DD38C9824C321C6266BD06 /* InstantTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAFE111B05535BAA5CC3F3F7 /* InstantTools.swift */; };
 		64F3FE36EA63CA069FA61076 /* ListeningDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6512FFD9E24FFD525CC8B2E /* ListeningDetail.swift */; };
 		6687342FC98F7BBD396A7D0E /* Drawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80910333689F6A7D60B92493 /* Drawer.swift */; };
+		66B0DF8C545CF2E1DA105698 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = 30732F88E8E29C33FFDD6EB0 /* Sparkle */; };
 		728AEBD14CEFD6E3EDB6A9C0 /* FurifontSansVF.woff2 in Resources */ = {isa = PBXBuildFile; fileRef = 302DFE912349D69456358860 /* FurifontSansVF.woff2 */; };
 		74E67AF6AF7756C0A56F1C16 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CDA2B91D9BFA3066EDDB4BFB /* PrivacyInfo.xcprivacy */; };
 		872E2EED3BF08B178358ED59 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB7C46A192D1E05E17E174E /* main.swift */; };
@@ -32,6 +33,7 @@
 		B57C8626D9257578D5428552 /* MCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71D58778461EFB91CB322D1 /* MCPServer.swift */; };
 		C01164A251B35C78F6E8AA29 /* OverlayWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB4A2D07C668E5D558A2C5A /* OverlayWindow.swift */; };
 		C5409880531EE6CA383EFBE4 /* DevAutomation.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD812F102E9F1051447383C /* DevAutomation.swift */; };
+		D77E41CC83AF9211DD8F7B39 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FA0302EE808D458C11F107F /* Updater.swift */; };
 		E0D9C1563F2E69A4B1B8AA08 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 405004CE415A8F34B426EBB7 /* MenuBarContent.swift */; };
 		E12074220E8C50ED0B189A41 /* MacScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD800685A8B6F7F4B2D3D33 /* MacScreens.swift */; };
 		E1CB0CF05221456E278840F8 /* Library.swift in Sources */ = {isa = PBXBuildFile; fileRef = F770DD89C73E549254120FD7 /* Library.swift */; };
@@ -80,6 +82,7 @@
 		63CC483FCE2C36648F15AB40 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		6666547456E2BA99F879259A /* Furifont-DATA-LICENSE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "Furifont-DATA-LICENSE.md"; sourceTree = "<group>"; };
 		69F40C58569389C616E5EBDF /* InstantApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstantApp.swift; sourceTree = "<group>"; };
+		6FA0302EE808D458C11F107F /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		80910333689F6A7D60B92493 /* Drawer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drawer.swift; sourceTree = "<group>"; };
 		88F8C7BD56A062D128D9B9C7 /* TranscriptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptView.swift; sourceTree = "<group>"; };
 		972601DA00AF2C0AA7B1F704 /* instant-mcp */ = {isa = PBXFileReference; includeInIndex = 0; path = "instant-mcp"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -113,6 +116,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E75FC5320010DEC60C7F28A1 /* InstantCore in Frameworks */,
+				66B0DF8C545CF2E1DA105698 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -208,6 +212,7 @@
 				63CC483FCE2C36648F15AB40 /* SettingsView.swift */,
 				C4455B330CBFA82039426D0E /* Sidebar.swift */,
 				88F8C7BD56A062D128D9B9C7 /* TranscriptView.swift */,
+				6FA0302EE808D458C11F107F /* Updater.swift */,
 				25F6230932DBADAD8E03C49D /* Fonts */,
 			);
 			path = App;
@@ -252,6 +257,7 @@
 			name = Instant;
 			packageProductDependencies = (
 				A238C5A6C5989A0A8F10EAB7 /* InstantCore */,
+				30732F88E8E29C33FFDD6EB0 /* Sparkle */,
 			);
 			productName = Instant;
 			productReference = 2F93348223F06DBCE261AEBC /* Instant.app */;
@@ -286,6 +292,7 @@
 			mainGroup = 83C73009D7DCE1AA7FB3D1C9;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				2A66984B4D3B25DBF4912DC3 /* XCRemoteSwiftPackageReference "Sparkle" */,
 				DF6D63CDA602B107A46D3C39 /* XCLocalSwiftPackageReference "Packages/InstantCore" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -339,6 +346,7 @@
 				0148E686D7040C6EE871B958 /* SettingsView.swift in Sources */,
 				3CC950EDCEC1876FED927199 /* Sidebar.swift in Sources */,
 				22A3CC44272915EEEF0D415D /* TranscriptView.swift in Sources */,
+				D77E41CC83AF9211DD8F7B39 /* Updater.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -522,7 +530,23 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		2A66984B4D3B25DBF4912DC3 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.11.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		30732F88E8E29C33FFDD6EB0 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 2A66984B4D3B25DBF4912DC3 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
 		517D7986924C3B80AF6ACC6E /* InstantCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = InstantCore;

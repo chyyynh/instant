@@ -70,7 +70,10 @@ struct InstantApp: App {
         }
         .defaultSize(width: 860, height: 720)
         .defaultLaunchBehavior(.presented)
-        .commands { InstantCommands(session: session, ui: ui) }
+        .commands {
+            InstantCommands(session: session, ui: ui)
+            UpdateCommands(updater: .shared)
+        }
 
         MenuBarExtra(isInserted: $showMenuBarExtra) {
             MenuBarContent()
@@ -100,6 +103,11 @@ struct InstantApp: App {
 
 #if os(macOS)
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Sparkle starts with the app, to check on its schedule.
+        _ = Updater.shared
+    }
+
     /// Quit when the main window closes only if nothing else of the app is left: not while the
     /// floating captions show (a panel, which AppKit doesn't count as a window, so switching to
     /// them would otherwise quit), nor while the menu bar item is there to come back from.
