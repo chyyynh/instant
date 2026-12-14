@@ -33,6 +33,9 @@ saved data.
 - iPhone: the listenings are in a drawer under the screen, as in Threads or Claude. ☰ or a
   swipe from the left edge slides the screen aside; settings, search and a new listening are at
   the drawer's foot.
+- iPhone: recordings play from a bigger player, as in Podcasts: the track across the top, the
+  time under it, and big buttons for the sentence before, play, the sentence after, what to do
+  after a sentence and the speed. The Mac keeps its one-line bar.
 - Instant's bundle ID is now app.instantcaptions.instant, after its website. Settings and API
   keys carry over; macOS asks once more for the microphone and screen recording.
 - The Mac window is redone: the listenings on the left, the one you're looking at in a card, on
