@@ -116,32 +116,40 @@ private struct SelectableRow<Label: View>: View {
 
     var body: some View {
         let selected = ui.selection == item
-        Button {
-            ui.selection = item
-            #if os(iOS)
-            withAnimation(.drawer) { ui.drawerOpen = false }
-            #endif
-        } label: {
+        #if os(macOS)
+        Button { ui.selection = item } label: {
             label
-                #if os(macOS)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                 .background(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
                 .contentShape(.rect(cornerRadius: 8))
-                #else
-                .padding(.horizontal, 10)
-                .padding(.vertical, 9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(.primary)
-                .background(selected ? AnyShapeStyle(.primary.opacity(0.1)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 12))
-                .contentShape(.rect(cornerRadius: 12))
-                #endif
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+        #else
+        // A tap rather than a Button: a Button also fires when a swipe that closes the drawer
+        // starts and ends on the same row.
+        label
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(selected ? AnyShapeStyle(.primary.opacity(0.1)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 12))
+            .contentShape(.rect(cornerRadius: 12))
+            .onTapGesture(perform: show)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { show() }
+        #endif
     }
+
+    #if os(iOS)
+    private func show() {
+        ui.selection = item
+        withAnimation(.drawer) { ui.drawerOpen = false }
+    }
+    #endif
 }
 
 /// One line per listening: where it was heard, its title, how long (or, live, for how long so far).
