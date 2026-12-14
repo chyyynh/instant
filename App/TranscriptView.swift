@@ -40,11 +40,18 @@ struct CaptionsView: View {
     /// the bottom, back on when they return to it (or tap "最新").
     @State private var following = true
     @State private var readerScrolling = false
+    @State private var hovered: Int?
+
+    /// How far a caption's ground reaches around it: less up and down than the space between
+    /// captions, so two grounds (one played, one under the pointer) never overlap.
+    static let groundInset = CGSize(width: 12, height: 8)
 
     /// Captions further back than this are dimmed, so the eye lands on the newest ones.
     private var recentCount: Int { compact ? 1 : 3 }
     private var compact: Bool { style == .compact }
     private var original: Bool { showOriginal && !hidesOriginal }
+    /// A saved listening's captions show when each was said, in the window's margin.
+    private var showsTimes: Bool { !live && !compact }
 
     /// Caption size on screen: the chosen size, scaled with Dynamic Type on iOS.
     private var points: Double {
@@ -59,34 +66,57 @@ struct CaptionsView: View {
         let playing = playingIndex
         let furigana = furiganaEnabled && Furigana.isAvailable && Furigana.applies(toLanguageCode: languageCode)
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: compact ? 10 : 18) {
+            LazyVStack(alignment: .leading, spacing: compact ? 10 : 20) {
                 // Captions never change once shown, so equal rows skip re-rendering. Their ids are
                 // their indices (append-only).
                 ForEach(captions.indices, id: \.self) { index in
                     let line = captions[index]
-                    CaptionRow(translation: line.translation, original: original ? line.source : nil, points: points,
-                               furigana: furigana, originalFirst: originalFirst,
-                               dimmed: live && index < captions.count - recentCount)
-                        .equatable()
-                        .background {
-                            if playing == index {
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(.tint.opacity(0.15))
-                                    .padding(-8)
-                            }
+                    HStack(alignment: .firstLineCenter, spacing: SentenceTime.gap) {
+                        if showsTimes {
+                            SentenceTime(time: line.start, playable: player != nil, playing: playing == index,
+                                         hovered: hovered == index)
                         }
-                        .contentShape(.rect)
-                        .onTapGesture { player?.play(from: max(line.start - 0.3, 0)) }
-                        .contextMenu {
-                            if let player {
-                                Button("從這裡播放", systemImage: "play") { player.play(from: max(line.start - 0.3, 0)) }
-                            }
-                            Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
+                        CaptionRow(translation: line.translation, original: original ? line.source : nil, points: points,
+                                   furigana: furigana, originalFirst: originalFirst,
+                                   dimmed: live && index < captions.count - recentCount)
+                            .equatable()
+                    }
+                    // While playing, the sentence being played stands out on a tinted ground, the
+                    // rest faded; with a recording, the one under the pointer is on a faint ground,
+                    // to show it can be clicked to play.
+                    .opacity(playing.map { $0 == index ? 1 : 0.45 } ?? 1)
+                    .background {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(rowGround(index, playing: playing))
+                            .padding(.horizontal, -Self.groundInset.width)
+                            .padding(.vertical, -Self.groundInset.height)
+                    }
+                    .animation(.easeOut(duration: 0.15), value: hovered == index)
+                    .animation(.easeOut(duration: 0.2), value: playing == index)
+                    // The whole ground answers the pointer, its margin too.
+                    .contentShape(.rect.inset(by: -Self.groundInset.height))
+                    .onHover { inside in
+                        if inside { hovered = index } else if hovered == index { hovered = nil }
+                    }
+                    #if os(macOS)
+                    .pointerStyle(player != nil ? .link : nil)
+                    #endif
+                    .onTapGesture { player?.play(sentence: index) }
+                    .contextMenu {
+                        if let player {
+                            Button("播放這句", systemImage: "play") { player.play(sentence: index) }
                         }
+                        Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
+                    }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .selectable(!compact)
+            // In the window, one column in the middle, however wide the window is.
+            .frame(maxWidth: compact ? .infinity : CaptionMetrics.measure(points) + (showsTimes ? SentenceTime.hang : 0),
+                   alignment: .leading)
+            .frame(maxWidth: .infinity)
+            // A recording's captions are clicked to play, which selecting their text would take;
+            // they're copied from the context menu instead.
+            .selectable(!compact && player == nil)
             .scrollTargetLayout()
         }
         // Margins rather than padding: scrolling to a caption (or to the first, as the position
@@ -104,8 +134,23 @@ struct CaptionsView: View {
             if live { position.scrollTo(edge: .bottom) }
         }
         .scrollIndicators(compact ? .hidden : .automatic)
+        #if os(macOS)
+        // One surface: the window's captions don't run under bars (where the Mac would set a
+        // lighter band with a rule); they fade out instead as they near the bottom.
+        .scrollEdgeEffectHidden(true, for: .vertical)
+        .mask {
+            VStack(spacing: 0) {
+                Color.black
+                if !compact {
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 32)
+                }
+            }
+        }
+        #else
         .scrollEdgeEffectStyle(.soft, for: .vertical)
         .scrollEdgeEffectHidden(compact, for: .vertical)
+        #endif
         .onScrollPhaseChange { _, phase in
             readerScrolling = phase == .interacting || phase == .decelerating
         }
@@ -145,10 +190,16 @@ struct CaptionsView: View {
         }
     }
 
+    private func rowGround(_ index: Int, playing: Int?) -> AnyShapeStyle {
+        if playing == index { return AnyShapeStyle(Color.accentColor.opacity(0.16)) }
+        if player != nil, hovered == index { return AnyShapeStyle(Color.primary.opacity(0.05)) }
+        return AnyShapeStyle(Color.primary.opacity(0))
+    }
+
     /// The caption at the playback position, once playback has begun.
     private var playingIndex: Int? {
         guard let player, player.isPlaying || player.currentTime > 0 else { return nil }
-        return captions.lastIndex { $0.start <= player.currentTime + 0.05 }
+        return player.sentenceIndex
     }
 
     private func scrollToNewest() {
@@ -174,6 +225,48 @@ extension CaptionsView.Item {
     init(_ caption: SavedListening.Caption) {
         self.init(source: caption.source, translation: caption.translation, start: caption.start)
     }
+}
+
+/// When a sentence was said, in the margin beside it: right-aligned against the text and
+/// centered on its first line, as type of two sizes on one line is set (their baselines would put
+/// the small type low). Under the pointer, or while it plays, it's in the tint with a symbol
+/// before it; the time itself stays put.
+private struct SentenceTime: View {
+    let time: TimeInterval
+    let playable: Bool
+    let playing: Bool
+    let hovered: Bool
+
+    private var active: Bool { playing || (playable && hovered) }
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Image(systemName: playing ? "speaker.wave.2.fill" : "play.fill")
+                .font(.system(size: 9, weight: .bold))
+                .opacity(active ? 1 : 0)
+                .accessibilityHidden(true)
+            Text(PlaybackBar.format(time))
+                .alignmentGuide(.firstLineCenter) { $0[.firstTextBaseline] - Self.size * 0.36 }
+        }
+        .font(.system(size: Self.size, weight: .medium).monospacedDigit())
+        .foregroundStyle(active ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+        .frame(width: Self.width, alignment: .trailing)
+    }
+
+    static let size: CGFloat = 12
+    static let width: CGFloat = 52
+    static let gap: CGFloat = 14
+    /// How far the times take the text from the column's edge.
+    static var hang: CGFloat { width + gap }
+}
+
+extension VerticalAlignment {
+    /// The middle of a line of type: where a line's type of different sizes lines up.
+    private enum FirstLineCenter: AlignmentID {
+        static func defaultValue(in d: ViewDimensions) -> CGFloat { d[.firstTextBaseline] }
+    }
+
+    static let firstLineCenter = VerticalAlignment(FirstLineCenter.self)
 }
 
 /// A shown caption: translation and original, in the order the reader chose.
@@ -205,6 +298,9 @@ struct CaptionRow: View, Equatable {
                 if let original { originalLine(original, primary: false) }
             }
         }
+        // The middle of its first line (translation or original, either at the caption size):
+        // Han characters sit about 0.38em above the baseline.
+        .alignmentGuide(.firstLineCenter) { $0[.firstTextBaseline] - points * 0.38 }
         // Long lines are hard to follow back to the next one; keep them to a readable measure.
         .frame(maxWidth: CaptionMetrics.measure(points), alignment: .leading)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -316,3 +412,4 @@ struct TickerLine: View {
             .accessibilityLabel(text)
     }
 }
+

@@ -1,51 +1,84 @@
 import InstantCore
 import SwiftUI
 
-/// Play / pause, position, and a scrubber showing where there was speech.
+/// A recording's controls, by sentence, on a glass pill: the previous and next sentence around
+/// play / pause, the position on a track that shows the sentence being played, what happens at
+/// the end of a sentence (play on, pause, or repeat it), and the speed.
 struct PlaybackBar: View {
-    struct Segment: Equatable {
-        let start: TimeInterval
-        let end: TimeInterval
-    }
-
     let player: Player
-    let segments: [Segment]
 
     var body: some View {
         HStack(spacing: 12) {
-            Button {
-                player.toggle()
-            } label: {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 18, height: 18)
-            }
-            .buttonStyle(.glass)
-            .buttonBorderShape(.circle)
-            .controlSize(.large)
-            .accessibilityLabel(player.isPlaying ? "暫停" : "播放")
-            Text(Self.format(player.currentTime))
-                .monospacedDigit()
-            Scrubber(player: player, segments: segments)
-            Text(Self.format(player.duration))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
-            Menu {
-                Picker("速度", selection: Bindable(player).rate) {
-                    ForEach(Player.rates, id: \.self) { rate in
-                        Text(Self.format(rate: rate)).tag(rate)
-                    }
+            HStack(spacing: 6) {
+                Button("上一句", systemImage: "backward.end.fill") { player.step(-1) }
+                    .help("上一句（←）")
+                Button {
+                    player.toggle()
+                } label: {
+                    Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 13, weight: .bold))
+                        .contentTransition(.symbolEffect(.replace))
+                        // Explicit colors: the buttons beside it are secondary, and this stands out.
+                        .foregroundStyle(Color(white: 0.1))
+                        .frame(width: 30, height: 30)
+                        .background(Color.white, in: .circle)
+                        .environment(\.colorScheme, .light)
                 }
-                .pickerStyle(.inline)
-            } label: {
-                Text(Self.format(rate: player.rate))
-                    .monospacedDigit()
+                .help(player.isPlaying ? "暫停（P）" : "播放（P）")
+                .accessibilityLabel(player.isPlaying ? "暫停" : "播放")
+                Button("下一句", systemImage: "forward.end.fill") { player.step(1) }
+                    .help("下一句（→）")
             }
+            .labelStyle(.iconOnly)
+            .buttonStyle(.plain)
+            .foregroundStyle(.secondary)
+            .disabled(player.sentences.isEmpty)
+
+            Text(Self.format(player.currentTime))
+                .frame(minWidth: 30, alignment: .trailing)
+            Scrubber(player: player)
+            Text(Self.format(player.duration))
+                .foregroundStyle(.tertiary)
+                .frame(minWidth: 30, alignment: .leading)
+
+            HStack(spacing: 2) {
+                Menu {
+                    Picker("播完一句", selection: Bindable(player).mode) {
+                        ForEach(Player.Mode.allCases, id: \.self) { mode in
+                            Label(mode.description, systemImage: mode.symbol).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Image(systemName: player.mode.symbol)
+                        .frame(width: 26, height: 24)
+                        .foregroundStyle(player.mode == .continuous ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+                }
+                .help("播完一句之後：\(player.mode.description)")
+                Menu {
+                    Picker("速度", selection: Bindable(player).rate) {
+                        ForEach(Player.rates, id: \.self) { rate in
+                            Text(Self.format(rate: rate)).tag(rate)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Text(Self.format(rate: player.rate))
+                        .frame(minWidth: 30, minHeight: 24)
+                        .foregroundStyle(player.rate == 1 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
+                }
+                .help("播放速度")
+            }
+            .menuStyle(.button)
+            .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("播放速度")
         }
-        .font(.callout)
+        .font(.caption.monospacedDigit())
+        .padding(.leading, 10)
+        .padding(.trailing, 14)
+        .padding(.vertical, 7)
+        .glassEffect(.regular, in: .capsule)
     }
 
     static func format(_ seconds: TimeInterval) -> String {
@@ -57,33 +90,47 @@ struct PlaybackBar: View {
     }
 }
 
-/// The recording's length as a track: where there was speech, and a playhead to drag.
+extension Player.Mode {
+    var symbol: String {
+        switch self {
+        case .continuous: "arrow.forward"
+        case .pauseEach: "pause"
+        case .repeatOne: "repeat.1"
+        }
+    }
+}
+
+/// The recording's length as a thin track, played up to the playhead, with the rest of the
+/// sentence being played a shade lighter; drag to move the playhead.
 private struct Scrubber: View {
     let player: Player
-    let segments: [PlaybackBar.Segment]
 
     var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
             let duration = max(player.duration, 1)
+            let x = { (time: TimeInterval) in min(max(width * time / duration, 0), width) }
+            let played = x(player.currentTime)
             ZStack(alignment: .leading) {
                 Capsule().fill(.quaternary)
-                    .frame(height: 6)
-                ForEach(segments.indices, id: \.self) { index in
-                    let segment = segments[index]
-                    let x = width * segment.start / duration
-                    Rectangle()
-                        .fill(.tint)
-                        .frame(width: max(width * (segment.end - segment.start) / duration - 1, 1), height: 6)
-                        .offset(x: x)
+                if let index = player.sentenceIndex, player.isPlaying || player.currentTime > 0 {
+                    let sentence = player.sentences[index]
+                    Capsule()
+                        .fill(.primary.opacity(0.3))
+                        .frame(width: max(x(sentence.end) - x(sentence.start), 4))
+                        .offset(x: x(sentence.start))
                 }
-                Capsule()
-                    .fill(.primary)
-                    .frame(width: 3, height: 20)
-                    .offset(x: min(max(width * player.currentTime / duration - 1.5, 0), width - 3))
+                Capsule().fill(.tint).frame(width: played)
+            }
+            .frame(height: 4)
+            .overlay(alignment: .leading) {
+                Circle()
+                    .fill(.white)
+                    .shadow(color: .black.opacity(0.3), radius: 1.5, y: 0.5)
+                    .frame(width: 10, height: 10)
+                    .offset(x: min(max(played - 5, 0), width - 10))
             }
             .frame(maxHeight: .infinity)
-            .clipShape(.rect)
             .contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                 player.seek(to: duration * drag.location.x / max(width, 1))
@@ -98,37 +145,21 @@ private struct Scrubber: View {
     }
 }
 
-extension PlaybackBar.Segment {
-    /// Runs of captions less than 3s apart.
-    static func runs(_ captions: [(start: TimeInterval, end: TimeInterval)]) -> [Self] {
-        var runs: [Self] = []
-        for caption in captions where caption.end > caption.start {
-            if let last = runs.last, caption.start - last.end < 3 {
-                runs[runs.count - 1] = Self(start: last.start, end: max(last.end, caption.end))
-            } else {
-                runs.append(Self(start: caption.start, end: caption.end))
-            }
-        }
-        return runs
-    }
-}
-
 /// After stopping, in place of the live card: playback of what was just heard (already in the
 /// sidebar, saved).
 struct RecordingCard: View {
     @Environment(LiveSession.self) private var session
     let player: Player
+    @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PlaybackBar(player: player, segments: PlaybackBar.Segment.runs(session.captions.map { ($0.start, $0.end) }))
-            Label("已存進紀錄。點字幕可以從那句播放。", systemImage: "checkmark.circle")
-                .font(.callout)
+        VStack(spacing: 8) {
+            PlaybackBar(player: player)
+                .frame(maxWidth: CaptionMetrics.measure(captionPoints) + 90)
+            Label("已存進紀錄。點一句字幕就播那一句。", systemImage: "checkmark.circle")
+                .font(.caption)
                 .foregroundStyle(.secondary)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18))
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
     }

@@ -17,6 +17,14 @@ saved data.
   now. Settings › AI has the command or configuration to paste into each. It all stays on the
   Mac: saved listenings are read from their files, and what's being heard is asked of the app
   over a socket only you can open, with no network port.
+- Recordings play sentence by sentence. Each caption has when it was said beside it, centered on
+  its first line; click anywhere on a caption to play that sentence (copy it from its context
+  menu). The playback bar, now a glass pill, goes to the previous or next sentence and
+  shows on its track how much of the sentence is left; after a sentence it can play on, pause,
+  or repeat it, to listen closely or say it along. The 播放 menu does the same from the keyboard: ← and → for
+  the previous and next sentence, R to hear it again, P to play or pause.
+- The sentence under the pointer shows on a faint ground that it can be clicked; the one being
+  played is on a tinted ground, and the others fade.
 
 ### Changed
 
@@ -43,11 +51,16 @@ saved data.
   over bright video, not a light glass. Switched to from the window, they appear at its bottom.
 - The speech still being heard stays on one line, in the window and in floating captions, and
   slides left as it grows so its newest words stay in view.
+- A listening's header has its title over when, from where and how long, which a long title used
+  to push out.
 - Floating captions show captions as the window does: original first and furigana follow your
   settings there too, and right-click copies a caption.
 
 ### Fixed
 
+- The main card is one color: a lighter band under its header and behind the controls at its
+  bottom are gone, the captions fading out above the controls instead of running under them. In
+  a wide window its captions are a column in the middle, the controls as wide.
 - Switching to floating captions quit the app, which saw its last window close. Closing the
   main window now also leaves Instant in the menu bar, while its menu bar item is on.
 - Listening to the microphone on a Mac with no microphone at all (a Mac mini with nothing

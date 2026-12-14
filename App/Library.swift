@@ -208,28 +208,82 @@ final class Library {
     }
 }
 
-/// Plays a recording, publishing its position for the captions and the scrubber.
+/// Plays a recording, publishing its position for the captions and the scrubber, and goes
+/// through it sentence by sentence: the captions' times are its sentences.
 @MainActor
 @Observable
 final class Player {
+    struct Sentence: Equatable {
+        let start: TimeInterval
+        let end: TimeInterval
+    }
+
+    /// What happens at the end of a sentence.
+    enum Mode: String, CaseIterable {
+        /// Plays on.
+        case continuous
+        /// Stops, to take it in before the next.
+        case pauseEach
+        /// Plays it again, to listen closely or say it along.
+        case repeatOne
+
+        var title: String {
+            switch self {
+            case .continuous: "連續"
+            case .pauseEach: "逐句"
+            case .repeatOne: "重複"
+            }
+        }
+
+        var description: String {
+            switch self {
+            case .continuous: "連續播放"
+            case .pauseEach: "每句播完暫停"
+            case .repeatOne: "重複播放這句"
+            }
+        }
+    }
+
     let url: URL
     let duration: TimeInterval
+    let sentences: [Sentence]
     private(set) var isPlaying = false
     private(set) var currentTime: TimeInterval = 0
     var rate: Float = 1 {
         didSet { audio?.rate = rate }
     }
+    var mode: Mode = Mode(rawValue: UserDefaults.standard.string(forKey: Pref.playbackMode) ?? "") ?? .continuous {
+        didSet {
+            UserDefaults.standard.set(mode.rawValue, forKey: Pref.playbackMode)
+            bound = nil
+        }
+    }
     @ObservationIgnored private let audio: AVAudioPlayer?
     @ObservationIgnored private var ticker: Task<Void, Never>?
+    /// The sentence being played to its end (where it stops or repeats outside continuous mode).
+    private var bound: Int?
 
     static let rates: [Float] = [0.75, 1, 1.25, 1.5, 2]
+    /// Recognition's times are close but not exact: a sentence plays from a moment before its
+    /// start to a moment after its end, so neither is clipped.
+    private static let lead: TimeInterval = 0.15
+    private static let tail: TimeInterval = 0.25
 
-    init(url: URL) {
+    init(url: URL, sentences: [Sentence]) {
         self.url = url
+        self.sentences = sentences
         audio = try? AVAudioPlayer(contentsOf: url)
         audio?.enableRate = true
         audio?.prepareToPlay()
         duration = audio?.duration ?? 0
+    }
+
+    /// The sentence at the playhead: the one being played to its end, else the last one begun.
+    var sentenceIndex: Int? {
+        if let bound, sentences.indices.contains(bound), currentTime <= sentences[bound].end + Self.tail {
+            return bound
+        }
+        return sentences.lastIndex { $0.start <= currentTime + Self.lead + 0.05 }
     }
 
     func toggle() {
@@ -254,8 +308,28 @@ final class Player {
                     isPlaying = false
                     return
                 }
-                try? await Task.sleep(for: .milliseconds(100))
+                atSentenceEnd()
+                try? await Task.sleep(for: .milliseconds(40))
             }
+        }
+    }
+
+    /// Outside continuous mode, stops or goes back at the end of the sentence being played.
+    private func atSentenceEnd() {
+        guard mode != .continuous else { return }
+        if bound == nil { bound = sentences.firstIndex { $0.end + Self.tail > currentTime } }
+        guard let index = bound else { return }
+        let sentence = sentences[index]
+        guard currentTime >= min(sentence.end + Self.tail, duration - 0.05) else { return }
+        switch mode {
+        case .continuous: break
+        case .pauseEach:
+            pause()
+            // Playing on goes into the next one.
+            bound = nil
+        case .repeatOne:
+            seek(to: sentence.start - Self.lead)
+            bound = index
         }
     }
 
@@ -263,6 +337,26 @@ final class Player {
         audio?.pause()
         ticker?.cancel()
         isPlaying = false
+    }
+
+    /// Plays one sentence from its start; outside continuous mode, only it.
+    func play(sentence index: Int) {
+        guard sentences.indices.contains(index) else { return }
+        seek(to: sentences[index].start - Self.lead)
+        bound = index
+        if !isPlaying { play() }
+    }
+
+    /// Plays the sentence `offset` before or after the one at the playhead.
+    func step(_ offset: Int) {
+        guard !sentences.isEmpty else { return }
+        let index = (sentenceIndex ?? -1) + offset
+        play(sentence: min(max(index, 0), sentences.count - 1))
+    }
+
+    /// Plays the sentence at the playhead again from its start.
+    func replay() {
+        play(sentence: sentenceIndex ?? 0)
     }
 
     /// Jumps to `time` and plays from there.
@@ -275,9 +369,16 @@ final class Player {
         let time = min(max(time, 0), duration)
         audio?.currentTime = time
         currentTime = time
+        bound = nil
     }
 
     func stop() {
         pause()
+    }
+}
+
+extension Player {
+    convenience init(url: URL, captions: [(start: TimeInterval, end: TimeInterval)]) {
+        self.init(url: url, sentences: captions.map { Sentence(start: $0.start, end: $0.end) })
     }
 }

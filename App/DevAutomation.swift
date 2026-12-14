@@ -28,7 +28,8 @@ import ScreenCaptureKit
 ///   would, without moving it.
 /// - INSTANT_DEMO_STOP_AT=<s> stops listening that long after launch; then INSTANT_PLAY_AT=<s> plays
 ///   the recording from there. INSTANT_LIBRARY=1 shows the newest saved listening
-///   (INSTANT_LIBRARY=<title> the first whose title starts so);
+///   (INSTANT_LIBRARY=<title> the first whose title starts so), INSTANT_PLAY_SENTENCE=<n> then
+///   plays its sentence n (from 0);
 ///   INSTANT_LIBRARY_DIR=<dir> keeps listenings somewhere else than Application Support.
 ///   iPhone: INSTANT_SIDEBAR=1 opens on the listenings rather than the session.
 ///   Mac: INSTANT_SIDEBAR=0 opens with the sidebar hidden.
@@ -94,6 +95,12 @@ enum DevAutomation {
         if let wanted = env["INSTANT_LIBRARY"],
            let listening = wanted == "1" ? library.listenings.first : library.listenings.first(where: { $0.title.hasPrefix(wanted) }) {
             ui.selection = .listening(listening.id)
+            if let sentence = env["INSTANT_PLAY_SENTENCE"].flatMap(Int.init) {
+                Task {
+                    while ui.player == nil { try? await Task.sleep(for: .milliseconds(100)) }
+                    ui.player?.play(sentence: sentence)
+                }
+            }
         }
         if let stopAt = env["INSTANT_DEMO_STOP_AT"].flatMap(Double.init) {
             Task {

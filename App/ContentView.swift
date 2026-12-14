@@ -26,7 +26,7 @@ struct ContentView: View {
             // The session's last listening plays back from its screen (the Mac shows it as saved).
             .onChange(of: session.recording, initial: true) {
                 ui.player?.stop()
-                ui.player = session.recording.map { Player(url: $0.url) }
+                ui.player = session.recording.map { Player(url: $0.url, captions: session.captions.map { ($0.start, $0.end) }) }
             }
             #endif
             // The system's download consent sheet must be presented from a view.

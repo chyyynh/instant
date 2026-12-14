@@ -81,6 +81,7 @@ final class AppUI {
 enum Pref {
     static let captionPoints = "captionPoints"
     static let showOriginal = "showOriginal"
+    static let playbackMode = "playbackMode"
     static let furigana = "furigana"
     static let originalFirst = "originalFirst"
     static let overlayTranslationOnly = "overlayTranslationOnly"
@@ -104,6 +105,7 @@ enum CaptionMetrics {
     static func originalPrimaryFont(_ points: Double) -> Font { .system(size: points, weight: .medium) }
     /// Widest a caption's text runs: about 32 characters of translation.
     static func measure(_ points: Double) -> Double { points * 32 }
+
 }
 
 extension LiveSession {

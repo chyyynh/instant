@@ -16,10 +16,7 @@ struct ListeningDetail: View {
             .navigationBarTitleDisplayMode(.inline)
             .safeAreaBar(edge: .bottom) {
                 if let player {
-                    PlaybackBar(player: player, segments: PlaybackBar.Segment.runs(listening.captions.map { ($0.start, $0.end) }))
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                    PlaybackBar(player: player)
                         .padding(.horizontal, 12)
                         .padding(.bottom, 12)
                 }
@@ -44,7 +41,7 @@ struct ListeningDetail: View {
                 }
             }
             .onAppear {
-                if listening.hasAudio { player = Player(url: library.audioURL(listening)) }
+                if listening.hasAudio { player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }) }
             }
             .onDisappear { player?.stop() }
     }

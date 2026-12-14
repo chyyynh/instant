@@ -13,7 +13,7 @@ struct SessionScreen: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .safeAreaBar(edge: .bottom) { footer }
+            .cardFooter { footer }
             .cardHeader(title, subtitle: subtitle) { WindowButtons() }
             .animation(.smooth(duration: 0.3), value: live)
     }
@@ -71,6 +71,7 @@ struct SessionScreen: View {
         VStack(spacing: 14) {
             if session.status == .running, !session.captions.isEmpty || !session.pendingText.isEmpty {
                 LiveCard(points: captionPoints)
+                    .frame(maxWidth: CaptionMetrics.measure(captionPoints) + 24)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
             RecordButton()
@@ -188,11 +189,12 @@ struct SavedScreen: View {
     @Environment(AppUI.self) private var ui
     let listening: SavedListening
     @State private var player: Player?
+    @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
 
     var body: some View {
         CaptionsView(captions: listening.captions.map(CaptionsView.Item.init), live: false, player: player,
                      languageCode: listening.languageCode)
-            .safeAreaBar(edge: .bottom) { footer }
+            .cardFooter { footer }
             .cardHeader(listening.title, subtitle: Text(subtitle)) {
                 Menu {
                     ShareLink(item: listening.transcriptText, subject: Text(listening.title)) {
@@ -214,7 +216,7 @@ struct SavedScreen: View {
                 WindowButtons()
             }
             .onAppear {
-                if listening.hasAudio { player = Player(url: library.audioURL(listening)) }
+                if listening.hasAudio { player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }) }
                 ui.player = player
             }
             .onDisappear {
@@ -230,10 +232,9 @@ struct SavedScreen: View {
 
     @ViewBuilder private var footer: some View {
         if let player {
-            PlaybackBar(player: player, segments: PlaybackBar.Segment.runs(listening.captions.map { ($0.start, $0.end) }))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
-                .glassEffect(.regular, in: .rect(cornerRadius: 16))
+            // As wide as the column of captions above it, and under it.
+            PlaybackBar(player: player)
+                .frame(maxWidth: CaptionMetrics.measure(captionPoints) + 90)
                 .padding(12)
         } else {
             Label("這筆沒有錄音，只有字幕。", systemImage: "waveform.slash")

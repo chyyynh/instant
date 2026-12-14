@@ -121,16 +121,21 @@ struct CardHeader<Actions: View>: View {
 
     /// With the card 8pt below the window's top, centers the header on the window controls.
     static var height: CGFloat { 38 }
+    /// How far the title bar reaches below the header (52pt from the window's top).
+    static var titleBarOverhang: CGFloat { 6 }
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(title)
-                .font(.headline)
-                .layoutPriority(1)
-            Text("\(subtitle)")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .monospacedDigit()
+            // The title over what it is (when, from where, how long), so a long title doesn't
+            // push those out.
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title)
+                    .font(.headline)
+                Text("\(subtitle)")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
             Spacer(minLength: 8)
             HStack(spacing: 2) { actions }
                 .buttonStyle(.titleBar)
@@ -144,12 +149,24 @@ struct CardHeader<Actions: View>: View {
 }
 
 extension View {
-    /// A card's header, as a bar over its content: a scroll view inside reaches up under the
-    /// title bar regardless, and covers anything above it from clicks, but not its bars. The
-    /// content scrolls away under it, cut off rather than faded.
+    /// A card's header, above its content: down to the title bar's bottom, so nothing scrolls
+    /// under the title bar (where the Mac would set a lighter band with a rule).
     func cardHeader<Actions: View>(_ title: String, subtitle: Text, @ViewBuilder actions: () -> Actions) -> some View {
-        safeAreaBar(edge: .top, spacing: 0) { CardHeader(title: title, subtitle: subtitle, actions: actions) }
-            .scrollEdgeEffectHidden(true, for: .top)
+        VStack(spacing: 0) {
+            CardHeader(title: title, subtitle: subtitle, actions: actions)
+                .padding(.bottom, CardHeader<Actions>.titleBarOverhang)
+                .background { Color.card.gesture(WindowDragGesture()) }
+            self
+        }
+    }
+
+    /// A card's bar at the bottom, under its content rather than over it: a scroll view running
+    /// under a bar gets a lighter band there.
+    func cardFooter<Footer: View>(@ViewBuilder _ footer: () -> Footer) -> some View {
+        VStack(spacing: 0) {
+            self
+            footer()
+        }
     }
 }
 

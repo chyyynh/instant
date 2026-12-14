@@ -34,6 +34,31 @@ struct InstantCommands: Commands {
                 .disabled(session.status.isActive || session.captions.isEmpty)
         }
 
+        // A recording, by sentence. Plain keys, as video players and language-learning players
+        // use, given back while typing (the arrows move the cursor then).
+        CommandMenu("播放") {
+            Button(ui.player?.isPlaying == true ? "暫停錄音" : "播放錄音") { ui.player?.toggle() }
+                .keyboardShortcut("p", modifiers: [])
+                .disabled(!playable)
+            Divider()
+            Button("上一句") { ui.player?.step(-1) }
+                .keyboardShortcut(.leftArrow, modifiers: [])
+                .disabled(!playable)
+            Button("重播這句") { ui.player?.replay() }
+                .keyboardShortcut("r", modifiers: [])
+                .disabled(!playable)
+            Button("下一句") { ui.player?.step(1) }
+                .keyboardShortcut(.rightArrow, modifiers: [])
+                .disabled(!playable)
+            Divider()
+            Picker("播完一句", selection: Binding(get: { ui.player?.mode ?? .continuous }, set: { ui.player?.mode = $0 })) {
+                ForEach(Player.Mode.allCases, id: \.self) { mode in
+                    Text(mode.description).tag(mode)
+                }
+            }
+            .disabled(ui.player == nil)
+        }
+
         CommandGroup(after: .toolbar) {
             Button("放大字幕") { captionPoints = min(captionPoints + CaptionMetrics.step, CaptionMetrics.range.upperBound) }
                 .keyboardShortcut("+")
@@ -51,6 +76,12 @@ struct InstantCommands: Commands {
                 .keyboardShortcut("f", modifiers: [.command, .option])
             Divider()
         }
+    }
+
+    /// A recording is open and no text is being typed or named.
+    private var playable: Bool {
+        guard let player = ui.player, !player.sentences.isEmpty || player.duration > 0 else { return false }
+        return !ui.textEditing && ui.renaming == nil && ui.deleting == nil
     }
 
     private var transportTitle: String {
