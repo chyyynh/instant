@@ -73,6 +73,10 @@ targets:
         MACOSX_DEPLOYMENT_TARGET: "26.0"
         IPHONEOS_DEPLOYMENT_TARGET: "26.0"
         PRODUCT_BUNDLE_IDENTIFIER: app.instantcaptions.instant
+        # Where the app's frameworks (Sparkle) are found. settingPresets: none leaves out the
+        # default, and without it the Mac app can't launch.
+        LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]: "@executable_path/../Frameworks"
+        LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]: "@executable_path/Frameworks"
         # App/AppIcon.icon, made for Icon Composer: one layered icon for macOS and iOS 26.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 0.2.0
