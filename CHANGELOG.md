@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-15
+
 ### Added
 
 - 接著錄 (Continue, ⌘R on the Mac): a saved listening can be listened on into. Its captions stay,
@@ -184,7 +186,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/chyyynh/instant/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/chyyynh/instant/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/chyyynh/instant/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/chyyynh/instant/compare/v0.1.0...v0.2.0
