@@ -13,6 +13,9 @@ struct InstantApp: App {
     #endif
 
     init() {
+        #if os(macOS)
+        Self.adoptOldSettings()
+        #endif
         let defaults = UserDefaults.standard
         let session = LiveSession(
             sourceLocale: defaults.string(forKey: Pref.sourceLocale).map(Locale.init(identifier:)) ?? Locale(identifier: "ja-JP"),
@@ -41,6 +44,21 @@ struct InstantApp: App {
         #endif
         _library = State(initialValue: library)
     }
+
+    #if os(macOS)
+    /// Instant up to 0.1 was io.github.chyyynh.instant, and macOS keeps settings by bundle ID: the
+    /// first launch as app.instantcaptions.instant takes them over, so nothing is set twice.
+    private static func adoptOldSettings() {
+        let defaults = UserDefaults.standard
+        let adopted = "adoptedOldSettings"
+        guard !defaults.bool(forKey: adopted) else { return }
+        for (key, value) in defaults.persistentDomain(forName: "io.github.chyyynh.instant") ?? [:]
+        where defaults.object(forKey: key) == nil {
+            defaults.set(value, forKey: key)
+        }
+        defaults.set(true, forKey: adopted)
+    }
+    #endif
 
     var body: some Scene {
         #if os(macOS)

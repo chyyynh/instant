@@ -38,7 +38,7 @@ Plays real Japanese speech through the full pipeline at real-time speed and prin
 
 ## Trace
 
-Every pipeline stage records events (`audio.*`, `asr.*`, `seg.update`, `mt.*`, `session.*`) to the unified log (subsystem `io.github.chyyynh.instant`) and, when `INSTANT_TRACE=<file>` is set, to that file as JSON lines. Summarize one with:
+Every pipeline stage records events (`audio.*`, `asr.*`, `seg.update`, `mt.*`, `session.*`) to the unified log (subsystem `app.instantcaptions.instant`) and, when `INSTANT_TRACE=<file>` is set, to that file as JSON lines. Summarize one with:
 
 ```bash
 Packages/InstantCore/.build/out/Products/Debug/instant-lab report <trace.jsonl>

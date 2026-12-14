@@ -5,7 +5,7 @@
 #   ./script/testflight.sh --no-bump  # upload the current build number (e.g. after a failed upload)
 #
 # Needs, once:
-#   - The app in App Store Connect with bundle ID io.github.chyyynh.instant.
+#   - The app in App Store Connect with bundle ID app.instantcaptions.instant.
 #   - The team's Apple ID signed in under Xcode › Settings › Accounts. Signing is automatic: Xcode
 #     makes the distribution certificate and App Store profile it needs.
 # The build shows in App Store Connect › TestFlight after Apple processes it (minutes).

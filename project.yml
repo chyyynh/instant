@@ -1,7 +1,8 @@
 # Generate Instant.xcodeproj with:  xcodegen generate
 name: Instant
 options:
-  bundleIdPrefix: io.github.chyyynh
+  # Reverse of the website's domain, instantcaptions.app.
+  bundleIdPrefix: app.instantcaptions
   deploymentTarget:
     macOS: "26.0"
     iOS: "26.0"
@@ -58,7 +59,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         MACOSX_DEPLOYMENT_TARGET: "26.0"
         IPHONEOS_DEPLOYMENT_TARGET: "26.0"
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.chyyynh.instant
+        PRODUCT_BUNDLE_IDENTIFIER: app.instantcaptions.instant
         # App/AppIcon.icon, made for Icon Composer: one layered icon for macOS and iOS 26.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 0.2.0

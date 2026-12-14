@@ -30,6 +30,8 @@ saved data.
 
 ### Changed
 
+- Instant's bundle ID is now app.instantcaptions.instant, after its website. Settings and API
+  keys carry over; macOS asks once more for the microphone and screen recording.
 - The Mac window is redone: the listenings on the left, the one you're looking at in a card, on
   one color. The card reaches up to the window's top, its title level with the window controls;
   beside those are only the sidebar button and ＋ (a new listening, ⌘N). Floating captions are

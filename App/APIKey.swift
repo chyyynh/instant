@@ -15,6 +15,7 @@ struct APIKey {
 
     private var query: [String: Any] {[
         kSecClass as String: kSecClassGenericPassword,
+        // The bundle ID before 0.2; kept so keys saved then are still found.
         kSecAttrService as String: "io.github.chyyynh.instant",
         kSecAttrAccount as String: account,
     ]}
