@@ -223,7 +223,6 @@ private struct CaptionSettings: View {
     @AppStorage(Pref.showOriginal) private var showOriginal = true
     @AppStorage(Pref.furigana) private var furigana = true
     @AppStorage(Pref.originalFirst) private var originalFirst = false
-    @AppStorage(Pref.overlayLines) private var overlayLines = 2
     @AppStorage(Pref.overlayTranslationOnly) private var overlayTranslationOnly = false
 
     var body: some View {
@@ -260,11 +259,6 @@ private struct CaptionSettings: View {
         }
         #if os(macOS)
         Section("浮動字幕") {
-            Picker("顯示句數", selection: $overlayLines) {
-                Text("1 句").tag(1)
-                Text("2 句").tag(2)
-                Text("3 句").tag(3)
-            }
             Toggle("只顯示翻譯", isOn: $overlayTranslationOnly)
         }
         #endif

@@ -9,6 +9,7 @@ struct InstantApp: App {
     @State private var library: Library
     #if os(macOS)
     @AppStorage(Pref.showMenuBarExtra) private var showMenuBarExtra = true
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     #endif
 
     init() {
@@ -78,3 +79,16 @@ struct InstantApp: App {
         #endif
     }
 }
+
+#if os(macOS)
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    /// Quit when the main window closes only if nothing else of the app is left: not while the
+    /// floating captions show (a panel, which AppKit doesn't count as a window, so switching to
+    /// them would otherwise quit), nor while the menu bar item is there to come back from.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        let overlay = sender.windows.contains { $0.identifier?.rawValue == WindowID.overlay && $0.isVisible }
+        let menuBar = UserDefaults.standard.object(forKey: Pref.showMenuBarExtra) as? Bool ?? true
+        return !overlay && !menuBar
+    }
+}
+#endif

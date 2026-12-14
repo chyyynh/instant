@@ -36,9 +36,18 @@ saved data.
 - A listening is titled with the start of its first caption; rename it from the sidebar or its
   ⋯ menu.
 - The spoken and translated languages are remembered across launches.
+- Floating captions are only the captions while you listen: their controls show when the
+  pointer is over them. Drag the card's edges or corners to make it the size you want (Settings'
+  number of lines is gone); it keeps that size as captions come, and they glide up inside it,
+  fading out at its top; scroll back to read earlier ones. They're on a dark backing that reads
+  over bright video, not a light glass. Switched to from the window, they appear at its bottom.
+- The speech still being heard stays on one line, in the window and in floating captions, and
+  slides left as it grows so its newest words stay in view.
 
 ### Fixed
 
+- Switching to floating captions quit the app, which saw its last window close. Closing the
+  main window now also leaves Instant in the menu bar, while its menu bar item is on.
 - Listening to the microphone on a Mac with no microphone at all (a Mac mini with nothing
   plugged in) no longer crashes the app moments later; it says no microphone was found.
 - English captions never appeared on Macs with only the standard English → Chinese model:

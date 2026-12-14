@@ -17,8 +17,9 @@ final class AppUI {
             #if os(macOS)
             guard overlayShown != oldValue, let session else { return }
             if overlayShown {
-                overlayPanel.show(session: session, ui: self)
-                mainWindow?.orderOut(nil)
+                let window = mainWindow.flatMap { $0.isVisible ? $0 : nil }
+                overlayPanel.show(session: session, ui: self, replacing: window?.frame)
+                window?.orderOut(nil)
             } else {
                 overlayPanel.hide()
                 showMainWindow()
@@ -82,7 +83,6 @@ enum Pref {
     static let showOriginal = "showOriginal"
     static let furigana = "furigana"
     static let originalFirst = "originalFirst"
-    static let overlayLines = "overlayLines"
     static let overlayTranslationOnly = "overlayTranslationOnly"
     static let speechEngine = "speechEngine"
     static let recordingEnabled = "recordingEnabled"

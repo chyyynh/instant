@@ -222,17 +222,16 @@ struct LiveCard: View {
                     .foregroundStyle(.green)
                     .accessibilityLabel("音量")
             }
-            VStack(alignment: .leading, spacing: 2) {
+            Group {
                 if session.pendingText.isEmpty {
                     Text("聆聽中…")
                         .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    Text(session.pendingText)
+                    TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))
                 }
             }
             .font(CaptionMetrics.originalFont(points))
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .lineLimit(3)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
@@ -245,5 +244,46 @@ struct LiveCard: View {
     static func meterValue(_ level: Float) -> Double {
         let dB = 20 * log10(max(Double(level), 1e-4))
         return min(max((dB + 60) / 60, 0), 1)
+    }
+}
+
+/// The speech being heard, on one line: once it's longer than the line, it slides left so the
+/// newest words stay in view at the end, the start fading out at the left edge. It never wraps
+/// or widens what it's in, so nothing around it moves as it grows.
+struct TickerLine: View {
+    let text: String
+    let font: Font
+    @State private var textWidth: CGFloat = 0
+    @State private var lineWidth: CGFloat = 0
+
+    private var overflow: CGFloat { max(0, textWidth - lineWidth) }
+
+    var body: some View {
+        // The line's size comes from a placeholder as tall as one line and as wide as offered;
+        // the text is laid over it, so however long it gets, the layout doesn't change.
+        Text(verbatim: " ")
+            .font(font)
+            .hidden()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { lineWidth = $0 }
+            .overlay(alignment: .leading) {
+                Text(text)
+                    .font(font)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { textWidth = $0 }
+                    .offset(x: -overflow)
+                    .animation(.linear(duration: 0.25), value: overflow)
+            }
+            .clipped()
+            .mask {
+                HStack(spacing: 0) {
+                    LinearGradient(colors: [overflow > 0 ? .clear : .black, .black], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 28)
+                    Color.black
+                }
+            }
+            .accessibilityElement()
+            .accessibilityLabel(text)
     }
 }
