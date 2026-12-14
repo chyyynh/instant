@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.1</title>
-      <pubDate>Mon, 14 Dec 2026 16:06:39 GMT</pubDate>
-      <sparkle:version>9</sparkle:version>
-      <sparkle:shortVersionString>0.2.1</sparkle:shortVersionString>
+      <title>Instant 0.2.2</title>
+      <pubDate>Mon, 14 Dec 2026 16:38:40 GMT</pubDate>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>0.2.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Added</h3><ul><li>Settings › AI covers more apps: Gemini CLI, VS Code, and an Add to Cursor button; for Codex, that the line serves the Codex in the ChatGPT app too. Several can be connected at once.</li><li>Instant speaks English, Japanese, Korean and Simplified Chinese besides Traditional Chinese, following the system language. Until a target language is chosen, captions are in that language too (of Japanese, or of English for someone who reads Japanese).</li><li>While a sentence is still being spoken, a draft of its translation shows above it in the card under the captions (in the floating captions without originals too), kept up as the words come; the caption replaces it once the sentence is done.</li></ul><h3>Changed</h3><ul><li>The languages menu atop the sidebar picks both languages in one place: what's heard, with the ones heard before, and what it's translated into, with the ones the device reads, each with every other language under More Languages. The popover behind Other Languages… is gone, and languages are named in the app's language throughout (日文 → 中文 rather than 日本語 → 中文).</li><li>Captions come sooner: a sentence is done as soon as the speaker has been quiet for half a second, rather than after a second and a half without new words. On recorded meetings, a line's translation now shows 0.1–0.6s after its last word was recognized, down from 0.5–2.4s.</li></ul><h3>Fixed</h3><ul><li>The Claude Code line in Settings › AI adds Instant for every folder (<code>--scope user</code>); before, Claude Code could use it only in the folder where the line was run.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.1/Instant-0.2.1.dmg" type="application/octet-stream" sparkle:edSignature="xB5zG3aFAMwuUXZ2e1qFqXE4kegC+4dwjwLVGCr0cGN74fxuF+8CBWCGw1+tHzne4P0jlAXIphaFqWzX5/13AQ==" length="12416630" />
+      <description><![CDATA[<h3>Changed</h3><ul><li>Stopping a listening no longer reshuffles the screen: the captions stay where they were, at the end, with the older ones still dimmed (until something plays), and only the controls change, the live card fading into the player. The window's captions show when each was said while listening too, so they don't shift sideways when it stops; on the Mac the window no longer starts the saved listening over from its first line.</li><li>Mac: no ▶ beside a caption's time under the pointer, nor a speaker beside the one playing; the time turns to the tint, and the caption's ground already shows it can be played, or is.</li></ul><h3>Fixed</h3><ul><li>The Mac app no longer asks for the keychain password at launch. It used to read the saved Soniox and ElevenLabs keys to see whether there were any, which macOS lets only the build that saved them do unasked; now it checks they're there without reading them, and reads one only when listening starts with that engine.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.2/Instant-0.2.2.dmg" type="application/octet-stream" sparkle:edSignature="6MlbocCjd2rlRkcohHxnI6XIwTYOnYZbqwdo4lTvRKoJKsRsbpNQ49S9P2tb6uoUz/piXhtnQPSCEwxA8+eNCQ==" length="12448596" />
     </item>
   </channel>
 </rss>
