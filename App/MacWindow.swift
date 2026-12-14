@@ -56,13 +56,17 @@ struct MacWindow: View {
         switch ui.selection {
         case .listening(let id):
             if let listening = library.listening(id) {
-                SavedScreen(listening: listening)
+                // The one just heard opens as it was while listening, so stopping changes only
+                // the controls.
+                SavedScreen(listening: listening, justHeard: id == library.currentID && !session.captions.isEmpty)
                     .id(id)
+                    .transition(.opacity)
             } else {
                 ContentUnavailableView("找不到這則紀錄", systemImage: "questionmark.text.page")
             }
         case .now, nil:
             SessionScreen()
+                .transition(.opacity)
         }
     }
 

@@ -27,6 +27,9 @@ struct CaptionsView: View {
     var style: Style = .window
     /// Translations only, whatever the setting (floating captions' own choice).
     var hidesOriginal = false
+    /// A listening only just heard, shown on as it was while being heard: at its end, the older
+    /// lines dimmed until something plays.
+    var justHeard = false
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.showOriginal) private var showOriginal = true
     @AppStorage(Pref.furigana) private var furiganaEnabled = true
@@ -50,8 +53,11 @@ struct CaptionsView: View {
     private var recentCount: Int { compact ? 1 : 3 }
     private var compact: Bool { style == .compact }
     private var original: Bool { showOriginal && !hidesOriginal }
-    /// A saved listening's captions show when each was said, in the window's margin.
-    private var showsTimes: Bool { !live && !compact }
+    /// The window's captions show when each was said, in its margin: while listening too, so
+    /// nothing moves when it stops.
+    private var showsTimes: Bool { !compact }
+    /// Opens at the newest line.
+    private var atEnd: Bool { live || justHeard }
 
     /// Caption size on screen: the chosen size, scaled with Dynamic Type on iOS.
     private var points: Double {
@@ -78,8 +84,9 @@ struct CaptionsView: View {
                         }
                         CaptionRow(translation: line.translation, original: original ? line.source : nil, points: points,
                                    furigana: furigana, originalFirst: originalFirst,
-                                   dimmed: live && index < captions.count - recentCount)
+                                   dimmed: atEnd && playing == nil && index < captions.count - recentCount)
                             .equatable()
+                            .animation(.easeOut(duration: 0.3), value: playing == nil)
                     }
                     // While playing, the sentence being played stands out on a tinted ground, the
                     // rest faded; with a recording, the one under the pointer is on a faint ground,
@@ -128,10 +135,10 @@ struct CaptionsView: View {
         // bottom, like subtitles. Once full, both keep the newest line in view.
         .defaultScrollAnchor(compact ? .bottom : .top, for: .alignment)
         // Opened while listening, at the newest line, not the first.
-        .defaultScrollAnchor(live ? .bottom : .top, for: .initialOffset)
+        .defaultScrollAnchor(atEnd ? .bottom : .top, for: .initialOffset)
         .scrollPosition($position)
         .onAppear {
-            if live { position.scrollTo(edge: .bottom) }
+            if atEnd { position.scrollTo(edge: .bottom) }
         }
         .scrollIndicators(compact ? .hidden : .automatic)
         #if os(macOS)

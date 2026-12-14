@@ -152,7 +152,7 @@ struct SessionView: View {
         let current = showsLast || session.status.isActive || library.liveID != nil
         if current && (!session.captions.isEmpty || !session.pendingText.isEmpty) {
             CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: session.status.isActive,
-                         player: ui.player, languageCode: session.sourceLanguageCode)
+                         player: ui.player, languageCode: session.sourceLanguageCode, justHeard: showsLast)
         } else {
             switch session.status {
             case .idle, .failed:
@@ -211,10 +211,11 @@ struct SessionView: View {
             }
             if session.status == .running, !session.captions.isEmpty || !session.pendingText.isEmpty {
                 LiveCard(points: points)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.opacity)
             } else if showsLast, !session.status.isActive, let player = ui.player, !session.captions.isEmpty {
+                // In the live card's place, fading in as it fades out.
                 RecordingCard(player: player)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(.opacity)
             }
         }
     }

@@ -40,7 +40,8 @@ struct InstantApp: App {
                 ui.selection = .now
             case .finished(let id):
                 // Still watching the session: it now shows what was just heard, as that listening.
-                if ui.selection == .now, let id { ui.selection = .listening(id) }
+                // Fading over: the captions stay where they were, only the controls change.
+                if ui.selection == .now, let id { withAnimation(.smooth(duration: 0.3)) { ui.selection = .listening(id) } }
             }
         }
         #if os(macOS)

@@ -188,12 +188,14 @@ struct SavedScreen: View {
     @Environment(Library.self) private var library
     @Environment(AppUI.self) private var ui
     let listening: SavedListening
+    /// Only just stopped: shown on as it was while listening.
+    var justHeard = false
     @State private var player: Player?
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
 
     var body: some View {
         CaptionsView(captions: listening.captions.map(CaptionsView.Item.init), live: false, player: player,
-                     languageCode: listening.languageCode)
+                     languageCode: listening.languageCode, justHeard: justHeard)
             .cardFooter { footer }
             .cardHeader(listening.title, subtitle: Text(subtitle)) {
                 Menu {

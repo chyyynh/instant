@@ -7,6 +7,14 @@ saved data.
 
 ## [Unreleased]
 
+### Changed
+
+- Stopping a listening no longer reshuffles the screen: the captions stay where they were, at the
+  end, with the older ones still dimmed (until something plays), and only the controls change,
+  the live card fading into the player. The window's captions show when each was said while
+  listening too, so they don't shift sideways when it stops; on the Mac the window no longer
+  starts the saved listening over from its first line.
+
 ### Fixed
 
 - The Mac app no longer asks for the keychain password at launch. It used to read the saved
