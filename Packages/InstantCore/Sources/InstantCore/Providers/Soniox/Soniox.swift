@@ -7,7 +7,6 @@ import Foundation
 /// the speech). Each such segment becomes one final event with its translation.
 struct Soniox: CloudService {
     let engine = SpeechEngine.soniox
-    let translates = true
     let apiKey: String
     let language: String
     let target: String

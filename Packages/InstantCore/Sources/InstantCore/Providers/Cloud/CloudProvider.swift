@@ -6,8 +6,6 @@ import Foundation
 protocol CloudService: Sendable {
     associatedtype Parser: CloudParser
     var engine: SpeechEngine { get }
-    /// Final events carry translations.
-    var translates: Bool { get }
     func request() -> URLRequest
     /// Sent first on every connection, before any audio.
     var config: JSONValue? { get }
@@ -42,7 +40,7 @@ protocol CloudParser {
 final class CloudProvider<Service: CloudService>: SpeechProvider {
     let service: Service
     let level = LevelMeter()
-    var translates: Bool { service.translates }
+    var translates: Bool { service.engine.translates }
     private var uplink: Uplink?
     private var feedTask: Task<Void, Never>?
     private var receiveTask: Task<Void, Never>?
@@ -56,7 +54,7 @@ final class CloudProvider<Service: CloudService>: SpeechProvider {
         let uplink = Uplink()
         _ = uplink.attach(socket)
         self.uplink = uplink
-        Trace.shared.event("asr.start", ["engine": service.engine.rawValue, "translates": service.translates])
+        Trace.shared.event("asr.start", ["engine": service.engine.rawValue, "translates": translates])
 
         let fed = AudioClock()
         let ended = AudioEnded()

@@ -4,7 +4,6 @@ import Foundation
 /// on device.
 struct ElevenLabs: CloudService {
     let engine = SpeechEngine.elevenLabs
-    let translates = false
     let apiKey: String
     let language: String
 

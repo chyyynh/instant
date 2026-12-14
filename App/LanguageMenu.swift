@@ -27,8 +27,8 @@ struct LanguagePickers: View {
             }
         }
         .disabled(session.status.isActive)
-        .task {
-            spoken = await AppleProvider.supportedLocales().sorted { Self.name($0.bcp47) < Self.name($1.bcp47) }
+        .task(id: session.engine) {
+            spoken = await session.engine.supportedLocales().sorted { Self.name($0.bcp47) < Self.name($1.bcp47) }
             targets = await AppleTranslator.supportedLanguages().sorted { Self.name($0.minimalIdentifier) < Self.name($1.minimalIdentifier) }
         }
     }
@@ -51,8 +51,14 @@ struct LanguagePickers: View {
         }
     }
 
+    /// The spoken language as one of `spoken`: a cloud engine lists "ja" where Apple lists "ja-JP",
+    /// so the language chosen with one engine still shows with the other.
     private var sourceID: Binding<String> {
-        Binding(get: { session.sourceLocale.bcp47 },
+        Binding(get: {
+                    let current = session.sourceLocale
+                    if spoken.contains(where: { $0.bcp47 == current.bcp47 }) { return current.bcp47 }
+                    return spoken.first { $0.language.languageCode == current.language.languageCode }?.bcp47 ?? current.bcp47
+                },
                 set: { session.setSourceLocale(Locale(identifier: $0)) })
     }
 

@@ -10,11 +10,7 @@ struct APIKey {
     let environment: String
 
     static func speech(_ engine: SpeechEngine) -> APIKey {
-        switch engine {
-        case .soniox: APIKey(account: "soniox-api-key", environment: "SONIOX_API_KEY")
-        case .elevenLabs: APIKey(account: "elevenlabs-api-key", environment: "ELEVENLABS_API_KEY")
-        case .apple: APIKey(account: "", environment: "")
-        }
+        APIKey(account: engine.info.key?.account ?? "", environment: engine.info.key?.environment ?? "")
     }
 
     private var query: [String: Any] {[

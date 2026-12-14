@@ -170,21 +170,17 @@ private struct RecognitionSettings: View {
         let engine = session.engine
         Section {
             Picker("辨識引擎", selection: session.engineBinding) {
-                Text("Apple（裝置上）").tag(SpeechEngine.apple)
-                Text("Soniox（雲端）").tag(SpeechEngine.soniox)
-                Text("ElevenLabs（雲端）").tag(SpeechEngine.elevenLabs)
+                ForEach(SpeechEngine.allCases) { engine in
+                    Text("\(engine.name)（\(engine.isCloud ? "雲端" : "裝置上")）").tag(engine)
+                }
             }
             .disabled(session.status.isActive)
         } header: {
             Text("語音辨識")
         } footer: {
-            switch engine {
-            case .apple: Text("在這台裝置上辨識，不需要網路，聲音不會離開裝置。")
-            case .soniox: Text("聲音會即時上傳到 Soniox，辨識和翻譯都由 Soniox 處理。約 US$0.18／小時，翻譯不另外收費。")
-            case .elevenLabs: Text("聲音會即時上傳到 ElevenLabs（Scribe v2 Realtime）辨識，在這台裝置上翻譯。約 US$0.39／小時。")
-            }
+            Text(engine.info.summary)
         }
-        if engine.isCloud {
+        if let apiKey = engine.info.key {
             Section {
                 if ui.speechKeySet[engine] == true {
                     LabeledContent("API key", value: "已設定")
@@ -196,9 +192,7 @@ private struct RecognitionSettings: View {
                         Button("儲存", action: save)
                             .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
-                    Link("取得 API key", destination: engine == .soniox
-                         ? URL(string: "https://console.soniox.com")!
-                         : URL(string: "https://elevenlabs.io/app/settings/api-keys")!)
+                    Link("取得 API key", destination: apiKey.url)
                 }
             } header: {
                 Text(engine.name)

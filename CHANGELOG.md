@@ -44,6 +44,9 @@ saved data.
 - A listening is titled with the start of its first caption; rename it from the sidebar or its
   ⋯ menu.
 - The spoken and translated languages are remembered across launches.
+- The spoken languages offered are the ones the chosen speech engine recognizes: Soniox's 63 and
+  ElevenLabs' 90-odd, not only Apple's. A language chosen with one engine stays chosen with
+  another that has it.
 - Floating captions are only the captions while you listen: their controls show when the
   pointer is over them. Drag the card's edges or corners to make it the size you want (Settings'
   number of lines is gone); it keeps that size as captions come, and they glide up inside it,

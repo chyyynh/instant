@@ -31,8 +31,7 @@ func run(_ args: [String]) async -> Int32 {
     let session = LiveSession(sourceLocale: Locale(identifier: source), targetLanguage: Locale.Language(identifier: target))
     session.engine = engine
     session.apiKey = { engine in
-        let name = engine == .soniox ? "SONIOX_API_KEY" : "ELEVENLABS_API_KEY"
-        return ProcessInfo.processInfo.environment[name].flatMap { $0.isEmpty ? nil : $0 }
+        engine.info.key.flatMap { ProcessInfo.processInfo.environment[$0.environment] }.flatMap { $0.isEmpty ? nil : $0 }
     }
     let watchdog = Task { @MainActor in
         while !Task.isCancelled {
