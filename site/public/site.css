@@ -509,3 +509,5 @@ footer a { color: var(--muted); }
 .langs a:hover { background: var(--surface); }
 .langs a[aria-current="page"] { color: var(--red); }
 .site-header .langs { margin-inline-start: -0.75rem; }
+/* Japanese headings break between phrases, not inside a word (ウ／インドウ). */
+:lang(ja) :is(h1, h2, h3) { word-break: auto-phrase; }

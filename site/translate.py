@@ -47,6 +47,8 @@ def build(lang, home, pairs, blocks):
         name = m.group(1)
         return f"/images/{lang}/{name}" if (SITE / "images" / lang / name).exists() else f"/images/{name}"
     page = re.sub(r'(?<=["\s])images/([\w.-]+)', image, page)
+    if (SITE / "images" / lang / "mac.png").exists():
+        swap('content="https://instantcaptions.app/images/mac.png"', f'content="https://instantcaptions.app/images/{lang}/mac.png"')
     leftover = [m for m in re.findall(r"[一-鿿]{2,}", re.sub(r'lang="(zh-Hant|ja)"[^<]*<|<ruby>.*?</ruby>|<(?:p|span|div)[^>]*lang="(?:ja|zh-Hant)"[^>]*>.*?</(?:p|span|div)>', "", page))]
     # Meant to stay: the 中文/日本語 in the language pairs, the menu's label, a Japanese quote.
     leftover = set(leftover) - {"中文", "日本語", "語言", "今日中", "資料"}
@@ -314,7 +316,7 @@ EN = dict(
     lede='Livestreams, lectures, meetings, the people around you: <span class="squig">bilingual captions</span> as they speak. Afterwards, replay it line by line.',
     get_mac="Download for Mac", iphone_button="iPhone",
     heard_label="Caption examples: one app, many languages", listening="Listening",
-    alt_mac="The Mac window: listenings by date on the left; on the right, a meeting’s captions in Chinese with the originals, the line playing highlighted.",
+    alt_mac="The Mac window: listenings by date on the left; on the right, a meeting’s captions in English over the Japanese originals, the line playing highlighted.",
     alt_live="The iPhone app listening: English translations and the Japanese originals appear line by line, a red Stop button below.",
     who_h2='Wherever there are<br>no subtitles, <span class="mark-l">it helps</span>',
     who_p='Korean, Japanese, Chinese, French, Spanish… <span class="squig">whatever you hear</span>, read it in the language you know.',
@@ -408,7 +410,7 @@ JA = dict(
     lede='配信、授業、会議、目の前の会話。話すそばから<span class="squig">2か国語の字幕</span>に。あとから1文ずつ聞き直せます。',
     get_mac="Mac版をダウンロード", iphone_button="iPhone版",
     heard_label="字幕の例：ひとつのアプリで、いろいろな言語を", listening="聞き取り中",
-    alt_mac="Mac版のウインドウ：左に日付順の記録、右に会議の中国語字幕と原文。再生中の文がハイライトされています。",
+    alt_mac="Mac版のウインドウ：左に日付順の記録、右に会議の日本語字幕と英語の原文。再生中の文がハイライトされています。",
     alt_live="聞き取り中のiPhone版：日本語訳と英語の原文が1文ずつ表示され、下に赤い停止ボタン。",
     who_h2='字幕のない場面で、<br><span class="mark-l">役に立つ</span>',
     who_p='韓国語、英語、中国語、フランス語、スペイン語……<span class="squig">どの言語でも</span>、読める言語に翻訳します。',
@@ -502,7 +504,7 @@ KO = dict(
     lede='라이브 방송, 수업, 회의, 바로 옆의 대화까지. 말하는 즉시 <span class="squig">이중 언어 자막</span>으로. 끝난 뒤에도 한 문장씩 다시 들을 수 있어요.',
     get_mac="Mac용 다운로드", iphone_button="iPhone용",
     heard_label="자막 예시: 하나의 앱으로 여러 언어를", listening="듣는 중",
-    alt_mac="Mac 버전 창: 왼쪽은 날짜순 듣기 기록, 오른쪽은 회의의 중국어 자막과 원문이며 재생 중인 문장이 강조되어 있어요.",
+    alt_mac="Mac 버전 창: 왼쪽은 날짜순 듣기 기록, 오른쪽은 회의의 한국어 자막과 일본어 원문이며 재생 중인 문장이 강조되어 있어요.",
     alt_live="듣는 중인 iPhone 버전: 한국어 번역과 일본어 원문이 한 문장씩 나타나고, 아래에 빨간 중지 버튼이 있어요.",
     who_h2='자막이 없는 곳이라면,<br>어디서든 <span class="mark-l">쓸모 있어요</span>',
     who_p='일본어, 영어, 중국어, 프랑스어, 스페인어…… <span class="squig">어떤 언어든</span> 내가 읽을 수 있는 언어로 바꿔 줘요.',

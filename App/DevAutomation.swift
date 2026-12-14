@@ -26,7 +26,8 @@ import ScreenCaptureKit
 ///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|services picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
 ///   stand-in window. INSTANT_APPEARANCE=dark|light. INSTANT_CLICK=<x>,<y> clicks the main window
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
-///   would, without moving it.
+///   would, without moving it. INSTANT_WINDOW_SIZE=<w>x<h> and INSTANT_OVERLAY_SIZE=<w>x<h> size the
+///   main window and the floating captions, without saving those frames.
 /// - INSTANT_DEMO_STOP_AT=<s> stops listening that long after launch; then INSTANT_PLAY_AT=<s> plays
 ///   the recording from there. INSTANT_LIBRARY=1 shows the newest saved listening
 ///   (INSTANT_LIBRARY=<title> the first whose title starts so), INSTANT_PLAY_SENTENCE=<n> then
@@ -53,6 +54,21 @@ enum DevAutomation {
         if env["INSTANT_OVERLAY"] == "1" { ui.overlayShown = true }
         if env["INSTANT_SETTINGS"] == "1" { openSettings() }
         if env["INSTANT_MENUBAR"] == "1" { openMenuBarPreview(session: session, ui: ui) }
+        // A size for the main window or the floating captions, for screenshots. The window stops
+        // saving its frame first, so the installed app's saved one stays as it is.
+        for (key, id) in [("INSTANT_WINDOW_SIZE", WindowID.main), ("INSTANT_OVERLAY_SIZE", WindowID.overlay)] {
+            let parts = env[key]?.split(separator: "x").compactMap { Double($0) } ?? []
+            guard parts.count == 2 else { continue }
+            Task {
+                try? await Task.sleep(for: .seconds(1.5))
+                guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id) == true }) else { return }
+                window.setFrameAutosaveName("")
+                var frame = window.frame
+                frame.origin.y += frame.height - parts[1]
+                frame.size = NSSize(width: parts[0], height: parts[1])
+                window.setFrame(frame, display: true)
+            }
+        }
         if let click = env["INSTANT_CLICK"] {
             // A click at "x,y" from the window's top-left, through the window as a real one goes:
             // to check what the pointer can reach, without moving it.
