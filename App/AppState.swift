@@ -52,9 +52,13 @@ final class AppUI {
     #endif
     /// Playback of the last listening's recording, once it has stopped.
     var player: Player?
-    /// What the main window shows: the session, or a listening from the sidebar. nil only on
-    /// iPhone, back at the list.
+    /// What the main window shows: the session, or a listening from the sidebar.
     var selection: SidebarItem? = .now
+    #if os(iOS)
+    /// iPhone: the listenings, slid out from under the screen.
+    var drawerOpen = false
+    var settingsShown = false
+    #endif
     /// A listening being renamed or about to be deleted, from the sidebar or its own screen.
     var renaming: SavedListening?
     var deleting: SavedListening?

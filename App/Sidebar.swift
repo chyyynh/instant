@@ -32,15 +32,13 @@ struct Sidebar: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { BottomBar() }
         #else
-        .searchable(text: $search, placement: .sidebar, prompt: "搜尋字幕或翻譯")
         .safeAreaInset(edge: .top, spacing: 0) {
             LanguageMenu()
-                .padding(.horizontal, 20)
-                .padding(.vertical, 6)
+                .padding(.horizontal, 14)
+                .padding(.top, 12)
+                .padding(.bottom, 8)
         }
-        .toolbar {
-            ToolbarItem { ListenButton() }
-        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { DrawerBar(search: $search) }
         #endif
         .overlay {
             if !search.isEmpty && days.isEmpty {
@@ -52,10 +50,10 @@ struct Sidebar: View {
         }
     }
 
-    #if os(macOS)
     /// Rows drawn here rather than in a List: an AppKit-backed sidebar list outside a split view
     /// crashed in SwiftUI's pointer tracking when rows changed under the pointer (a listening
     /// starting, the library loading), reading torn-down state as the main actor's executor.
+    /// iPhone draws the drawer's the same way.
     private var list: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 1) {
@@ -64,7 +62,11 @@ struct Sidebar: View {
                 }
                 ForEach(days, id: \.day) { group in
                     Text(group.title)
+                        #if os(macOS)
                         .font(.caption.weight(.semibold))
+                        #else
+                        .font(.subheadline)
+                        #endif
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 8)
                         .padding(.top, 14)
@@ -82,28 +84,6 @@ struct Sidebar: View {
             .padding(.vertical, 6)
         }
     }
-    #else
-    private var list: some View {
-        List(selection: Binding(get: { ui.selection }, set: { ui.selection = $0 })) {
-            if let live = library.listening(library.liveID) {
-                SidebarRow(listening: live, live: true)
-                    .tag(SidebarItem.now)
-            }
-            ForEach(days, id: \.day) { group in
-                Section(group.title) {
-                    ForEach(group.listenings) { listening in
-                        SidebarRow(listening: listening, live: false)
-                            .tag(SidebarItem.listening(listening.id))
-                            .contextMenu {
-                                Button("重新命名…", systemImage: "pencil") { ui.renaming = listening }
-                                Button("刪除…", systemImage: "trash", role: .destructive) { ui.deleting = listening }
-                            }
-                    }
-                }
-            }
-        }
-    }
-    #endif
 
     /// This language's listenings matching the search, by day, newest first. The one being
     /// listened to is above them.
@@ -127,8 +107,8 @@ struct Sidebar: View {
     }
 }
 
-#if os(macOS)
-/// A sidebar line that shows its item when clicked, highlighted while it's shown.
+/// A sidebar line that shows its item when clicked, highlighted while it's shown. iPhone: and
+/// slides the drawer home.
 private struct SelectableRow<Label: View>: View {
     let item: SidebarItem
     @ViewBuilder let label: Label
@@ -136,20 +116,33 @@ private struct SelectableRow<Label: View>: View {
 
     var body: some View {
         let selected = ui.selection == item
-        Button { ui.selection = item } label: {
+        Button {
+            ui.selection = item
+            #if os(iOS)
+            withAnimation(.drawer) { ui.drawerOpen = false }
+            #endif
+        } label: {
             label
+                #if os(macOS)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
                 .background(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
                 .contentShape(.rect(cornerRadius: 8))
+                #else
+                .padding(.horizontal, 10)
+                .padding(.vertical, 9)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .foregroundStyle(.primary)
+                .background(selected ? AnyShapeStyle(.primary.opacity(0.1)) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 12))
+                .contentShape(.rect(cornerRadius: 12))
+                #endif
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
-#endif
 
 /// One line per listening: where it was heard, its title, how long (or, live, for how long so far).
 private struct SidebarRow: View {
@@ -310,8 +303,7 @@ extension Locale {
     }
 }
 
-#if os(macOS)
-/// Searching the listenings, at the top of the sidebar.
+/// Searching the listenings: at the top of the sidebar, at the foot of the drawer.
 private struct SearchField: View {
     @Binding var text: String
     @Environment(AppUI.self) private var ui
@@ -326,6 +318,10 @@ private struct SearchField: View {
                 .focused($focused)
                 // Space is typed here, rather than starting or stopping.
                 .onChange(of: focused) { ui.textEditing = focused }
+                #if os(iOS)
+                .submitLabel(.search)
+                .onChange(of: ui.drawerOpen) { if !ui.drawerOpen { focused = false } }
+                #endif
             if !text.isEmpty {
                 Button("清除", systemImage: "xmark.circle.fill") { text = "" }
                     .labelStyle(.iconOnly)
@@ -333,11 +329,19 @@ private struct SearchField: View {
                     .foregroundStyle(.secondary)
             }
         }
+        #if os(macOS)
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(.primary.opacity(0.07), in: .capsule)
+        #else
+        .padding(.horizontal, 16)
+        .frame(height: 48)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        #endif
     }
 }
+
+#if os(macOS)
 
 /// Under the list: settings.
 private struct BottomBar: View {
@@ -355,24 +359,54 @@ private struct BottomBar: View {
     }
 }
 #else
-/// iPhone: start listening from the list (its menu picks the input), or stop.
+/// The drawer's foot, as in Claude: settings, search, and a new listening.
+private struct DrawerBar: View {
+    @Binding var search: String
+    @Environment(AppUI.self) private var ui
+
+    var body: some View {
+        GlassEffectContainer {
+            HStack(spacing: 10) {
+                Button("設定", systemImage: "gearshape") { ui.settingsShown = true }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .frame(width: 48, height: 48)
+                    .glassEffect(.regular.interactive(), in: .circle)
+                    .buttonStyle(.plain)
+                SearchField(text: $search)
+                ListenButton()
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 8)
+    }
+}
+
+/// iPhone: a new listening from the drawer (back on the session's screen), or stop the one going.
 struct ListenButton: View {
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
 
     var body: some View {
-        @Bindable var session = session
-        if session.status.isActive {
-            Button(session.status == .running ? "停止" : "取消", systemImage: "stop.fill") {
-                if session.status == .running { Task { await session.stop() } } else { session.cancelStart() }
-            }
-            .foregroundStyle(.red)
-        } else {
-            Button("開始聆聽", systemImage: "plus") {
-                ui.selection = .now
-                ui.start(session)
+        Group {
+            if session.status.isActive {
+                Button(session.status == .running ? "停止" : "取消", systemImage: "stop.fill") {
+                    if session.status == .running { Task { await session.stop() } } else { session.cancelStart() }
+                }
+            } else {
+                Button("新的聆聽", systemImage: "mic.fill") {
+                    ui.selection = .now
+                    withAnimation(.drawer) { ui.drawerOpen = false }
+                    ui.start(session)
+                }
             }
         }
+        .labelStyle(.iconOnly)
+        .font(.title3)
+        .foregroundStyle(.white)
+        .frame(width: 48, height: 48)
+        .glassEffect(.regular.tint(.red).interactive(), in: .circle)
+        .buttonStyle(.plain)
     }
 }
 #endif

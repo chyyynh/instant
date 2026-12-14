@@ -3,8 +3,8 @@ import SwiftUI
 @preconcurrency import Translation
 
 /// The main window. Mac: listenings beside the one on screen (MacWindow).
-/// iPhone: the listenings, and the session or a listening pushed from them; going back to the
-/// list clears the selection.
+/// iPhone: the session or a listening, with the listenings in a drawer under it (☰ or a swipe
+/// from the left edge).
 struct ContentView: View {
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
@@ -49,22 +49,37 @@ struct ContentView: View {
         #if os(macOS)
         MacWindow()
         #else
-        NavigationSplitView {
+        @Bindable var ui = ui
+        Drawer(isOpen: $ui.drawerOpen) {
             Sidebar()
-        } detail: {
-            if showsSession {
-                SessionView(showsLast: ui.selection != .now && ui.selection != nil)
-            } else if case .listening(let id) = ui.selection, let listening = library.listening(id) {
-                ListeningDetail(listening: listening)
-                    .id(id)
-            } else {
-                ContentUnavailableView("找不到這則紀錄", systemImage: "questionmark.text.page")
+        } content: {
+            NavigationStack {
+                screen
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button("聆聽紀錄", systemImage: "line.3.horizontal") {
+                                withAnimation(.drawer) { ui.drawerOpen = true }
+                            }
+                        }
+                    }
             }
         }
+        .sheet(isPresented: $ui.settingsShown) { SettingsSheet() }
         #endif
     }
 
     #if os(iOS)
+    @ViewBuilder private var screen: some View {
+        if showsSession {
+            SessionView(showsLast: ui.selection != .now && ui.selection != nil)
+        } else if case .listening(let id) = ui.selection, let listening = library.listening(id) {
+            ListeningDetail(listening: listening)
+                .id(id)
+        } else {
+            ContentUnavailableView("找不到這則紀錄", systemImage: "questionmark.text.page")
+        }
+    }
+
     /// The session shows its last listening until the next one starts: as that
     /// listening in the list, too.
     private var showsSession: Bool {
@@ -109,23 +124,19 @@ struct SessionView: View {
     /// window subtitle is plain text, so a timer-style Text wouldn't update by itself).
     @State private var now = Date.now
     @ScaledMetric(relativeTo: .title2) private var typeScale = 1.0
-    @State private var settingsShown = false
 
     /// Caption size on screen: the chosen size, scaled with Dynamic Type.
     private var points: Double { captionPoints * typeScale }
 
     var body: some View {
-        NavigationStack {
-            content
-                .navigationTitle(title)
-                .toolbarTitleMenu { SessionPickers(session: session) }
-                .navigationSubtitle(subtitle)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbar { toolbar }
-                .safeAreaBar(edge: .bottom) { bottomBar }
-        }
-        .sheet(isPresented: $settingsShown) { SettingsSheet() }
-        .animation(.smooth(duration: 0.3), value: session.status.isActive)
+        content
+            .navigationTitle(title)
+            .toolbarTitleMenu { SessionPickers(session: session) }
+            .navigationSubtitle(subtitle)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { toolbar }
+            .safeAreaBar(edge: .bottom) { bottomBar }
+            .animation(.smooth(duration: 0.3), value: session.status.isActive)
         .task(id: session.status == .running) {
             while session.status == .running, !Task.isCancelled {
                 now = .now
@@ -210,9 +221,6 @@ struct SessionView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
-            Button("設定", systemImage: "gearshape") { settingsShown = true }
-        }
         if let transport = TransportButton.Kind(session: session, idleShowsButton: showsLast) {
             ToolbarItem(placement: .bottomBar) { CaptionSizeMenu() }
             ToolbarSpacer(.flexible, placement: .bottomBar)

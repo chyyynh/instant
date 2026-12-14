@@ -30,6 +30,9 @@ saved data.
 
 ### Changed
 
+- iPhone: the listenings are in a drawer under the screen, as in Threads or Claude. ☰ or a
+  swipe from the left edge slides the screen aside; settings, search and a new listening are at
+  the drawer's foot.
 - Instant's bundle ID is now app.instantcaptions.instant, after its website. Settings and API
   keys carry over; macOS asks once more for the microphone and screen recording.
 - The Mac window is redone: the listenings on the left, the one you're looking at in a card, on
