@@ -240,22 +240,29 @@ private struct OverlayView: View {
     // MARK: Captions
 
     /// The window's captions view in its compact style: newest at the bottom, scrolling up as
-    /// they come like roll-up subtitles, the speech being heard on a line after them; scroll back
-    /// to read earlier ones, and it follows again once back at the bottom.
+    /// they come like roll-up subtitles; scroll back to read earlier ones, and it follows again
+    /// once back at the bottom. Under them, the window's own card of the speech being heard.
     private var captions: some View {
-        CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: true, player: nil,
-                     languageCode: session.sourceLanguageCode, style: .compact,
-                     speech: session.status == .running ? session.pendingText : nil,
-                     hidesOriginal: translationOnly)
-            .overlay(alignment: .bottomLeading) {
-                if session.captions.isEmpty && session.pendingText.isEmpty {
-                    Text(placeholder)
-                        .font(CaptionMetrics.originalFont(captionPoints))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, Self.inset)
-                        .padding(.bottom, 14)
-                }
+        VStack(spacing: 0) {
+            CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: true, player: nil,
+                         languageCode: session.sourceLanguageCode, style: .compact,
+                         hidesOriginal: translationOnly)
+            if session.status == .running, !translationOnly,
+               !session.captions.isEmpty || !session.pendingText.isEmpty {
+                LiveCard(points: captionPoints)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
+        }
+        .animation(.easeOut(duration: 0.2), value: session.status == .running)
+        .overlay(alignment: .bottomLeading) {
+            if session.captions.isEmpty && session.pendingText.isEmpty {
+                Text(placeholder)
+                    .font(CaptionMetrics.originalFont(captionPoints))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, Self.inset)
+                    .padding(.bottom, 14)
+            }
+        }
     }
 
     private var placeholder: String {

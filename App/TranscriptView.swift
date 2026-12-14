@@ -25,9 +25,6 @@ struct CaptionsView: View {
     /// The spoken language's code, for furigana.
     let languageCode: String?
     var style: Style = .window
-    /// The speech being heard, on a line after the captions (the window shows it in a card of its
-    /// own instead).
-    var speech: String? = nil
     /// Translations only, whatever the setting (floating captions' own choice).
     var hidesOriginal = false
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
@@ -87,10 +84,6 @@ struct CaptionsView: View {
                             Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
                         }
                 }
-                if original, let speech, !speech.isEmpty {
-                    SpeechLine(text: speech, points: points)
-                        .transition(.opacity)
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .selectable(!compact)
@@ -134,11 +127,7 @@ struct CaptionsView: View {
             guard let playing, player?.isPlaying == true else { return }
             withAnimation(.easeOut(duration: 0.3)) { position.scrollTo(id: playing, anchor: .center) }
         }
-        // And as the speech being heard comes and grows, and when the view is resized.
-        .onChange(of: speech) {
-            guard live, following else { return }
-            withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .bottom) }
-        }
+        // And when the view is resized.
         .onChange(of: points) {
             if live, following { position.scrollTo(edge: .bottom) }
         }
@@ -242,47 +231,35 @@ struct CaptionRow: View, Equatable {
     }
 }
 
-/// Speech not yet captioned, in a glass card pinned under the window's captions.
+/// Speech not yet captioned, in a glass card pinned under the captions (the window's and floating
+/// captions' alike): a waveform moving with the sound level, then the recognized text on one
+/// sliding line.
 struct LiveCard: View {
     @Environment(LiveSession.self) private var session
     let points: Double
 
     var body: some View {
-        SpeechLine(text: session.pendingText, points: points, spacing: 12)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
+                Image(systemName: "waveform", variableValue: Self.meterValue(session.audioLevel))
+                    .symbolEffect(.variableColor.iterative, isActive: session.status == .running && session.pendingText.isEmpty)
+                    .foregroundStyle(.green)
+                    .accessibilityLabel("音量")
+            }
+            if session.pendingText.isEmpty {
+                Text("聆聽中…")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))
+            }
+        }
+        .font(CaptionMetrics.originalFont(points))
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
-    }
-}
-
-/// The speech being heard, as it's recognized: a waveform moving with the sound level, then the
-/// text on one sliding line (or "聆聽中…" before there's any). The window's live card and floating
-/// captions both show it this way; the text takes the color around it.
-struct SpeechLine: View {
-    @Environment(LiveSession.self) private var session
-    let text: String
-    let points: Double
-    var spacing: CGFloat = 6
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: spacing) {
-            TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
-                Image(systemName: "waveform", variableValue: Self.meterValue(session.audioLevel))
-                    .symbolEffect(.variableColor.iterative, isActive: session.status == .running && text.isEmpty)
-                    .foregroundStyle(.green)
-                    .accessibilityLabel("音量")
-            }
-            if text.isEmpty {
-                Text("聆聽中…")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                TickerLine(text: text, font: CaptionMetrics.originalFont(points))
-            }
-        }
-        .font(CaptionMetrics.originalFont(points))
     }
 
     /// Maps peak level (dBFS -60…0) to 0…1 so quiet speech still registers.
