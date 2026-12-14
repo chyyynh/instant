@@ -13,12 +13,23 @@ struct CaptionsView: View {
         let start: TimeInterval
     }
 
+    /// The window's captions, or floating captions' (`compact`): closer together, coming in at
+    /// the bottom while there are few, without a scroll bar, selection or a "最新" button (the
+    /// panel is small, and dragging it moves it).
+    enum Style { case window, compact }
+
     let captions: [Item]
     /// Being heard: follow the newest line, dim the older ones.
     let live: Bool
     let player: Player?
     /// The spoken language's code, for furigana.
     let languageCode: String?
+    var style: Style = .window
+    /// The speech being heard, on a line after the captions (the window shows it in a card of its
+    /// own instead).
+    var speech: String? = nil
+    /// Translations only, whatever the setting (floating captions' own choice).
+    var hidesOriginal = false
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.showOriginal) private var showOriginal = true
     @AppStorage(Pref.furigana) private var furiganaEnabled = true
@@ -34,7 +45,9 @@ struct CaptionsView: View {
     @State private var readerScrolling = false
 
     /// Captions further back than this are dimmed, so the eye lands on the newest ones.
-    private static let recentCount = 3
+    private var recentCount: Int { compact ? 1 : 3 }
+    private var compact: Bool { style == .compact }
+    private var original: Bool { showOriginal && !hidesOriginal }
 
     /// Caption size on screen: the chosen size, scaled with Dynamic Type on iOS.
     private var points: Double {
@@ -49,14 +62,14 @@ struct CaptionsView: View {
         let playing = playingIndex
         let furigana = furiganaEnabled && Furigana.isAvailable && Furigana.applies(toLanguageCode: languageCode)
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 18) {
+            LazyVStack(alignment: .leading, spacing: compact ? 10 : 18) {
                 // Captions never change once shown, so equal rows skip re-rendering. Their ids are
                 // their indices (append-only).
                 ForEach(captions.indices, id: \.self) { index in
                     let line = captions[index]
-                    CaptionRow(translation: line.translation, original: showOriginal ? line.source : nil, points: points,
+                    CaptionRow(translation: line.translation, original: original ? line.source : nil, points: points,
                                furigana: furigana, originalFirst: originalFirst,
-                               dimmed: live && index < captions.count - Self.recentCount)
+                               dimmed: live && index < captions.count - recentCount)
                         .equatable()
                         .background {
                             if playing == index {
@@ -74,19 +87,32 @@ struct CaptionsView: View {
                             Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
                         }
                 }
+                if original, let speech, !speech.isEmpty {
+                    SpeechLine(text: speech, points: points)
+                        .transition(.opacity)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .textSelection(.enabled)
+            .selectable(!compact)
             .scrollTargetLayout()
         }
         // Margins rather than padding: scrolling to a caption (or to the first, as the position
         // settles) aligns it inside them instead of to the edge.
-        .contentMargins(.horizontal, 28, for: .scrollContent)
-        .contentMargins(.vertical, 20, for: .scrollContent)
-        // Start at the top while there's room; once full, keep the newest line in view.
-        .defaultScrollAnchor(.top, for: .alignment)
+        .contentMargins(.horizontal, compact ? 18 : 28, for: .scrollContent)
+        .contentMargins(.top, compact ? 22 : 20, for: .scrollContent)
+        .contentMargins(.bottom, compact ? 14 : 20, for: .scrollContent)
+        // The window starts at the top while there's room, like a page; floating captions at the
+        // bottom, like subtitles. Once full, both keep the newest line in view.
+        .defaultScrollAnchor(compact ? .bottom : .top, for: .alignment)
+        // Opened while listening, at the newest line, not the first.
+        .defaultScrollAnchor(live ? .bottom : .top, for: .initialOffset)
         .scrollPosition($position)
+        .onAppear {
+            if live { position.scrollTo(edge: .bottom) }
+        }
+        .scrollIndicators(compact ? .hidden : .automatic)
         .scrollEdgeEffectStyle(.soft, for: .vertical)
+        .scrollEdgeEffectHidden(compact, for: .vertical)
         .onScrollPhaseChange { _, phase in
             readerScrolling = phase == .interacting || phase == .decelerating
         }
@@ -108,11 +134,19 @@ struct CaptionsView: View {
             guard let playing, player?.isPlaying == true else { return }
             withAnimation(.easeOut(duration: 0.3)) { position.scrollTo(id: playing, anchor: .center) }
         }
+        // And as the speech being heard comes and grows, and when the view is resized.
+        .onChange(of: speech) {
+            guard live, following else { return }
+            withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .bottom) }
+        }
         .onChange(of: points) {
             if live, following { position.scrollTo(edge: .bottom) }
         }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in
+            if live, following { position.scrollTo(edge: .bottom) }
+        }
         .overlay(alignment: .bottomTrailing) {
-            if live, !following {
+            if live, !following, !compact {
                 Button("最新", systemImage: "arrow.down") { scrollToNewest() }
                     .buttonStyle(.glass)
                     .keyboardShortcut(.downArrow, modifiers: .command)
@@ -208,42 +242,60 @@ struct CaptionRow: View, Equatable {
     }
 }
 
-/// Speech not yet captioned, in a glass card pinned under the captions: a level-driven waveform,
-/// and the recognized Japanese as it changes.
+/// Speech not yet captioned, in a glass card pinned under the window's captions.
 struct LiveCard: View {
     @Environment(LiveSession.self) private var session
     let points: Double
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
-                Image(systemName: "waveform", variableValue: Self.meterValue(session.audioLevel))
-                    .symbolEffect(.variableColor.iterative, isActive: session.status == .running && session.pendingText.isEmpty)
-                    .foregroundStyle(.green)
-                    .accessibilityLabel("音量")
-            }
-            Group {
-                if session.pendingText.isEmpty {
-                    Text("聆聽中…")
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))
-                }
-            }
-            .font(CaptionMetrics.originalFont(points))
-        }
+        SpeechLine(text: session.pendingText, points: points, spacing: 12)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
         .glassEffect(.regular, in: .rect(cornerRadius: 18))
         .padding(.horizontal, 12)
         .padding(.bottom, 12)
     }
+}
+
+/// The speech being heard, as it's recognized: a waveform moving with the sound level, then the
+/// text on one sliding line (or "聆聽中…" before there's any). The window's live card and floating
+/// captions both show it this way; the text takes the color around it.
+struct SpeechLine: View {
+    @Environment(LiveSession.self) private var session
+    let text: String
+    let points: Double
+    var spacing: CGFloat = 6
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: spacing) {
+            TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
+                Image(systemName: "waveform", variableValue: Self.meterValue(session.audioLevel))
+                    .symbolEffect(.variableColor.iterative, isActive: session.status == .running && text.isEmpty)
+                    .foregroundStyle(.green)
+                    .accessibilityLabel("音量")
+            }
+            if text.isEmpty {
+                Text("聆聽中…")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                TickerLine(text: text, font: CaptionMetrics.originalFont(points))
+            }
+        }
+        .font(CaptionMetrics.originalFont(points))
+    }
 
     /// Maps peak level (dBFS -60…0) to 0…1 so quiet speech still registers.
     static func meterValue(_ level: Float) -> Double {
         let dB = 20 * log10(max(Double(level), 1e-4))
         return min(max((dB + 60) / 60, 0), 1)
+    }
+}
+
+extension View {
+    /// Text selection on or off: the modifier takes a type, not a flag.
+    @ViewBuilder func selectable(_ on: Bool) -> some View {
+        if on { textSelection(.enabled) } else { textSelection(.disabled) }
     }
 }
 

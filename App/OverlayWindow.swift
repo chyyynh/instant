@@ -115,14 +115,9 @@ private struct OverlayView: View {
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
-    @AppStorage(Pref.showOriginal) private var showOriginal = true
     @AppStorage(Pref.overlayTranslationOnly) private var translationOnly = false
     @State private var hovering = false
-    @State private var position = ScrollPosition(idType: String.self)
-    @State private var following = true
-    @State private var readerScrolling = false
 
-    private var original: Bool { showOriginal && !translationOnly }
 
     /// The controls show while the pointer is over the captions, and until listening is under
     /// way; otherwise there are only the captions.
@@ -244,82 +239,23 @@ private struct OverlayView: View {
 
     // MARK: Captions
 
-    /// The captions so far, newest at the bottom, scrolling up as they come like a roll-up
-    /// subtitle; scroll back to read earlier ones, and it follows again once back at the bottom.
+    /// The window's captions view in its compact style: newest at the bottom, scrolling up as
+    /// they come like roll-up subtitles, the speech being heard on a line after them; scroll back
+    /// to read earlier ones, and it follows again once back at the bottom.
     private var captions: some View {
-        let lines = Array(session.captions.suffix(Self.history))
-        return ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: 8) {
-                if lines.isEmpty && session.pendingText.isEmpty {
+        CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: true, player: nil,
+                     languageCode: session.sourceLanguageCode, style: .compact,
+                     speech: session.status == .running ? session.pendingText : nil,
+                     hidesOriginal: translationOnly)
+            .overlay(alignment: .bottomLeading) {
+                if session.captions.isEmpty && session.pendingText.isEmpty {
                     Text(placeholder)
                         .font(CaptionMetrics.originalFont(captionPoints))
                         .foregroundStyle(.secondary)
+                        .padding(.horizontal, Self.inset)
+                        .padding(.bottom, 14)
                 }
-                // Each caption is its translation with its original right under it; older ones dimmed.
-                ForEach(lines) { line in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(line.translation ?? "")
-                            .font(CaptionMetrics.translationFont(captionPoints))
-                        if original {
-                            Text(line.source)
-                                .font(CaptionMetrics.originalFont(captionPoints))
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .opacity(line.id == lines.last?.id ? 1 : 0.55)
-                    .transition(.opacity)
-                }
-                // Speech not translated yet, fainter than what's settled: it may still change.
-                if original, !session.pendingText.isEmpty {
-                    // Marked as still being heard, apart from the originals above: a moving
-                    // waveform before it, and a green tint.
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Image(systemName: "waveform")
-                            .symbolEffect(.variableColor.iterative)
-                        TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(captionPoints))
-                    }
-                    .font(CaptionMetrics.originalFont(captionPoints))
-                    .foregroundStyle(Color.green.mix(with: .white, by: 0.45).opacity(0.85))
-                    .transition(.opacity)
-                }
-                Color.clear.frame(height: 0).id(Self.bottom)
             }
-            .padding(.horizontal, Self.inset)
-            .padding(.top, 22)
-            .padding(.bottom, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // While there are few, they sit at the bottom, where the next one comes in.
-        .defaultScrollAnchor(.bottom, for: .alignment)
-        .scrollIndicators(.hidden)
-        .defaultScrollAnchor(.bottom)
-        .scrollPosition($position)
-        .onScrollPhaseChange { _, phase in
-            readerScrolling = phase == .interacting || phase == .decelerating
-        }
-        .onScrollGeometryChange(for: Bool.self) { geometry in
-            geometry.visibleRect.maxY >= geometry.contentSize.height - 24
-        } action: { _, atBottom in
-            // Content growing also moves the bottom away; only the reader's own scrolling unfollows.
-            guard readerScrolling || atBottom, following != atBottom else { return }
-            following = atBottom
-        }
-        // Glide up to each new caption, and as the speech in progress grows.
-        .onChange(of: lines.last?.id) { followNewest() }
-        .onChange(of: session.pendingText) { followNewest() }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { _ in followNewest(animated: false) }
-    }
-
-    private static let history = 50
-    private static let bottom = "bottom"
-
-    private func followNewest(animated: Bool = true) {
-        guard following else { return }
-        if animated {
-            withAnimation(.smooth(duration: 0.35)) { position.scrollTo(id: Self.bottom, anchor: .bottom) }
-        } else {
-            position.scrollTo(id: Self.bottom, anchor: .bottom)
-        }
     }
 
     private var placeholder: String {

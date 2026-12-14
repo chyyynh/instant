@@ -43,6 +43,8 @@ saved data.
   over bright video, not a light glass. Switched to from the window, they appear at its bottom.
 - The speech still being heard stays on one line, in the window and in floating captions, and
   slides left as it grows so its newest words stay in view.
+- Floating captions show captions as the window does: original first and furigana follow your
+  settings there too, and right-click copies a caption.
 
 ### Fixed
 
