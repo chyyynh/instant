@@ -273,11 +273,13 @@
     /* A screenshot in a plain black iPhone: a bezel, the iPhone 17 Pro's screen corners. */
     .iphone {
       display: block;
-      padding: 3.2%;
       background: #0c0c0e;
       border-radius: 16.5% / 7.6%;
       box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 1.5rem 3.5rem rgb(0 0 0 / 0.35);
     }
+    /* The bezel is a margin on the screen inside, not padding on the phone: percentages of
+       either are of the containing block's width, which for the screen is the phone's. */
+    .iphone picture { display: block; margin: 3.2%; }
     .iphone img { display: block; inline-size: 100%; block-size: auto; border-radius: 13.7% / 6.3%; }
     .feature .phone-shot { justify-self: center; inline-size: min(100%, 16.5rem); margin: 0; }
 
