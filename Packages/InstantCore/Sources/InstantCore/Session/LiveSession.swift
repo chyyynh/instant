@@ -128,6 +128,9 @@ public final class LiveSession {
     public var engine: SpeechEngine = .apple
     /// The user's key for a cloud engine, read when a session starts.
     public var apiKey: (SpeechEngine) -> String? = { _ in nil }
+    /// Recognizes with this provider instead of the engine's, for trying out a recognizer that
+    /// isn't an engine yet (Experiments/). The engine should be `.apple`, which needs no key.
+    public var makeProvider: ((ProviderOptions) -> SpeechProvider)?
 
     public init(sourceLocale: Locale = Locale(identifier: "ja-JP"),
                 targetLanguage: Locale.Language = Locale.Language(identifier: "zh-Hant-TW")) {
@@ -157,7 +160,8 @@ public final class LiveSession {
             let engine = engine
             let key = engine.isCloud ? apiKey(engine) ?? "" : ""
             if engine.isCloud && key.isEmpty { throw SessionError.missingAPIKey(engine) }
-            let provider = engine.makeProvider(ProviderOptions(source: sourceLocale, target: targetLanguage, apiKey: key))
+            let options = ProviderOptions(source: sourceLocale, target: targetLanguage, apiKey: key)
+            let provider = makeProvider?(options) ?? engine.makeProvider(options)
 
             if !provider.translates {
                 status = .preparing(String(localized: "準備翻譯…", bundle: .module))
