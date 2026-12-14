@@ -6,6 +6,12 @@
 #   ./script/release.sh --publish   # also publish GitHub release v<version>, and the appcast on
 #                                   # the website (site/public/appcast.xml, deployed)
 #
+# Each release is a patch release unless you set the version yourself: when v<version> in
+# project.yml is already out, --publish moves on to the next patch version (0.2.0 → 0.2.1), with
+# a new build number, CHANGELOG's [Unreleased] section as its notes, a commit and a tag, pushed.
+# For a minor or major release, run ./script/version.sh <version>, name the CHANGELOG section,
+# commit and tag it (git tag v<version>) first.
+#
 # Needs, once per Mac:
 #   - A "Developer ID Application" certificate: Xcode › Settings › Accounts › Manage Certificates › +
 #   - Notary credentials in the keychain, saved under the profile name "instant":
@@ -34,6 +40,36 @@ sparkle=$packages/artifacts/sparkle/Sparkle/bin
 
 step() { print -P "%B==> $1%b" }
 fail() { print -u2 "error: $1"; exit 1 }
+
+if $publish && gh release view "v$version" >/dev/null 2>&1; then
+  next=${version%.*}.$(( ${version##*.} + 1 ))
+  step "Instant $version is out: releasing $next"
+  git diff --quiet && git diff --cached --quiet || fail "commit your changes first."
+  # What's under [Unreleased], up to the next section, must say something.
+  notes=$(awk '/^## \[Unreleased\]/ { found = 1; next } /^## \[/ { found = 0 } found' CHANGELOG.md)
+  [[ -n ${notes//[[:space:]]/} ]] || fail "CHANGELOG.md has nothing under [Unreleased] to release."
+  ./script/version.sh "$next" >/dev/null
+  python3 - "$version" "$next" "$(date +%F)" <<'PY'
+import sys
+previous, version, day = sys.argv[1:]
+changelog = open("CHANGELOG.md", encoding="utf-8").read()
+changelog = changelog.replace("## [Unreleased]\n", f"## [Unreleased]\n\n## [{version}] - {day}\n", 1)
+link = "https://github.com/chyyynh/instant/compare"
+changelog = changelog.replace(f"[Unreleased]: {link}/v{previous}...HEAD\n",
+    f"[Unreleased]: {link}/v{version}...HEAD\n[{version}]: {link}/v{previous}...v{version}\n", 1)
+open("CHANGELOG.md", "w", encoding="utf-8").write(changelog)
+PY
+  git commit -q -m "Version $next" project.yml Instant.xcodeproj CHANGELOG.md
+  git tag "v$next"
+  git push -q origin HEAD "v$next"
+  version=$next
+  dmg=$out/Instant-$version.dmg
+fi
+if $publish; then
+  [[ $(git rev-parse "v$version^{commit}" 2>/dev/null) == $(git rev-parse HEAD) ]] \
+    || fail "tag v$version isn't on this commit: tag it (git tag -f v$version) and push it first."
+  git diff --quiet && git diff --cached --quiet || fail "commit your changes first: the release is built from them."
+fi
 
 # Check everything that can fail late before spending minutes on a build.
 step "Checking Instant $version (team $team)"
