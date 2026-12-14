@@ -3,382 +3,248 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="text-scale" content="scale">
   <meta name="color-scheme" content="light dark">
   <title>Instant：即時語音翻譯字幕，給 Mac 和 iPhone</title>
-  <meta name="description" content="聽見外語，讀成中文。影片、會議、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
+  <meta name="description" content="聽見外語，讀成中文。直播、上課、開會、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
   <link rel="canonical" href="https://instantcaptions.app/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://instantcaptions.app/">
   <meta property="og:title" content="Instant：即時語音翻譯字幕">
-  <meta property="og:description" content="聽見外語，讀成中文。影片、會議、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
+  <meta property="og:description" content="聽見外語，讀成中文。直播、上課、開會、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
   <meta property="og:image" content="https://instantcaptions.app/images/mac.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='229' fill='%23ff453a'/%3E%3Cg transform='translate%2810 -15%29' fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822' stroke-width='88'/%3E%3Cpath d='M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532' stroke-width='76'/%3E%3C/g%3E%3C/svg%3E">
   <style>
     :root {
-      color-scheme: light dark;
-
-      --bg-light: #fbfbfd;       --bg-dark: #0b0b0d;
-      --surface-light: #f2f2f5;  --surface-dark: #18181b;
-      --text-light: #1d1d1f;     --text-dark: #f5f5f7;
-      --muted-light: #5f5f66;    --muted-dark: #a1a1a8;
-      --line-light: #e3e3e8;     --line-dark: #26262b;
-      /* Lines that draw something, like the AI section's connections. */
-      --line-strong-light: #c7c7cf; --line-strong-dark: #3d3d45;
-      /* The app's start button red; darker in light mode so white text on it stays readable. */
-      --red-light: #d62d20;      --red-dark: #ff453a;
-      /* The listening waveform's green. */
-      --green-light: #1f9d47;    --green-dark: #30d158;
-
-      --bg: var(--bg-light);
-      --surface: var(--surface-light);
-      --text: var(--text-light);
-      --muted: var(--muted-light);
-      --line: var(--line-light);
-      --line-strong: var(--line-strong-light);
-      --red: var(--red-light);
-      --green: var(--green-light);
-
-      @media (prefers-color-scheme: dark) {
-        --bg: var(--bg-dark);
-        --surface: var(--surface-dark);
-        --text: var(--text-dark);
-        --muted: var(--muted-dark);
-        --line: var(--line-dark);
-        --line-strong: var(--line-strong-dark);
-        --red: var(--red-dark);
-        --green: var(--green-dark);
-      }
-
-      @supports (color: light-dark(white, black)) {
-        --bg: light-dark(var(--bg-light), var(--bg-dark));
-        --surface: light-dark(var(--surface-light), var(--surface-dark));
-        --text: light-dark(var(--text-light), var(--text-dark));
-        --muted: light-dark(var(--muted-light), var(--muted-dark));
-        --line: light-dark(var(--line-light), var(--line-dark));
-        --line-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
-        --red: light-dark(var(--red-light), var(--red-dark));
-        --green: light-dark(var(--green-light), var(--green-dark));
-      }
-
-      accent-color: var(--red);
+      color-scheme: light;
+      --ink: #1c1a22;
+      --paper: #fbfaf7;
+      --card: #ffffff;
+      --muted: #6b6775;
+      --line: #ebe7e0;
+      --red: #ff4b3e;
+      --green: #16b364;
+      --yellow: #ffd84d;
+      --lime: #b8f26b;
+      --pink: #ff9ccf;
+      --sky: #7cc8ff;
+      --violet: #b9a2ff;
+      --orange: #ffad5c;
+      --surface: #f1eee8;
+      --text: var(--ink);
+      --sans: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --soft: 0 1px 2px rgb(30 20 10 / 0.05), 0 14px 34px -14px rgb(30 20 10 / 0.22);
+      /* A die-cut sticker: a white edge that follows the shape, and a soft shadow under it. */
+      --die: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 5px 8px rgb(30 20 10 / 0.22));
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "PingFang TC", "Hiragino Sans", "Apple SD Gothic Neo", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
     a { color: inherit; }
-    .visually-hidden {
-      position: absolute;
-      clip-path: inset(50%);
-      inline-size: 1px;
-      block-size: 1px;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-    :focus-visible { outline: 3px solid var(--red); outline-offset: 3px; border-radius: 4px; }
-    img { display: block; max-width: 100%; height: auto; }
-
+    img { max-inline-size: 100%; }
     .wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
-
-    h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+    h1, h2, h3 { text-wrap: balance; font-weight: 800; letter-spacing: -0.01em; }
     p { text-wrap: pretty; }
+    h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin: 0 0 1rem; }
+
+    /* ---------- Stickers ---------- */
+    .stk { display: inline-block; filter: var(--die); rotate: var(--r, 0deg); }
+    /* A word as a label sticker. */
+    .mark-y, .mark-p, .mark-l { display: inline-block; padding: 0.02em 0.22em; border-radius: 0.28em; filter: var(--die); rotate: -2.5deg; margin-inline: 0.08em; }
+    .mark-y { background: var(--yellow); }
+    .mark-p { background: var(--pink); rotate: 2deg; }
+    .mark-l { background: var(--lime); }
+    .emo { position: absolute; font-size: clamp(2.4rem, 1.8rem + 2vw, 3.6rem); line-height: 1; filter: var(--die); rotate: var(--r, 0deg); font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; }
 
     /* ---------- Header ---------- */
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      color-scheme: dark;
-      color: #f5f5f7;
-      background: rgb(11 11 13 / 0.72);
-      backdrop-filter: saturate(1.6) blur(20px);
-      -webkit-backdrop-filter: saturate(1.6) blur(20px);
-      border-bottom: 1px solid rgb(255 255 255 / 0.08);
-    }
-    .site-header .wrap {
-      display: flex;
-      align-items: center;
-      gap: 1.5rem;
-      min-height: 3.5rem;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 700;
-      font-size: 1.0625rem;
-      text-decoration: none;
-      margin-inline-end: auto;
-    }
-    .mark { inline-size: 1.5em; block-size: 1.5em; flex-shrink: 0; }
-    .site-header nav { display: flex; gap: 1.5rem; font-size: 0.875rem; }
-    .site-header nav a { color: rgb(245 245 247 / 0.72); text-decoration: none; }
-    .site-header nav a:hover { color: #fff; }
-    @media (width < 40em) { .site-header nav .optional { display: none; } }
+    .site-header { position: sticky; top: 0; z-index: 10; background: color-mix(in oklab, var(--paper) 85%, transparent); backdrop-filter: blur(16px) saturate(1.4); }
+    .site-header .wrap { display: flex; align-items: center; gap: 1.5rem; block-size: 3.75rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.125rem; text-decoration: none; }
+    .brand .mark { inline-size: 1.8rem; block-size: 1.8rem; }
+    .site-header nav { display: flex; gap: 1.25rem; margin-inline-start: auto; font-size: 0.9375rem; font-weight: 600; }
+    .site-header nav a { text-decoration: none; color: var(--muted); }
+    .site-header nav a:hover { color: var(--ink); }
+    @media (width < 44em) { .site-header nav .optional { display: none; } }
 
     /* ---------- Buttons ---------- */
-
-    .button {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.8rem 1.6rem;
-      border-radius: 999px;
-      font-weight: 600;
-      text-decoration: none;
-      border: 1px solid var(--line);
-      transition: background-color 0.15s, border-color 0.15s;
-    }
-    .button:hover { border-color: var(--muted); }
-    .button.primary { background: var(--red); border-color: transparent; color: #fff; }
-    .button.primary:hover { background: color-mix(in oklab, var(--red), black 12%); }
-    .button.small { padding: 0.4rem 1rem; font-size: 0.875rem; }
+    .button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.5rem; border-radius: 999px; border: 0; background: var(--card); color: var(--ink); font-weight: 800; text-decoration: none; line-height: 1.2; box-shadow: var(--soft); transition: translate 0.15s, box-shadow 0.15s; }
+    .button:hover { translate: 0 -2px; }
+    .button:active { translate: 0 1px; }
+    .button.primary { background: var(--red); color: #fff; box-shadow: 0 10px 22px -10px rgb(255 75 62 / 0.8); }
+    .button.small { padding: 0.45rem 1rem; font-size: 0.875rem; }
     .button svg { inline-size: 1.1em; block-size: 1.1em; flex-shrink: 0; }
+    .button.soon { color: var(--muted); cursor: default; box-shadow: none; background: var(--surface); }
+    .button.soon:hover, .button.soon:active { translate: none; }
 
-    /* ---------- Hero (always dark, like a screening room) ---------- */
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: clip; padding-block: clamp(3.5rem, 2rem + 5vw, 6.5rem) clamp(3.5rem, 2rem + 5vw, 6rem); text-align: center;
+      background: radial-gradient(circle at 1px 1px, rgb(30 20 10 / 0.09) 1px, transparent 0) 0 0 / 24px 24px, var(--paper); }
+    .hero h1 { font-size: clamp(3rem, 1.6rem + 6vw, 6rem); line-height: 1.12; margin: 0 0 1.4rem; }
+    .lede { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--muted); max-inline-size: 32em; margin: 0 auto 2rem; font-weight: 500; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; }
+    .kicker { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+    .kicker li { font-size: 0.8125rem; font-weight: 700; border-radius: 999px; padding: 0.2rem 0.8rem; background: var(--card); box-shadow: var(--soft); color: var(--muted); }
 
-    .hero {
-      color-scheme: dark;
-      color: #f5f5f7;
-      background: #0b0b0d;
-      /* Below: room for the iPhone hanging off the Mac window. */
-      padding-block: clamp(3.5rem, 2rem + 6vw, 7rem) clamp(4.5rem, 3rem + 6vw, 8rem);
-      text-align: center;
-      overflow: clip;
+    /* Speech bubbles in many languages, stuck around the headline. */
+    .bubbles { position: absolute; inset: 0; pointer-events: none; }
+    .bubble { position: absolute; font-weight: 800; font-size: clamp(0.95rem, 0.75rem + 0.6vw, 1.3rem); padding: 0.45em 0.95em; border-radius: 1.2em; filter: var(--die); rotate: var(--r); }
+    .bubble::after { content: ""; position: absolute; inset-block-end: -0.42em; inset-inline-start: 1.1em; inline-size: 0.9em; block-size: 0.9em; background: inherit; rotate: 45deg; border-radius: 0 0 0.2em 0; }
+    .bubble.b1 { --r: -8deg; inset-block-start: 16rem; inset-inline-start: 7%; background: var(--yellow); }
+    .bubble.b2 { --r: 7deg; inset-block-start: 12rem; inset-inline-end: 8%; background: var(--sky); }
+    .bubble.b3 { --r: 5deg; inset-block-start: 50rem; inset-inline-start: 4%; background: var(--pink); }
+    .bubble.b4 { --r: -5deg; inset-block-start: 47rem; inset-inline-end: 4%; background: var(--lime); }
+    .bubble.b5 { --r: -6deg; inset-block-start: 31rem; inset-inline-end: 4%; background: var(--violet); }
+    .emo.e1 { --r: -12deg; inset-block-start: 29rem; inset-inline-start: 13%; }
+    .emo.e2 { --r: 10deg; inset-block-start: 21rem; inset-inline-end: 17%; }
+    .badge { position: absolute; inset-block-start: 38rem; inset-inline-start: 9%; display: grid; place-items: center; inline-size: 5.5rem; block-size: 5.5rem; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; font-size: 1rem; line-height: 1.15; text-align: center; filter: var(--die); rotate: -14deg; }
+    @media (prefers-reduced-motion: no-preference) {
+      .bubble, .emo, .badge { animation: bob 4s ease-in-out infinite alternate; }
+      .b2, .e2 { animation-delay: -1s; } .b3 { animation-delay: -2s; } .b4, .badge { animation-delay: -3s; } .b5, .e1 { animation-delay: -1.5s; }
     }
-    .hero .button { border-color: rgb(255 255 255 / 0.2); }
-    .hero .button.primary { background: #ff453a; color: #1a0300; }
-    .hero .button.primary:hover { background: #ff6157; }
+    @keyframes bob { to { translate: 0 -8px; } }
+    @media (width < 62em) { .hero { padding-block-start: 5.5rem; } .bubble.b3, .bubble.b4, .bubble.b5, .emo, .badge { display: none; } .bubble.b1 { inset-block-start: 1.2rem; inset-inline-start: 4%; } .bubble.b2 { inset-block-start: 1.2rem; inset-inline-end: 4%; } }
+    .hero-text { position: relative; }
 
-    .hero h1 {
-      font-size: clamp(2.5rem, 1.5rem + 4.5vw, 5rem);
-      line-height: 1.08;
-      margin: 0 0 1.25rem;
+    /* The caption card. */
+    .heard { position: relative; max-inline-size: 40rem; margin: clamp(2.5rem, 1.5rem + 3vw, 3.5rem) auto 0; text-align: start; background: var(--card); border-radius: 1.75rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); box-shadow: var(--soft); }
+    .heard::after { content: "LIVE"; position: absolute; inset-block-start: -0.9rem; inset-inline-end: 1.5rem; background: var(--red); color: #fff; font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.08em; padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 6deg; }
+    .heard-top { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
+    .heard-top .live-dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--red); }
+    @media (prefers-reduced-motion: no-preference) { .heard-top .live-dot { animation: pulse 1.4s ease-in-out infinite; } }
+    @keyframes pulse { 50% { opacity: 0.25; } }
+    .heard ul { list-style: none; margin: 0; padding: 0; display: grid; }
+    .heard li { grid-area: 1 / 1; }
+    .heard li[hidden] { display: block; visibility: hidden; }
+    .heard .orig { margin: 0 0 0.35rem; font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.5rem); line-height: 1.9; color: var(--muted); font-weight: 600; }
+    .heard rt { font-size: 0.45em; color: var(--green); }
+    .heard .tr { margin: 0 0 1rem; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); font-weight: 800; line-height: 1.25; }
+    .pair { display: inline-block; margin: 0; font-size: 0.75rem; font-weight: 800; border-radius: 999px; padding: 0.1rem 0.65rem; background: var(--yellow); filter: var(--die); rotate: -3deg; }
+    @media (prefers-reduced-motion: no-preference) {
+      .heard li:not([hidden]) .orig { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) both; }
+      .heard li:not([hidden]) .tr { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.3s both; }
+      .heard li:not([hidden]) .pair { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.45s both; }
     }
-    .hero h1 .soft { color: rgb(245 245 247 / 0.55); }
-    .lede {
-      font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
-      color: rgb(245 245 247 / 0.7);
-      max-width: 34em;
-      margin: 0 auto 2.25rem;
-    }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
-    .fineprint { color: rgb(245 245 247 / 0.5); font-size: 0.875rem; margin: 1rem 0 0; }
+    @keyframes pop { from { opacity: 0; scale: 0.9; translate: 0 0.4rem; } }
 
-    /* The apps themselves: the Mac window, an iPhone in front of its corner. */
-    .devices {
-      position: relative;
-      max-width: 62rem;
-      margin: clamp(3rem, 2rem + 4vw, 5rem) auto 0;
-      padding-inline-end: clamp(1.5rem, 7vw, 6rem);
-      text-align: start;
-    }
-    .devices .mac img {
-      display: block;
-      inline-size: 100%;
-      block-size: auto;
-      /* The window's own corners are in the image: a shadow that follows them. */
-      filter: drop-shadow(0 2rem 4rem rgb(0 0 0 / 0.6));
-    }
-    .devices .iphone {
-      position: absolute;
-      inset-inline-end: 0;
-      inset-block-end: -10%;
-      inline-size: clamp(6.5rem, 25%, 15rem);
-    }
-
-    .wave { display: inline-flex; gap: 2px; align-items: center; block-size: 1em; }
-    .wave i {
-      inline-size: 2px;
-      block-size: 40%;
-      border-radius: 1px;
-      background: #30d158;
-      @media (prefers-reduced-motion: no-preference) {
-        animation: level 0.9s ease-in-out infinite alternate;
-      }
-    }
-    .wave i:nth-child(2) { animation-delay: -0.3s; block-size: 80%; }
-    .wave i:nth-child(3) { animation-delay: -0.6s; block-size: 60%; }
-    .wave i:nth-child(4) { animation-delay: -0.15s; block-size: 90%; }
-    .wave i:nth-child(5) { animation-delay: -0.45s; block-size: 50%; }
-    @keyframes level { from { scale: 1 0.35; } }
+    .devices { position: relative; max-inline-size: 62rem; margin: clamp(3.5rem, 2rem + 5vw, 6rem) auto 0; padding-inline-end: clamp(1.5rem, 7vw, 6rem); text-align: start; }
+    .devices .mac img { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 1.75rem 2.5rem rgb(30 20 10 / 0.28)); }
+    .devices .iphone { position: absolute; inset-inline-end: 0; inset-block-end: -10%; inline-size: clamp(6.5rem, 25%, 15rem); }
 
     /* ---------- Sections ---------- */
+    .section { padding-block: clamp(4.5rem, 3rem + 5vw, 7.5rem); }
+    .eyebrow { display: inline-block; margin: 0 0 1rem; font-weight: 800; font-size: 0.875rem; border-radius: 999px; padding: 0.2rem 0.85rem; background: var(--sky); filter: var(--die); rotate: -3deg; }
+    #who .eyebrow { background: var(--pink); }
+    #privacy .eyebrow { background: var(--lime); }
+    .intro { max-inline-size: 44rem; margin-block-end: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); }
+    .intro p:not(.eyebrow) { color: var(--muted); margin: 0; font-size: 1.1875rem; font-weight: 500; }
 
-    section { scroll-margin-top: 4rem; }
-    .section { padding-block: clamp(4rem, 2.5rem + 5vw, 7rem); }
-    .section + .section { border-top: 1px solid var(--line); }
+    /* ---------- Who: cards with a sticker on the corner ---------- */
+    .bento { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(3, 1fr);
+      grid-template-areas: "idol idol learn" "study travel learn" "work work work"; }
+    .who-card.idol { grid-area: idol; --tint: #ffe3ee; }
+    .who-card.learn { grid-area: learn; --tint: #e4f6dc; }
+    .who-card.study { grid-area: study; --tint: #e0efff; }
+    .who-card.travel { grid-area: travel; --tint: #ffecd6; }
+    .who-card.work { grid-area: work; --tint: #ece6ff; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; align-items: center; }
+    @media (width < 56em) {
+      .bento { grid-template-columns: 1fr 1fr; grid-template-areas: "idol idol" "learn learn" "study travel" "work work"; }
+      .who-card.work { grid-template-columns: 1fr 1fr; }
+      .who-card.work > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (width < 36em) {
+      .bento { grid-template-columns: 1fr; grid-template-areas: "idol" "learn" "study" "travel" "work"; }
+      .who-card.work { grid-template-columns: 1fr; }
+    }
+    .who-card { position: relative; display: flex; flex-direction: column; min-block-size: 17rem; padding: 1.6rem; border-radius: 1.75rem; background: var(--tint); }
+    .who-card .emo { inset-block-start: -1.1rem; inset-inline-end: 1.1rem; font-size: clamp(2.6rem, 2rem + 1.6vw, 3.4rem); }
+    @media (prefers-reduced-motion: no-preference) { .who-card:hover .emo { animation: wiggle 0.5s ease-in-out; } }
+    @keyframes wiggle { 30% { rotate: calc(var(--r) - 10deg); } 70% { rotate: calc(var(--r) + 8deg); } }
+    .who-card.idol { min-block-size: 21rem; }
+    .who-scene { margin: 0; font-size: 0.8125rem; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
+    .live { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.06em; background: var(--red); color: #fff; border-radius: 0.35rem; padding: 0.05rem 0.45rem; filter: var(--die); rotate: -4deg; }
+    .who-card h3 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.15; }
+    .who-card.idol h3 { font-size: clamp(2.3rem, 1.5rem + 2.6vw, 3.4rem); }
+    .who-desc { margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.6; font-weight: 500; color: #4a4652; max-inline-size: 30rem; }
+    .who-card.work .who-desc { margin-block-end: 0; }
+    .who-caption { margin-top: auto; padding: 0.9rem 1rem; border-radius: 1.1rem; background: var(--card); display: grid; gap: 0.1rem; box-shadow: var(--soft); }
+    .who-caption p, .study-line p, .ask p { margin: 0; }
+    .who-caption .prev { opacity: 0.4; margin-block-end: 0.4rem; }
+    .who-caption .zh { font-weight: 800; font-size: 1rem; }
+    .who-card.idol .who-caption .zh { font-size: 1.3rem; }
+    .who-caption .ja { font-size: 0.8125rem; color: var(--muted); line-height: 2; font-weight: 500; }
+    .who-caption .pair, .study-line .pair { justify-self: start; margin-block-start: 0.5rem; font-size: 0.6875rem; }
+    .who-card rt { font-size: 0.5em; color: var(--muted); }
+    .study-line { margin-top: auto; padding-block: 1.5rem 1rem; }
+    .study-line .ja { font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 800; line-height: 2.1; }
+    .study-line rt { font-size: 0.45em; color: var(--green); font-weight: 700; }
+    .study-line .zh { font-size: 1.0625rem; font-weight: 600; color: #4a4652; }
+    .mini-player { display: flex; gap: 0.6rem; }
+    .mini-player span { font-size: 0.8125rem; font-weight: 800; padding: 0.3rem 0.85rem; border-radius: 999px; background: var(--card); box-shadow: var(--soft); }
+    .mini-player .on { background: var(--green); color: #fff; filter: var(--die); box-shadow: none; rotate: 4deg; }
+    .ask { padding: 0.9rem 1rem; border-radius: 1.1rem; background: var(--card); display: grid; gap: 0.5rem; box-shadow: var(--soft); }
+    .ask-q { justify-self: end; background: var(--ink); color: #fff; border-radius: 1rem 1rem 0.25rem 1rem; padding: 0.3rem 0.8rem; font-size: 0.9375rem; font-weight: 600; }
+    .ask-a { font-size: 0.9375rem; line-height: 1.55; font-weight: 500; }
+    .ask-a::before { content: "● get_live"; display: block; font: 700 0.75rem ui-monospace, "SF Mono", Menlo, monospace; color: var(--green); margin-block-end: 0.3rem; }
 
-    .eyebrow {
-      color: var(--red);
-      font-weight: 600;
-      font-size: 0.875rem;
-      letter-spacing: 0.04em;
-      margin: 0 0 0.5rem;
-    }
-    h2 {
-      font-size: clamp(1.875rem, 1.25rem + 2.25vw, 3rem);
-      line-height: 1.15;
-      margin: 0 0 1rem;
-    }
-    .intro { max-width: 40rem; margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.5rem); }
-    .intro p, .feature-text p { color: var(--muted); margin: 0 0 1rem; font-size: 1.0625rem; }
-
-    .ways {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-      gap: 1rem;
-    }
-    .way {
-      background: var(--surface);
-      border-radius: 1.5rem;
-      padding: 1.75rem;
-    }
-    .way svg { inline-size: 2rem; block-size: 2rem; color: var(--red); margin-bottom: 1rem; }
-    .way h3 { margin: 0 0 0.5rem; font-size: 1.1875rem; }
-    .way p { margin: 0; color: var(--muted); }
-
-    .feature {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-      gap: clamp(2rem, 1rem + 4vw, 5rem);
-      align-items: center;
-    }
-    .feature + .feature { margin-top: clamp(4rem, 3rem + 5vw, 8rem); }
-    .feature-text h2 { font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2.375rem); }
-    .feature .shot img { filter: drop-shadow(0 1.5rem 3rem rgb(0 0 0 / 0.22)); }
-    @media (width >= 52em) {
-      .feature.flip .shot { order: -1; }
-    }
-    .points { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.6rem; }
-    .points li { display: flex; gap: 0.6rem; color: var(--muted); }
-    .points li::before {
-      content: "";
-      flex-shrink: 0;
-      inline-size: 0.45rem;
-      block-size: 0.45rem;
-      margin-top: 0.6em;
-      border-radius: 50%;
-      background: var(--green);
-    }
-
-    /* ---------- iPhone screens ---------- */
-
-    /* A screenshot in a plain black iPhone: a bezel, the iPhone 17 Pro's screen corners. */
-    .iphone {
-      display: block;
-      background: #0c0c0e;
-      border-radius: 16.5% / 7.6%;
-      box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 1.5rem 3.5rem rgb(0 0 0 / 0.35);
-    }
-    /* The bezel is a margin on the screen inside, not padding on the phone: percentages of
-       either are of the containing block's width, which for the screen is the phone's. */
+    /* ---------- How ---------- */
+    .moments { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block-end: clamp(3rem, 2rem + 4vw, 5rem); }
+    .moment { background: var(--card); border-radius: 1.5rem; padding: 1.5rem; text-decoration: none; box-shadow: var(--soft); transition: translate 0.15s; }
+    .moment:hover { translate: 0 -3px; }
+    .moment .n { display: inline-grid; place-items: center; inline-size: 2.8rem; block-size: 2.8rem; border-radius: 50%; font-weight: 800; background: var(--yellow); filter: var(--die); rotate: -8deg; }
+    .moment:nth-child(2) .n { background: var(--pink); rotate: 6deg; }
+    .moment:nth-child(3) .n { background: var(--lime); rotate: -4deg; }
+    .moment h3 { margin: 0.8rem 0 0.25rem; font-size: 1.375rem; }
+    .moment p { margin: 0; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+    .feature { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem); }
+    @media (width >= 52em) { .feature { grid-template-columns: 1fr 1fr; } .feature.flip .feature-text { order: 2; } }
+    .feature-text h3 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.2; margin: 0 0 1rem; }
+    .feature-text > p { color: var(--muted); margin: 0 0 1.25rem; font-weight: 500; }
+    .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+    .points li { display: flex; gap: 0.6rem; font-weight: 600; }
+    .points li::before { content: "✓"; flex-shrink: 0; display: grid; place-items: center; inline-size: 1.4rem; block-size: 1.4rem; margin-block-start: 0.15rem; border-radius: 50%; background: var(--green); color: #fff; font-size: 0.75rem; font-weight: 900; }
+    .tag { display: inline-block; margin: 0 0 0.9rem; font-size: 0.8125rem; font-weight: 800; border-radius: 999px; padding: 0.15rem 0.75rem; background: var(--yellow); filter: var(--die); rotate: -3deg; }
+    .shot { margin: 0; position: relative; }
+    .shot.overlay-scene { border-radius: 1.75rem; padding: clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1rem, 0.5rem + 2vw, 2.5rem); background: linear-gradient(135deg, #e0efff, #ffe3ee); }
+    .shot.overlay-scene img { display: block; inline-size: 100%; block-size: auto; border-radius: 1rem; box-shadow: 0 1.25rem 2.5rem -1rem rgb(0 0 0 / 0.45); }
+    .phone-shot { justify-self: center; inline-size: min(100%, 16.5rem); }
+    .iphone { display: block; background: #0c0c0e; border-radius: 16.5% / 7.6%; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), 0 1.5rem 3rem rgb(30 20 10 / 0.3); }
     .iphone picture { display: block; margin: 3.2%; }
     .iphone img { display: block; inline-size: 100%; block-size: auto; border-radius: 13.7% / 6.3%; }
-    .feature .phone-shot { justify-self: center; inline-size: min(100%, 16.5rem); margin: 0; }
+    .shot .emo { inset-block-start: -1.4rem; inset-inline-end: -0.6rem; }
 
-    .feature-text h3 {
-      font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
-      line-height: 1.2;
-      margin: 0 0 1rem;
-    }
+    /* ---------- AI ---------- */
+    .ai-band .wrap { background: var(--card); border-radius: 2.25rem; padding: clamp(2rem, 1rem + 4vw, 4rem); box-shadow: var(--soft); width: min(100% - 2rem, 76rem); }
+    .uses { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: clamp(2rem, 1.5rem + 2vw, 3rem) 2rem; }
+    .use { background: var(--surface); border-radius: 1.25rem; padding: 1.25rem; }
+    .use h3 { margin: 0 0 0.35rem; font-size: 1.1875rem; }
+    .use p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+    .setup { margin: 0; padding: 1rem 1.25rem; border-radius: 1rem; background: #1c1a22; color: var(--lime); font-size: 0.875rem; overflow-x: auto; }
+    .setup code { white-space: pre; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    .setup-note { color: var(--muted); font-size: 0.875rem; margin: 0.75rem 0 0; }
 
-    /* The floating captions shown over a dimmed desktop. */
-    .overlay-scene {
-      color-scheme: dark;
-      border-radius: 1.25rem;
-      padding: clamp(1.5rem, 1rem + 4vw, 4rem) clamp(1rem, 0.5rem + 3vw, 3rem);
-      background:
-        radial-gradient(70% 90% at 30% 20%, #2b3d5c, transparent 70%),
-        radial-gradient(60% 80% at 80% 80%, #4a2a3a, transparent 70%),
-        #121216;
-    }
+    /* ---------- Privacy ---------- */
+    .privacy-grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); }
+    @media (width >= 52em) { .privacy-grid { grid-template-columns: 1fr 1.2fr; align-items: start; } }
+    .facts { display: grid; gap: 1rem; }
+    .fact { display: grid; gap: 0.2rem; padding: 1.1rem 1.25rem; border-radius: 1.25rem; background: var(--card); box-shadow: var(--soft); }
+    .fact strong { font-size: 1.0625rem; font-weight: 800; }
+    .fact span { color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
 
-    /* ---------- AI: an AI app asking Instant while it listens ---------- */
+    /* ---------- Closing ---------- */
+    .download { text-align: center; position: relative; overflow: clip; }
+    .download h2 { font-size: clamp(2.4rem, 1.5rem + 3.5vw, 4rem); margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+    .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; max-inline-size: 48rem; margin: 0 auto; text-align: start; }
+    .platform { background: var(--card); border-radius: 1.5rem; padding: 1.75rem; box-shadow: var(--soft); }
+    .platform h3 { margin: 0 0 0.5rem; font-size: 1.5rem; }
+    .platform p { margin: 0 0 1.25rem; color: var(--muted); font-weight: 500; }
+    .fineprint { font-size: 0.875rem; margin: 1.75rem 0 0; color: var(--muted); }
+    .faq details { border-color: var(--line) !important; }
+    .faq summary { font-weight: 800 !important; }
+    footer { color: var(--muted); font-size: 0.875rem; padding-block: 2rem 3rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
+    footer a { color: var(--muted); }
 
-    .pane {
-      background: var(--surface);
-      border-radius: 1.5rem;
-      padding: 1.25rem 1.5rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-    .pane-head {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.8125rem;
-      color: var(--muted);
-    }
-    .pane-head strong { color: var(--text); font-weight: 600; }
-    .pane-head .live {
-      margin-inline-start: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      color: var(--green);
-      font-weight: 600;
-    }
-    .pane-head .live::before {
-      content: "";
-      inline-size: 0.5rem;
-      block-size: 0.5rem;
-      border-radius: 50%;
-      background: currentColor;
-      @media (prefers-reduced-motion: no-preference) {
-        animation: pulse 1.6s ease-in-out infinite;
-      }
-    }
-    @keyframes pulse { 50% { opacity: 0.35; } }
-
-    .cap .tr { font-weight: 650; font-size: 1.0625rem; line-height: 1.35; }
-    .cap .src { color: var(--muted); font-size: 0.9375rem; }
-    .cap.old { opacity: 0.5; }
-    .heard {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-top: auto;
-      padding: 0.6rem 0.9rem;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.9375rem;
-    }
-    .heard .wave i { background: var(--green); }
-
-    .ask {
-      align-self: flex-end;
-      max-inline-size: 85%;
-      background: var(--text);
-      color: var(--bg);
-      border-radius: 1.1rem 1.1rem 0.3rem 1.1rem;
-      padding: 0.6rem 0.95rem;
-    }
-    .tool {
-      align-self: flex-start;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      font-size: 0.8125rem;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 0.25rem 0.7rem;
-    }
-    .tool code { font-size: 0.8125rem; }
     /* The Mac window, as in the hero, with an AI app's window in front of its corner: a
        different app every few seconds, asking about the same meeting. */
     .ai-stage {
@@ -550,144 +416,6 @@
       .agent-tabs { margin-top: 1.25rem; }
     }
 
-    /* Who it's for: a bento of situations, each ending on what Instant shows there. No faces,
-       names or quotes: nobody to quote yet. */
-    .bento {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 1rem;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-areas:
-        "idol  idol  learn"
-        "study travel learn"
-        "work  work  work";
-    }
-    .who-card.idol   { grid-area: idol; }
-    .who-card.learn  { grid-area: learn; }
-    .who-card.study  { grid-area: study; }
-    .who-card.travel { grid-area: travel; }
-    .who-card.work   { grid-area: work; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; align-items: center; }
-    @media (width < 56em) {
-      .bento { grid-template-columns: 1fr 1fr; grid-template-areas: "idol idol" "learn learn" "study travel" "work work"; }
-      .who-card.work { grid-template-columns: 1fr 1fr; }
-      .who-card.work > div:first-child { grid-column: 1 / -1; }
-      .who-card.work .who-desc { margin-block-end: 0; }
-    }
-    @media (width < 36em) {
-      .bento { grid-template-columns: 1fr; grid-template-areas: "idol" "learn" "study" "travel" "work"; }
-      .who-card.work { grid-template-columns: 1fr; }
-    }
-    .who-card {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-      min-block-size: 17rem;
-      padding: 1.5rem;
-      border-radius: 1.5rem;
-      color: #f5f5f7;
-      background: radial-gradient(110% 90% at 90% 0%, var(--tint) 0%, transparent 60%), #141418;
-      border: 1px solid rgb(255 255 255 / 0.08);
-      overflow: hidden;
-    }
-    .who-card.idol   { --tint: rgb(255 80 140 / 0.5); min-block-size: 22rem; }
-    .who-card.learn  { --tint: rgb(48 209 88 / 0.4); }
-    .who-card.study  { --tint: rgb(80 140 255 / 0.45); }
-    .who-card.travel { --tint: rgb(255 160 60 / 0.42); }
-    .who-card.work .who-desc { margin-block-end: 0; }
-    .who-card.work   { --tint: rgb(120 120 255 / 0.42); background: radial-gradient(60% 120% at 100% 0%, var(--tint) 0%, transparent 60%), #141418; }
-    .who-scene { margin: 0; font-size: 0.8125rem; color: rgb(245 245 247 / 0.7); display: flex; align-items: center; gap: 0.5rem; }
-    .live { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.06em; background: #ff375f; color: #fff; border-radius: 0.3rem; padding: 0.05rem 0.4rem; }
-    .who-card h3 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); line-height: 1.2; }
-    .who-card.idol h3 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); }
-    .who-desc { margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.6; color: rgb(245 245 247 / 0.8); max-inline-size: 30rem; }
-    /* The caption, as the floating panel shows it: the line before faded above. */
-    .who-caption {
-      margin-top: auto;
-      padding: 0.8rem 1rem;
-      border-radius: 0.9rem;
-      background: rgb(0 0 0 / 0.55);
-      border: 1px solid rgb(255 255 255 / 0.1);
-      display: grid;
-      gap: 0.1rem;
-    }
-    .who-card:not(.work) .who-caption { margin-block-start: auto; }
-    .who-caption p, .study-line p, .ask p { margin: 0; }
-    .who-caption .prev { opacity: 0.45; margin-block-end: 0.4rem; }
-    .who-caption .zh { font-weight: 600; font-size: 1rem; }
-    .who-card.idol .who-caption .zh { font-size: 1.25rem; }
-    .who-caption .ja { font-size: 0.8125rem; color: #a1a1a8; line-height: 2; }
-    .who-card rt { font-size: 0.5em; color: #8e8e95; }
-    .pair { justify-self: start; margin-block-start: 0.4rem !important; font-size: 0.6875rem; color: #8e8e95; border: 1px solid rgb(255 255 255 / 0.12); border-radius: 999px; padding: 0.05rem 0.55rem; }
-    .study-line .pair { display: inline-block; }
-    /* Learning: one line, large, furigana you can read; the player's repeat and speed. */
-    .study-line { margin-top: auto; padding-block: 1.5rem 1rem; }
-    .study-line .ja { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); font-weight: 600; line-height: 2.1; }
-    .study-line rt { font-size: 0.45em; color: #30d158; font-weight: 500; }
-    .study-line .zh { color: #a1a1a8; font-size: 1rem; }
-    .mini-player { display: flex; gap: 0.5rem; }
-    .mini-player span { font-size: 0.8125rem; padding: 0.3rem 0.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.08); color: #c7c7cc; }
-    .mini-player .on { background: #30d158; color: #0b0b0c; font-weight: 600; }
-    /* The meeting: the captions, and an AI asked about them. */
-    .ask { padding: 0.8rem 1rem; border-radius: 0.9rem; background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.1); display: grid; gap: 0.5rem; }
-    .ask-q { justify-self: end; background: #f5f5f7; color: #1d1d1f; border-radius: 0.9rem 0.9rem 0.25rem 0.9rem; padding: 0.3rem 0.75rem; font-size: 0.9375rem; }
-    .ask-a { font-size: 0.9375rem; line-height: 1.55; color: #f5f5f7; }
-    .ask-a::before { content: "● get_live"; display: block; font: 0.75rem ui-monospace, "SF Mono", Menlo, monospace; color: #8e8e95; margin-block-end: 0.3rem; }
-
-
-    .answer { margin: 0; }
-    .answer ul { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; }
-    .answer li::marker { color: var(--muted); }
-
-    .uses {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-      gap: 1rem;
-    }
-    .use { border-top: 2px solid var(--line); padding-top: 1rem; }
-    .use h3 { margin: 0 0 0.4rem; font-size: 1.0625rem; }
-    .use p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
-    .setup {
-      margin: clamp(2rem, 1.5rem + 2vw, 3rem) 0 0;
-      padding: 1rem 1.25rem;
-      border-radius: 1rem;
-      background: var(--surface);
-      overflow-x: auto;
-      font-size: 0.875rem;
-      line-height: 1.6;
-    }
-    .setup code { white-space: pre; }
-    .setup-note { color: var(--muted); font-size: 0.875rem; margin: 0.75rem 0 0; }
-
-    .privacy {
-      color-scheme: dark;
-      color: #f5f5f7;
-      /* A faint red and green glow, the app's record and listening colors, so the band stands
-         apart from the page in dark mode too. */
-      background:
-        radial-gradient(50% 60% at 20% 0%, rgb(255 69 58 / 0.16), transparent 70%),
-        radial-gradient(50% 60% at 85% 100%, rgb(48 209 88 / 0.12), transparent 70%),
-        #111114;
-      text-align: center;
-    }
-    .section.privacy + .section { border-top: 0; }
-    .privacy h2 { font-size: clamp(2rem, 1.25rem + 3vw, 3.5rem); margin-bottom: 1.5rem; }
-    .privacy .intro { margin-inline: auto; }
-    .privacy .intro p { color: rgb(245 245 247 / 0.65); }
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-      gap: 1rem;
-      text-align: start;
-    }
-    .fact {
-      border: 1px solid rgb(255 255 255 / 0.1);
-      border-radius: 1.25rem;
-      padding: 1.5rem;
-    }
-    .fact strong { display: block; margin-bottom: 0.4rem; }
-    .fact span { color: rgb(245 245 247 / 0.6); font-size: 0.9375rem; }
 
     /* ---------- FAQ ---------- */
 
@@ -735,33 +463,6 @@
       }
     }
 
-    /* ---------- Closing & footer ---------- */
-
-    .download { text-align: center; }
-    .download h2 { margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
-    .platforms {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-      gap: 1rem;
-      max-width: 48rem;
-      margin: 0 auto;
-      text-align: start;
-    }
-    .platform { background: var(--surface); border-radius: 1.5rem; padding: 1.75rem; }
-    .platform h3 { margin: 0 0 0.5rem; font-size: 1.1875rem; }
-    .platform p { margin: 0 0 1.25rem; color: var(--muted); }
-    .button.soon { color: var(--muted); cursor: default; }
-    .button.soon:hover { border-color: var(--line); }
-    .download .fineprint { color: var(--muted); margin-top: 1.75rem; }
-
-    footer {
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 0.875rem;
-      padding-block: 2rem 3rem;
-    }
-    footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
-    footer a { color: var(--muted); }
 
     /* Sections rise in as they scroll into view; decorative, so no fallback. */
     @media (prefers-reduced-motion: no-preference) {
@@ -781,9 +482,9 @@
     <div class="wrap">
       <a class="brand" href="./"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="229" fill="#ff453a"/><g transform="translate(10 -15)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822" stroke-width="80"/><path d="M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532" stroke-width="68"/></g></svg>Instant</a>
       <nav aria-label="主要">
-        <a class="optional" href="#listen">功能</a>
+        <a class="optional" href="#who">誰在用</a>
+        <a class="optional" href="#how">怎麼用</a>
         <a class="optional" href="#ai">AI</a>
-        <a class="optional" href="#privacy">隱私</a>
         <a class="optional" href="#faq">常見問題</a>
         <a href="https://github.com/chyyynh/instant">GitHub</a>
       </nav>
@@ -793,48 +494,81 @@
 
   <main>
     <section class="hero">
-      <div class="wrap">
-        <h1>聽見外語，<br><span class="soft">讀成</span>中文。</h1>
-        <p class="lede">影片、會議、身邊的對話，一邊說一邊變成雙語字幕。Mac 和 iPhone 都有原生 app，辨識和翻譯就在你的裝置上完成。</p>
+      <div class="bubbles" aria-hidden="true">
+        <span class="bubble b1" lang="ko">안녕하세요!</span>
+        <span class="bubble b2" lang="en">Wait, what?</span>
+        <span class="bubble b3" lang="ja">マジで？</span>
+        <span class="bubble b4" lang="fr">Bonjour !</span>
+        <span class="bubble b5" lang="es">¡Hola!</span>
+        <span class="emo e1">🎧</span>
+        <span class="emo e2">🌏</span>
+        <span class="badge">免費<br>開源</span>
+      </div>
+      <div class="wrap hero-text">
+        <ul class="kicker"><li>Mac</li><li>iPhone</li><li>免費開源</li><li>裝置上處理</li></ul>
+        <h1>聽見<span class="mark-y">外語</span>，<br>讀成<span class="mark-p">中文</span>。</h1>
+        <p class="lede">直播、上課、開會、身邊的對話，一邊說，一邊變成雙語字幕。聽完還能一句一句重聽。</p>
         <div class="actions">
-          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-            下載 Mac 版
-          </a>
-          <a class="button" href="#download">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
-            iPhone 版
-          </a>
+          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>下載 Mac 版</a>
+          <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone 版</a>
         </div>
-        <p class="fineprint">免費開源 · macOS 26、iOS 26 以上 · Mac 版已通過 Apple 公證</p>
+        <div class="heard" aria-label="字幕範例：同一個 app，聽不同語言">
+          <p class="heard-top"><span class="live-dot" aria-hidden="true"></span>聆聽中</p>
+          <ul>
+            <li>
+              <p class="orig" lang="ko">다음 투어 때 타이베이에도 갈게요!</p>
+              <p class="tr">下次巡演也會去台北喔！</p>
+              <p class="pair">한국어 → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="en">The midterm paper is due next Friday.</p>
+              <p class="tr">期中報告下週五要交。</p>
+              <p class="pair">English → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="tr">老實說，有點難。</p>
+              <p class="pair">日本語 → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="fr">Le prochain train arrive dans trois minutes.</p>
+              <p class="tr">下一班車三分鐘後進站。</p>
+              <p class="pair">Français → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="es">¿Nos vemos mañana a las diez?</p>
+              <p class="tr">明天十點見？</p>
+              <p class="pair">Español → 中文</p>
+            </li>
+          </ul>
+        </div>
         <div class="devices">
           <div class="mac">
             <picture>
-                <source type="image/avif" srcset="images/mac.avif 1x, images/mac-2x.avif 2x">
-                <img src="images/mac.png" width="957" height="669"
-                     alt="Mac 版視窗：左邊是照日期排列的聆聽紀錄，右邊是一場會議的中文字幕和標了振假名的日文原文，正在播放的那句亮起。">
-              </picture>
+              <source type="image/avif" srcset="images/mac.avif 1x, images/mac-2x.avif 2x">
+              <img src="images/mac.png" width="957" height="669" alt="Mac 版視窗：左邊是照日期排列的聆聽紀錄，右邊是一場會議的中文字幕和原文，正在播放的那句亮起。">
+            </picture>
           </div>
           <span class="iphone">
             <picture>
-                <source type="image/avif" srcset="images/iphone-live.avif 1x, images/iphone-live-2x.avif 2x">
-                <img src="images/iphone-live.png" width="402" height="874"
-                     alt="iPhone 版聆聽中：中文翻譯和日文原文一句句出現，底下是正在說的話和紅色的停止按鈕。">
-              </picture>
+              <source type="image/avif" srcset="images/iphone-live.avif 1x, images/iphone-live-2x.avif 2x">
+              <img src="images/iphone-live.png" width="402" height="874" alt="iPhone 版聆聽中：中文翻譯和原文一句句出現，底下是紅色的停止按鈕。">
+            </picture>
           </span>
         </div>
       </div>
     </section>
 
-    <section class="section who" id="who" aria-labelledby="who-title">
+    <section class="section" id="who" aria-labelledby="who-title">
       <div class="wrap">
         <div class="intro reveal">
           <p class="eyebrow">誰在用</p>
-          <h2 id="who-title">沒有字幕的地方，<br>都用得上</h2>
+          <h2 id="who-title">沒有字幕的地方，<br>都<span class="mark-l">用得上</span></h2>
           <p>韓文、英文、日文、法文、西班牙文……聽到的是哪種語言都行，翻成你讀得懂的那一種。</p>
         </div>
         <ul class="bento">
           <li class="who-card idol reveal">
+            <span class="emo" style="--r:12deg" aria-hidden="true">🎤</span>
             <p class="who-scene"><span class="live">LIVE</span> 偶像直播 · Mac 聲音</p>
             <h3>追星</h3>
             <p class="who-desc">韓團、日本偶像、歐美歌手的直播、見面會、綜藝，官方字幕還沒出來，現在就聽懂在說什麼。</p>
@@ -846,6 +580,7 @@
             </div>
           </li>
           <li class="who-card learn reveal">
+            <span class="emo" style="--r:-10deg" aria-hidden="true">📚</span>
             <p class="who-scene">日劇 · 一句句重聽</p>
             <h3>學語言</h3>
             <p class="who-desc">原文和翻譯上下對照，日文漢字還會標上振假名。聽不清的那句放慢，重複到聽懂為止。</p>
@@ -857,6 +592,7 @@
             <div class="mini-player" aria-hidden="true"><span>↻ 重複這句</span><span class="on">0.75×</span></div>
           </li>
           <li class="who-card study reveal">
+            <span class="emo" style="--r:8deg" aria-hidden="true">🎓</span>
             <p class="who-scene">課堂 · iPhone 麥克風</p>
             <h3>留學生</h3>
             <p class="who-desc">上課、討論課、辦手續都開著，漏聽的下課點回去重聽。</p>
@@ -867,6 +603,7 @@
             </div>
           </li>
           <li class="who-card travel reveal">
+            <span class="emo" style="--r:-8deg" aria-hidden="true">✈️</span>
             <p class="who-scene">地鐵 · iPhone · 不用網路</p>
             <h3>出國玩</h3>
             <p class="who-desc">車站廣播、導覽、店員說的話，拿起 iPhone 就有字幕。</p>
@@ -877,6 +614,7 @@
             </div>
           </li>
           <li class="who-card work reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">💼</span>
             <div>
               <p class="who-scene">線上會議 · 邊聽邊問 AI</p>
               <h3>跟國外團隊開會</h3>
@@ -897,37 +635,42 @@
       </div>
     </section>
 
-    <section class="section" id="listen" aria-labelledby="listen-title">
+    <section class="section" id="how" aria-labelledby="how-title">
       <div class="wrap">
         <div class="intro reveal">
-          <p class="eyebrow">聽的當下</p>
-          <h2 id="listen-title">哪裡有聲音，哪裡就有字幕</h2>
-          <p>電腦裡播的、會議室裡說的，都能一邊聽一邊讀。</p>
+          <p class="eyebrow">怎麼用</p>
+          <h2 id="how-title">從<span class="mark-y">聽</span>到<span class="mark-p">懂</span>，三個時刻</h2>
         </div>
-        <div class="feature">
+        <div class="moments">
+          <a class="moment reveal" href="#listen"><span class="n">01</span><h3>聽的當下</h3><p>字幕一句句出現，跟得上對話。</p></a>
+          <a class="moment reveal" href="#review"><span class="n">02</span><h3>聽完以後</h3><p>每一場都留下來，點哪句就從哪句重聽。</p></a>
+          <a class="moment reveal" href="#ai"><span class="n">03</span><h3>問 AI</h3><p>讓你的 AI 讀字幕，邊聽邊問。</p></a>
+        </div>
+
+        <div class="feature" id="listen">
           <div class="feature-text reveal">
-            <p class="eyebrow">Mac · 影片與線上會議</p>
-            <h3>字幕浮在所有視窗上，連全螢幕也是</h3>
-            <p>YouTube、日劇、Podcast、線上會議，任何 app 播出的聲音都能翻，不用另外接線。字幕條浮在畫面上，拖到哪裡都行，點它也不會搶走影片的焦點。</p>
+            <p class="tag">01 · Mac</p>
+            <h3>字幕浮在所有視窗上，<br>連全螢幕也是</h3>
+            <p>YouTube、直播、Podcast、線上會議，任何 app 播出的聲音都能翻，不用另外接線。字幕條拖到哪裡都行，點它也不會搶走影片的焦點。</p>
             <ul class="points">
               <li>前一句淡淡留著，跟上對話不漏句</li>
               <li>可以只顯示翻譯，或同時看原文</li>
-              <li>選單列也能一鍵開始、停止</li>
+              <li>選單列一鍵開始、停止</li>
             </ul>
           </div>
           <figure class="shot overlay-scene reveal">
+            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
             <picture>
-                <source type="image/avif" srcset="images/overlay.avif 1x, images/overlay-2x.avif 2x">
-                <img src="images/overlay.png" width="500" height="214" loading="lazy"
-                     alt="浮動字幕面板：深色的字幕條，顯示最近幾句中文翻譯和標了振假名的日文原文，底下是正在說的話。">
-              </picture>
+              <source type="image/avif" srcset="images/overlay.avif 1x, images/overlay-2x.avif 2x">
+              <img src="images/overlay.png" width="500" height="214" loading="lazy" alt="浮動字幕面板：最近幾句翻譯和原文，底下是正在說的話。">
+            </picture>
           </figure>
         </div>
         <div class="feature flip">
           <div class="feature-text reveal">
-            <p class="eyebrow">iPhone · 開會、上課、旅行</p>
+            <p class="tag" style="background:var(--sky)">01 · iPhone</p>
             <h3>手機放桌上，聽身邊的人說話</h3>
-            <p>用麥克風聽，字幕馬上出現。想學語言的話，可以讓原文當主角：原文放大在上，翻譯縮小在下，日文漢字標上振假名。</p>
+            <p>上課、開會、問路，用麥克風聽，字幕馬上出現。想學語言，就讓原文當主角：原文放大在上，翻譯縮小在下，日文漢字標上振假名。</p>
             <ul class="points">
               <li>原文或翻譯，誰在上面由你決定</li>
               <li>字幕大小隨手調，遠一點也看得清楚</li>
@@ -938,21 +681,15 @@
             <span class="iphone">
               <picture>
                 <source type="image/avif" srcset="images/iphone-study.avif 1x, images/iphone-study-2x.avif 2x">
-                <img src="images/iphone-study.png" width="402" height="874" loading="lazy"
-                     alt="iPhone 聆聽中，原文在上：日文原文放大、漢字標著振假名，中文翻譯小字在下。">
+                <img src="images/iphone-study.png" width="402" height="874" loading="lazy" alt="iPhone 聆聽中，原文在上、漢字標著振假名，翻譯小字在下。">
               </picture>
             </span>
           </figure>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="review" aria-labelledby="review-title">
-      <div class="wrap">
-        <div class="feature">
+        <div class="feature" id="review">
           <div class="feature-text reveal">
-            <p class="eyebrow">聽完以後</p>
-            <h2 id="review-title">每一場都留下來，一句一句重聽</h2>
+            <p class="tag" style="background:var(--pink)">02 · 聽完以後</p>
+            <h3>每一場都留下來，一句一句重聽</h3>
             <p>字幕和錄音存成一則紀錄，照日期排好。剛剛沒聽懂的那句，點一下就從那句開始播。你每天在聽的，就是最好的教材。</p>
             <ul class="points">
               <li>點任何一句，就從那裡重播</li>
@@ -965,8 +702,7 @@
             <span class="iphone">
               <picture>
                 <source type="image/avif" srcset="images/iphone-listening.avif 1x, images/iphone-listening-2x.avif 2x">
-                <img src="images/iphone-listening.png" width="402" height="874" loading="lazy"
-                     alt="iPhone 上的一則紀錄：正在播放的那句亮起，底下是上一句、播放、下一句和速度按鈕。">
+                <img src="images/iphone-listening.png" width="402" height="874" loading="lazy" alt="iPhone 上的一則紀錄：正在播放的那句亮起，底下是上一句、播放、下一句和速度按鈕。">
               </picture>
             </span>
           </figure>
@@ -974,14 +710,13 @@
       </div>
     </section>
 
-    <section class="section" id="ai" aria-labelledby="ai-title">
+    <section class="section ai-band" id="ai" aria-labelledby="ai-title">
       <div class="wrap">
         <div class="intro reveal">
-          <p class="eyebrow">接上你的 AI</p>
-          <h2 id="ai-title">邊聽邊問，<br>AI 讀得到正在說的話</h2>
-          <p>剛剛他說了什麼？我有沒有聽錯？該怎麼回？在你平常用的 AI app 裡直接問。它會向 Instant 拿字幕，連還在聽的這一場也是即時的，問完繼續聽。</p>
+          <p class="eyebrow">03 · 問 AI</p>
+          <h2 id="ai-title">邊聽邊問，<br>AI <span class="mark-l">讀得到</span>正在說的話</h2>
+          <p>剛剛他說了什麼？我有沒有聽錯？該怎麼回？在你平常用的 AI app 裡直接問。它會向 Instant 拿字幕，連還在聽的這一場也是即時的。</p>
         </div>
-
         <div class="ai-stage reveal">
           <div class="mac" aria-hidden="true">
             <picture>
@@ -1083,11 +818,11 @@
       </div>
     </section>
 
-    <section class="section privacy" id="privacy" aria-labelledby="privacy-title">
-      <div class="wrap">
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap privacy-grid">
         <div class="intro reveal">
           <p class="eyebrow">隱私</p>
-          <h2 id="privacy-title">聲音不離開你的裝置。</h2>
+          <h2 id="privacy-title">聲音<span class="mark-p">不離開</span>你的裝置</h2>
           <p>預設使用 Apple 內建的語音辨識和翻譯，全部在這台 Mac 或 iPhone 上處理。要不要用雲端，由你決定。</p>
         </div>
         <div class="facts">
@@ -1148,14 +883,12 @@
       </div>
     </section>
   </main>
-
   <footer>
     <div class="wrap">
       <span>Instant · Apache License 2.0</span>
       <span><a href="https://github.com/chyyynh/instant">GitHub</a> · <a href="https://github.com/chyyynh/instant/blob/main/CHANGELOG.md">更新紀錄</a> · <a href="https://github.com/chyyynh/instant/issues">回報問題</a></span>
     </div>
   </footer>
-
   <script>
     // The AI section: a different AI app's window every few seconds; its tabs switch by hand.
     {
@@ -1192,6 +925,21 @@
       tabs.style.setProperty("--dwell", dwell + "ms");
       if (still.matches) tabs.style.setProperty("--play", "paused");
       tabs.hidden = false;
+    }
+  </script>
+  <script>
+    // The hero's caption: the next language every few seconds; still with reduced motion.
+    {
+      const items = [...document.querySelectorAll(".heard li")];
+      let i = 0;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setInterval(() => {
+          if (document.hidden) return;
+          items[i].hidden = true;
+          i = (i + 1) % items.length;
+          items[i].hidden = false;
+        }, 3600);
+      }
     }
   </script>
 </body>
