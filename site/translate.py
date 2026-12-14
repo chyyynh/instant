@@ -41,8 +41,12 @@ def build(lang, home, pairs, blocks):
     swap('<a class="brand" href="./">', f'<a class="brand" href="{home}">')
     swap(' aria-current="page">繁體中文', '>繁體中文')
     swap(f'hreflang="{lang}" lang="{lang}">', f'hreflang="{lang}" lang="{lang}" aria-current="page">')
-    page = re.sub(r'(src|srcset)="images/', r'\1="/images/', page)
-    page = page.replace(", images/", ", /images/")
+    # Images from the site's root; the iPhone screens in this language where there are some
+    # (script/site-screenshots.py takes them).
+    def image(m):
+        name = m.group(1)
+        return f"/images/{lang}/{name}" if (SITE / "images" / lang / name).exists() else f"/images/{name}"
+    page = re.sub(r'(?<=["\s])images/([\w.-]+)', image, page)
     leftover = [m for m in re.findall(r"[一-鿿]{2,}", re.sub(r'lang="(zh-Hant|ja)"[^<]*<|<ruby>.*?</ruby>|<(?:p|span|div)[^>]*lang="(?:ja|zh-Hant)"[^>]*>.*?</(?:p|span|div)>', "", page))]
     # Meant to stay: the 中文/日本語 in the language pairs, the menu's label, a Japanese quote.
     leftover = set(leftover) - {"中文", "日本語", "語言", "今日中", "資料"}
@@ -311,7 +315,7 @@ EN = dict(
     get_mac="Download for Mac", iphone_button="iPhone",
     heard_label="Caption examples: one app, many languages", listening="Listening",
     alt_mac="The Mac window: listenings by date on the left; on the right, a meeting’s captions in Chinese with the originals, the line playing highlighted.",
-    alt_live="The iPhone app listening: Chinese translations and the originals appear line by line, a red stop button below.",
+    alt_live="The iPhone app listening: English translations and the Japanese originals appear line by line, a red Stop button below.",
     who_h2='Wherever there are<br>no subtitles, <span class="mark-l">it helps</span>',
     who_p='Korean, Japanese, Chinese, French, Spanish… <span class="squig">whatever you hear</span>, read it in the language you know.',
     how_h2='From <span class="mark-y">hearing</span> to <span class="mark-p">understanding</span>',
@@ -405,7 +409,7 @@ JA = dict(
     get_mac="Mac版をダウンロード", iphone_button="iPhone版",
     heard_label="字幕の例：ひとつのアプリで、いろいろな言語を", listening="聞き取り中",
     alt_mac="Mac版のウインドウ：左に日付順の記録、右に会議の中国語字幕と原文。再生中の文がハイライトされています。",
-    alt_live="聞き取り中のiPhone版：中国語の翻訳と原文が1文ずつ表示され、下に赤い停止ボタン。",
+    alt_live="聞き取り中のiPhone版：日本語訳と英語の原文が1文ずつ表示され、下に赤い停止ボタン。",
     who_h2='字幕のない場面で、<br><span class="mark-l">役に立つ</span>',
     who_p='韓国語、英語、中国語、フランス語、スペイン語……<span class="squig">どの言語でも</span>、読める言語に翻訳します。',
     how_h2='<span class="mark-y">聞く</span>から<span class="mark-p">わかる</span>まで、3つの場面',
@@ -419,7 +423,7 @@ JA = dict(
     f2="iPhoneを机に置いて、周りの人の話を聞く",
     f2p="授業、会議、道を尋ねるときも、マイクで聞き取ってすぐに字幕を表示。語学学習なら原文を主役に：原文を大きく上に、翻訳を小さく下に表示できます。",
     f2a="原文と翻訳、どちらを上にするか選べる", f2b="字幕サイズはその場で調整、離れていても読みやすい", f2c="Macでもマイクで聞き取れます",
-    alt_study="聞き取り中のiPhone：原文が上で漢字にふりがな、翻訳は小さく下に。",
+    alt_study="聞き取り中のiPhone：英語の原文が上に大きく、日本語訳は小さく下に。",
     f3="毎回の記録を、1文ずつ聞き直す",
     f3p="字幕と録音はひとつの記録として日付順に保存されます。聞き取れなかった文はタップすればそこから再生。毎日聞いているものが、いちばんの教材になります。",
     f3a="どの文をタップしても、そこから再生", f3b="1文ずつ進む、同じ文をリピート", f3c="0.75倍速でゆっくり理解", f3d="すべての字幕と翻訳を検索",
@@ -499,7 +503,7 @@ KO = dict(
     get_mac="Mac용 다운로드", iphone_button="iPhone용",
     heard_label="자막 예시: 하나의 앱으로 여러 언어를", listening="듣는 중",
     alt_mac="Mac 버전 창: 왼쪽은 날짜순 듣기 기록, 오른쪽은 회의의 중국어 자막과 원문이며 재생 중인 문장이 강조되어 있어요.",
-    alt_live="듣는 중인 iPhone 버전: 중국어 번역과 원문이 한 문장씩 나타나고, 아래에 빨간 중지 버튼이 있어요.",
+    alt_live="듣는 중인 iPhone 버전: 한국어 번역과 일본어 원문이 한 문장씩 나타나고, 아래에 빨간 중지 버튼이 있어요.",
     who_h2='자막이 없는 곳이라면,<br>어디서든 <span class="mark-l">쓸모 있어요</span>',
     who_p='일본어, 영어, 중국어, 프랑스어, 스페인어…… <span class="squig">어떤 언어든</span> 내가 읽을 수 있는 언어로 바꿔 줘요.',
     how_h2='<span class="mark-y">듣는</span> 순간부터 <span class="mark-p">이해</span>까지, 세 장면',

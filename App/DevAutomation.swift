@@ -18,7 +18,8 @@ import ScreenCaptureKit
 ///   it, INSTANT_DEMO_SPEED=<rate> plays it faster, INSTANT_DEMO_DELAY=<s> waits before starting.
 /// - INSTANT_INPUT=system starts listening to Mac audio instead; INSTANT_INPUT=mic to the microphone.
 /// - INSTANT_DEMO_UI=1 shows a canned listening state (a short meeting) without running the
-///   pipeline, e.g. in the Simulator, which has no speech recognition.
+///   pipeline, e.g. in the Simulator, which has no speech recognition. INSTANT_DEMO_UI=<file.json>
+///   shows another one: {"captions": [[source, translation], …], "pending": "…"}.
 /// - Mac: INSTANT_SNAPSHOT=<prefix> with INSTANT_SNAPSHOT_AT=<s,s,…> captures the main window, plus
 ///   the floating captions (-overlay), Settings (-settings) and the menu bar window (-menubar) when
 ///   open, and writes the transcript as .txt. INSTANT_OVERLAY=1 and
@@ -35,6 +36,11 @@ import ScreenCaptureKit
 ///   CFFIXED_USER_HOME=<dir> a copy keeps its settings apart from the installed one's.
 ///   iPhone: INSTANT_SIDEBAR=1 opens with the drawer of listenings out.
 ///   Mac: INSTANT_SIDEBAR=0 opens with the sidebar hidden.
+private struct DemoMeeting: Decodable {
+    let captions: [[String]]
+    let pending: String
+}
+
 enum DevAutomation {
     @MainActor
     static func run(session: LiveSession, ui: AppUI, library: Library,
@@ -82,6 +88,13 @@ enum DevAutomation {
             }
         }
         #endif
+        if let path = env["INSTANT_DEMO_UI"], path != "1",
+           let data = FileManager.default.contents(atPath: path),
+           let demo = try? JSONDecoder().decode(DemoMeeting.self, from: data) {
+            // The same, in other languages: {"captions": [[source, translation], …], "pending": "…"}.
+            session.showDemoState(captions: demo.captions.map { ($0[0], $0[1]) }, pending: demo.pending, elapsed: 134)
+            return
+        }
         if env["INSTANT_DEMO_UI"] == "1" {
             // A canned meeting, for checking the listening UI without speech recognition.
             session.showDemoState(captions: [
