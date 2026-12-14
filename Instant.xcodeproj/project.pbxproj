@@ -23,6 +23,7 @@
 		872E2EED3BF08B178358ED59 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB7C46A192D1E05E17E174E /* main.swift */; };
 		97B7838565B8F86414CCC690 /* Furifont-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 583558AB020536EC44210974 /* Furifont-OFL.txt */; };
 		9B8BCF8A928CD142FCAE592A /* InstantCore in Frameworks */ = {isa = PBXBuildFile; productRef = 517D7986924C3B80AF6ACC6E /* InstantCore */; };
+		A737F23138B79E66D353662F /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 1933F5DC5E293A5AAD3F11A9 /* AppIcon.icon */; };
 		A9DD62A097093143D2310596 /* Furifont-DATA-LICENSE.md in Resources */ = {isa = PBXBuildFile; fileRef = 6666547456E2BA99F879259A /* Furifont-DATA-LICENSE.md */; };
 		ABB506FD175E6F7B9EB7943A /* PlaybackViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE606314CB675D017F4EB425 /* PlaybackViews.swift */; };
 		B12D4416F1E7FE51FC556819 /* instant-mcp in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 972601DA00AF2C0AA7B1F704 /* instant-mcp */; platformFilters = (macos, ); settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -62,6 +63,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		1933F5DC5E293A5AAD3F11A9 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		1F04A0548CB77E05D1AC2B01 /* ListeningEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningEditing.swift; sourceTree = "<group>"; };
 		2F93348223F06DBCE261AEBC /* Instant.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Instant.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		302DFE912349D69456358860 /* FurifontSansVF.woff2 */ = {isa = PBXFileReference; path = FurifontSansVF.woff2; sourceTree = "<group>"; };
@@ -180,6 +182,7 @@
 			isa = PBXGroup;
 			children = (
 				32F80DD05B80FFFF5F083072 /* APIKey.swift */,
+				1933F5DC5E293A5AAD3F11A9 /* AppIcon.icon */,
 				4337CB201DB2981FAA23F70F /* AppState.swift */,
 				F0A6CB3BA6399A51B07CF8B5 /* Commands.swift */,
 				384E601EAC6EC423297CD2CA /* ContentView.swift */,
@@ -295,6 +298,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A737F23138B79E66D353662F /* AppIcon.icon in Resources */,
 				A9DD62A097093143D2310596 /* Furifont-DATA-LICENSE.md in Resources */,
 				97B7838565B8F86414CCC690 /* Furifont-OFL.txt in Resources */,
 				728AEBD14CEFD6E3EDB6A9C0 /* FurifontSansVF.woff2 in Resources */,
@@ -357,6 +361,7 @@
 		36DC571EACBEBCD86D9187A7 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -435,6 +440,7 @@
 		A410A59CEF92889C6CCC8D96 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
