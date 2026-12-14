@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Instant：即時語音翻譯字幕，給 Mac 和 iPhone</title>
+  <meta name="description" content="聽見外語，讀成中文。影片、直播、上課、會議、身邊的對話，一邊說一邊變成雙語字幕，在你的裝置上處理。免費、開源。">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1024 1024'%3E%3Crect width='1024' height='1024' rx='229' fill='%23ff453a'/%3E%3Cg transform='translate%2810 -15%29' fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822' stroke-width='88'/%3E%3Cpath d='M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532' stroke-width='76'/%3E%3C/g%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #15131a;
+      --paper: #fffaf0;
+      --card: #ffffff;
+      --muted: #55505e;
+      --line: #15131a;
+      --red: #ff4b3e;
+      --green: #12b76a;
+      --yellow: #ffd84d;
+      --lime: #b8f26b;
+      --pink: #ff9ccf;
+      --sky: #7cc8ff;
+      --violet: #b9a2ff;
+      --orange: #ffad5c;
+      /* Names the ported AI section uses. */
+      --surface: #f1ebdd;
+      --text: var(--ink);
+      --sans: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      --pop: 5px 5px 0 var(--ink);
+      --pop-sm: 3px 3px 0 var(--ink);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    img { max-inline-size: 100%; }
+    .wrap { width: min(100% - 3rem, 72rem); margin-inline: auto; }
+    h1, h2, h3 { text-wrap: balance; font-weight: 800; letter-spacing: -0.01em; }
+    p { text-wrap: pretty; }
+    h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.6rem); line-height: 1.15; margin: 0 0 1rem; }
+    /* A word on a highlighter sticker. */
+    .mark-y, .mark-p, .mark-l { display: inline-block; padding: 0 0.18em; border-radius: 0.2em; rotate: -2deg; }
+    .mark-y { background: var(--yellow); }
+    .mark-p { background: var(--pink); rotate: 1.5deg; }
+    .mark-l { background: var(--lime); }
+
+    /* ---------- Header ---------- */
+    .site-header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-block-end: 2px solid var(--ink); }
+    .site-header .wrap { display: flex; align-items: center; gap: 1.5rem; block-size: 3.75rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.125rem; text-decoration: none; }
+    .brand .mark { inline-size: 1.8rem; block-size: 1.8rem; }
+    .site-header nav { display: flex; gap: 1.25rem; margin-inline-start: auto; font-size: 0.9375rem; font-weight: 600; }
+    .site-header nav a { text-decoration: none; }
+    .site-header nav a:hover { text-decoration: underline wavy var(--red); text-underline-offset: 0.3em; }
+    @media (width < 44em) { .site-header nav .optional { display: none; } }
+
+    /* ---------- Buttons: chunky, with a shadow they press into ---------- */
+    .button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.4rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); font-weight: 800; text-decoration: none; line-height: 1.2; box-shadow: var(--pop-sm); transition: translate 0.1s, box-shadow 0.1s; }
+    .button:hover { translate: -1px -1px; box-shadow: 4px 4px 0 var(--ink); }
+    .button:active { translate: 3px 3px; box-shadow: 0 0 0 var(--ink); }
+    .button.primary { background: var(--red); color: #fff; }
+    .button.small { padding: 0.45rem 1rem; font-size: 0.875rem; }
+    .button svg { inline-size: 1.1em; block-size: 1.1em; flex-shrink: 0; }
+    .button.soon { color: var(--muted); cursor: default; box-shadow: none; border-style: dashed; }
+    .button.soon:hover, .button.soon:active { translate: none; box-shadow: none; }
+
+    /* ---------- Hero ---------- */
+    .hero { position: relative; overflow: clip; padding-block: clamp(3rem, 2rem + 5vw, 6rem) clamp(3.5rem, 2rem + 5vw, 6rem); text-align: center;
+      background: radial-gradient(circle at 1px 1px, rgb(21 19 26 / 0.12) 1px, transparent 0) 0 0 / 22px 22px, var(--paper); }
+    .hero h1 { font-size: clamp(3rem, 1.6rem + 6vw, 6.25rem); line-height: 1.08; margin: 0 0 1.25rem; }
+    .lede { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--muted); max-inline-size: 32em; margin: 0 auto 2rem; font-weight: 500; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; }
+    .kicker { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+    .kicker li { font-size: 0.8125rem; font-weight: 700; border: 2px solid var(--ink); border-radius: 999px; padding: 0.15rem 0.75rem; background: var(--card); }
+
+    /* Hello in many languages, stuck around the headline like stickers. */
+    .bubbles { position: absolute; inset: 0; pointer-events: none; }
+    .bubble { position: absolute; font-weight: 800; font-size: clamp(0.9rem, 0.7rem + 0.6vw, 1.25rem); padding: 0.45em 0.9em; border: 2px solid var(--ink); border-radius: 1.2em; box-shadow: var(--pop-sm); rotate: var(--r); }
+    .bubble::after { content: ""; position: absolute; inset-block-end: -0.55em; inset-inline-start: 1.1em; inline-size: 0.9em; block-size: 0.9em; background: inherit; border-inline-end: 2px solid var(--ink); border-block-end: 2px solid var(--ink); rotate: 45deg; }
+    .bubble.b1 { --r: -8deg; inset-block-start: 14%; inset-inline-start: 6%; background: var(--yellow); }
+    .bubble.b2 { --r: 6deg; inset-block-start: 10%; inset-inline-end: 7%; background: var(--sky); }
+    .bubble.b3 { --r: 5deg; inset-block-start: 44%; inset-inline-start: 3%; background: var(--pink); }
+    .bubble.b4 { --r: -5deg; inset-block-start: 40%; inset-inline-end: 3%; background: var(--lime); }
+    .bubble.b5 { --r: -6deg; inset-block-start: 27%; inset-inline-end: 4%; background: var(--violet); }
+    @media (prefers-reduced-motion: no-preference) {
+      .bubble { animation: bob 4s ease-in-out infinite alternate; }
+      .bubble.b2 { animation-delay: -1s; } .bubble.b3 { animation-delay: -2s; } .bubble.b4 { animation-delay: -3s; } .bubble.b5 { animation-delay: -1.5s; }
+    }
+    @keyframes bob { to { translate: 0 -10px; } }
+    @media (width < 62em) { .hero { padding-block-start: 5.5rem; } .bubble.b3, .bubble.b4, .bubble.b5 { display: none; } .bubble.b1 { inset-block-start: 1.2rem; } .bubble.b2 { inset-block-start: 1.2rem; } }
+    .hero-text { position: relative; }
+
+    /* The caption card: what Instant shows, a line at a time, in turn in many languages. */
+    .heard { position: relative; max-inline-size: 40rem; margin: clamp(2.5rem, 1.5rem + 3vw, 3.5rem) auto 0; text-align: start; background: var(--card); border: 2px solid var(--ink); border-radius: 1.75rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); box-shadow: 8px 8px 0 var(--ink); rotate: -1deg; }
+    .heard-top { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: 0.875rem; font-weight: 700; }
+    .heard-top .live-dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--red); }
+    @media (prefers-reduced-motion: no-preference) { .heard-top .live-dot { animation: pulse 1.4s ease-in-out infinite; } }
+    @keyframes pulse { 50% { opacity: 0.25; } }
+    .heard ul { list-style: none; margin: 0; padding: 0; display: grid; }
+    .heard li { grid-area: 1 / 1; }
+    .heard li[hidden] { display: block; visibility: hidden; }
+    .heard .orig { margin: 0 0 0.35rem; font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.5rem); line-height: 1.9; color: var(--muted); font-weight: 600; }
+    .heard rt { font-size: 0.45em; color: var(--green); }
+    .heard .tr { margin: 0 0 1rem; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); font-weight: 800; line-height: 1.25; }
+    .pair { display: inline-block; margin: 0; font-size: 0.75rem; font-weight: 700; border: 2px solid var(--ink); border-radius: 999px; padding: 0.05rem 0.6rem; background: var(--yellow); }
+    @media (prefers-reduced-motion: no-preference) {
+      .heard li:not([hidden]) .orig { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) both; }
+      .heard li:not([hidden]) .tr { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.3s both; }
+      .heard li:not([hidden]) .pair { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.45s both; }
+    }
+    @keyframes pop { from { opacity: 0; scale: 0.92; translate: 0 0.4rem; } }
+
+    .devices { position: relative; max-inline-size: 62rem; margin: clamp(3.5rem, 2rem + 5vw, 6rem) auto 0; padding-inline-end: clamp(1.5rem, 7vw, 6rem); text-align: start; }
+    .devices .mac img { display: block; inline-size: 100%; block-size: auto; border-radius: 1.1rem; border: 2px solid var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+    .devices .iphone { position: absolute; inset-inline-end: 0; inset-block-end: -10%; inline-size: clamp(6.5rem, 25%, 15rem); }
+
+    /* ---------- Sections: blocks of color ---------- */
+    .section { padding-block: clamp(4.5rem, 3rem + 5vw, 8rem); border-block-start: 2px solid var(--ink); }
+    .section.tint-y { background: var(--yellow); }
+    .section.tint-s { background: #dff1ff; }
+    .eyebrow { display: inline-block; margin: 0 0 1rem; font-weight: 800; font-size: 0.875rem; border: 2px solid var(--ink); border-radius: 999px; padding: 0.15rem 0.8rem; background: var(--card); box-shadow: var(--pop-sm); rotate: -2deg; }
+    .intro { max-inline-size: 44rem; margin-block-end: clamp(2.25rem, 1.5rem + 2vw, 3.5rem); }
+    .intro p:not(.eyebrow) { color: var(--muted); margin: 0; font-size: 1.1875rem; font-weight: 500; }
+
+    /* ---------- Who: a bento of bright stickers ---------- */
+    .bento { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; grid-template-columns: repeat(3, 1fr);
+      grid-template-areas: "idol idol learn" "study travel learn" "work work work"; }
+    .who-card.idol { grid-area: idol; --tint: var(--pink); }
+    .who-card.learn { grid-area: learn; --tint: var(--lime); }
+    .who-card.study { grid-area: study; --tint: var(--sky); }
+    .who-card.travel { grid-area: travel; --tint: var(--orange); }
+    .who-card.work { grid-area: work; --tint: var(--violet); display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; align-items: center; }
+    @media (width < 56em) {
+      .bento { grid-template-columns: 1fr 1fr; grid-template-areas: "idol idol" "learn learn" "study travel" "work work"; }
+      .who-card.work { grid-template-columns: 1fr 1fr; }
+      .who-card.work > div:first-child { grid-column: 1 / -1; }
+    }
+    @media (width < 36em) {
+      .bento { grid-template-columns: 1fr; grid-template-areas: "idol" "learn" "study" "travel" "work"; }
+      .who-card.work { grid-template-columns: 1fr; }
+    }
+    .who-card { display: flex; flex-direction: column; min-block-size: 17rem; padding: 1.6rem; border-radius: 1.75rem; background: var(--tint); border: 2px solid var(--ink); box-shadow: var(--pop); transition: translate 0.15s, box-shadow 0.15s; }
+    .who-card:hover { translate: -3px -3px; box-shadow: 8px 8px 0 var(--ink); }
+    .who-card.idol { min-block-size: 21rem; }
+    .who-scene { margin: 0; font-size: 0.8125rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    .live { font-size: 0.6875rem; font-weight: 800; letter-spacing: 0.06em; background: var(--red); color: #fff; border: 2px solid var(--ink); border-radius: 0.4rem; padding: 0 0.4rem; }
+    .who-card h3 { margin: 0.35rem 0 0.5rem; font-size: clamp(1.7rem, 1.2rem + 1.2vw, 2.25rem); line-height: 1.15; }
+    .who-card.idol h3 { font-size: clamp(2.3rem, 1.5rem + 2.6vw, 3.5rem); }
+    .who-desc { margin: 0 0 1.25rem; font-size: 0.9375rem; line-height: 1.6; font-weight: 500; max-inline-size: 30rem; }
+    .who-card.work .who-desc { margin-block-end: 0; }
+    .who-caption { margin-top: auto; padding: 0.85rem 1rem; border-radius: 1.1rem; background: var(--card); border: 2px solid var(--ink); display: grid; gap: 0.1rem; }
+    .who-caption p, .study-line p, .ask p { margin: 0; }
+    .who-caption .prev { opacity: 0.4; margin-block-end: 0.4rem; }
+    .who-caption .zh { font-weight: 800; font-size: 1rem; }
+    .who-card.idol .who-caption .zh { font-size: 1.3rem; }
+    .who-caption .ja { font-size: 0.8125rem; color: var(--muted); line-height: 2; font-weight: 500; }
+    .who-caption .pair, .study-line .pair { justify-self: start; margin-block-start: 0.4rem; font-size: 0.6875rem; }
+    .who-card rt { font-size: 0.5em; color: var(--muted); }
+    .study-line { margin-top: auto; padding-block: 1.5rem 1rem; }
+    .study-line .ja { font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.75rem); font-weight: 800; line-height: 2.1; }
+    .study-line rt { font-size: 0.45em; color: var(--ink); font-weight: 700; }
+    .study-line .zh { font-size: 1.0625rem; font-weight: 600; }
+    .mini-player { display: flex; gap: 0.5rem; }
+    .mini-player span { font-size: 0.8125rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 999px; background: var(--card); border: 2px solid var(--ink); }
+    .mini-player .on { background: var(--ink); color: var(--lime); }
+    .ask { padding: 0.85rem 1rem; border-radius: 1.1rem; background: var(--card); border: 2px solid var(--ink); display: grid; gap: 0.5rem; }
+    .ask-q { justify-self: end; background: var(--ink); color: #fff; border-radius: 1rem 1rem 0.25rem 1rem; padding: 0.3rem 0.8rem; font-size: 0.9375rem; font-weight: 600; }
+    .ask-a { font-size: 0.9375rem; line-height: 1.55; font-weight: 500; }
+    .ask-a::before { content: "● get_live"; display: block; font: 700 0.75rem ui-monospace, "SF Mono", Menlo, monospace; color: var(--green); margin-block-end: 0.3rem; }
+
+    /* ---------- How: three numbered stickers, then the features ---------- */
+    .moments { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block-end: clamp(3rem, 2rem + 4vw, 5rem); }
+    .moment { background: var(--card); border: 2px solid var(--ink); border-radius: 1.5rem; padding: 1.5rem; text-decoration: none; box-shadow: var(--pop); transition: translate 0.15s, box-shadow 0.15s; }
+    .moment:hover { translate: -3px -3px; box-shadow: 8px 8px 0 var(--ink); }
+    .moment .n { display: inline-grid; place-items: center; inline-size: 2.6rem; block-size: 2.6rem; border-radius: 50%; border: 2px solid var(--ink); font-weight: 800; background: var(--yellow); }
+    .moment:nth-child(2) .n { background: var(--pink); }
+    .moment:nth-child(3) .n { background: var(--lime); }
+    .moment h3 { margin: 0.8rem 0 0.25rem; font-size: 1.375rem; }
+    .moment p { margin: 0; color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+    .feature { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); align-items: center; padding-block: clamp(2.5rem, 1.5rem + 3vw, 4rem); }
+    @media (width >= 52em) { .feature { grid-template-columns: 1fr 1fr; } .feature.flip .feature-text { order: 2; } }
+    .feature-text h3 { font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.2; margin: 0 0 1rem; }
+    .feature-text > p { color: var(--muted); margin: 0 0 1.25rem; font-weight: 500; }
+    .points { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+    .points li { display: flex; gap: 0.6rem; font-weight: 600; }
+    .points li::before { content: "✓"; flex-shrink: 0; display: grid; place-items: center; inline-size: 1.4rem; block-size: 1.4rem; margin-block-start: 0.15rem; border-radius: 50%; border: 2px solid var(--ink); background: var(--lime); font-size: 0.75rem; font-weight: 900; }
+    .tag { display: inline-block; margin: 0 0 0.75rem; font-size: 0.8125rem; font-weight: 800; border: 2px solid var(--ink); border-radius: 999px; padding: 0.1rem 0.7rem; background: var(--sky); }
+    .shot { margin: 0; }
+    .shot.overlay-scene { border-radius: 1.75rem; padding: clamp(1.5rem, 1rem + 3vw, 3.5rem) clamp(1rem, 0.5rem + 2vw, 2.5rem); background: var(--violet); border: 2px solid var(--ink); box-shadow: var(--pop); }
+    .shot.overlay-scene img { display: block; inline-size: 100%; block-size: auto; border-radius: 1rem; border: 2px solid var(--ink); }
+    .phone-shot { justify-self: center; inline-size: min(100%, 16.5rem); }
+    .iphone { display: block; background: #0c0c0e; border-radius: 16.5% / 7.6%; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+    .iphone picture { display: block; margin: 3.2%; }
+    .iphone img { display: block; inline-size: 100%; block-size: auto; border-radius: 13.7% / 6.3%; }
+
+    /* ---------- AI: a dark block ---------- */
+    .ai-band { background: var(--ink); color: #fffaf0; --muted: #b9b3c4; --surface: #2a2730; --text: #fffaf0; }
+    .ai-band .intro p:not(.eyebrow) { color: var(--muted); }
+    .ai-band .eyebrow { background: var(--lime); color: var(--ink); border-color: #fffaf0; box-shadow: 3px 3px 0 #fffaf0; }
+    .ai-band .mark-l { color: var(--ink); }
+    .ai-stage .mac img { border-radius: 1rem; }
+    .uses { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: clamp(2rem, 1.5rem + 2vw, 3rem) 2rem; }
+    .use { border: 2px solid #fffaf0; border-radius: 1.25rem; padding: 1.25rem; }
+    .use h3 { margin: 0 0 0.35rem; font-size: 1.1875rem; }
+    .use p { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+    .setup { margin: 0; padding: 1rem 1.25rem; border-radius: 1rem; background: #000; color: var(--lime); border: 2px solid #fffaf0; font-size: 0.875rem; overflow-x: auto; }
+    .setup code { white-space: pre; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+    .setup-note { color: var(--muted); font-size: 0.875rem; margin: 0.75rem 0 0; }
+
+    /* ---------- Privacy ---------- */
+    .privacy-grid { display: grid; gap: clamp(2rem, 1rem + 3vw, 4rem); }
+    @media (width >= 52em) { .privacy-grid { grid-template-columns: 1fr 1.2fr; align-items: start; } }
+    .facts { display: grid; gap: 1rem; }
+    .fact { display: grid; gap: 0.2rem; padding: 1.1rem 1.25rem; border: 2px solid var(--ink); border-radius: 1.25rem; background: var(--card); box-shadow: var(--pop-sm); }
+    .fact strong { font-size: 1.0625rem; font-weight: 800; }
+    .fact span { color: var(--muted); font-size: 0.9375rem; font-weight: 500; }
+
+    /* ---------- Closing ---------- */
+    .download { text-align: center; background: var(--red); color: #fff; }
+    .download h2 { font-size: clamp(2.4rem, 1.5rem + 3.5vw, 4.2rem); margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem); }
+    .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.25rem; max-inline-size: 48rem; margin: 0 auto; text-align: start; color: var(--ink); }
+    .platform { background: var(--card); border: 2px solid var(--ink); border-radius: 1.5rem; padding: 1.75rem; box-shadow: var(--pop); }
+    .platform h3 { margin: 0 0 0.5rem; font-size: 1.5rem; }
+    .platform p { margin: 0 0 1.25rem; color: var(--muted); font-weight: 500; }
+    .download .button.primary { background: var(--yellow); color: var(--ink); }
+    .fineprint { font-size: 0.875rem; margin: 1.75rem 0 0; font-weight: 600; }
+    .faq summary { font-weight: 800 !important; }
+    footer { border-top: 2px solid var(--ink); color: var(--muted); font-size: 0.875rem; padding-block: 2rem 3rem; font-weight: 500; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; justify-content: space-between; }
+    footer a { color: var(--muted); }
+
+    /* The Mac window, as in the hero, with an AI app's window in front of its corner: a
+       different app every few seconds, asking about the same meeting. */
+    .ai-stage {
+      position: relative;
+      max-width: 62rem;
+      margin: 0 auto;
+      padding-inline-end: clamp(0rem, 6vw, 5rem);
+    }
+    .ai-stage .mac img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      filter: drop-shadow(0 2rem 4rem rgb(0 0 0 / 0.6)) brightness(0.8);
+    }
+    .agent-wins {
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 24% -14%;
+      inline-size: clamp(18rem, 40%, 26rem);
+      display: grid;
+    }
+    .agent-win {
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      color-scheme: dark;
+      color: #f5f5f7;
+      background: rgb(30 30 34 / 0.92);
+      backdrop-filter: blur(24px) saturate(1.4);
+      border: 1px solid rgb(255 255 255 / 0.12);
+      border-radius: 1.25rem;
+      box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.6);
+      overflow: hidden;
+      font-size: clamp(0.9375rem, 0.8rem + 0.45vw, 1.125rem);
+      line-height: 1.55;
+    }
+    .agent-win[hidden] { display: flex; visibility: hidden; opacity: 0; }
+    .win-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.1rem;
+      font-size: 0.8125rem;
+      color: #a1a1a8;
+      border-block-end: 1px solid rgb(255 255 255 / 0.08);
+    }
+    .win-bar strong { color: #f5f5f7; font-weight: 600; }
+    .lights { display: inline-flex; gap: 0.35rem; margin-inline-end: 0.35rem; }
+    .lights i { inline-size: 0.72rem; block-size: 0.72rem; border-radius: 50%; background: rgb(255 255 255 / 0.18); }
+    .win-body { flex: 1; display: flex; flex-direction: column; gap: 0.8rem; padding: 1.25rem 1.4rem 1.1rem; }
+    .win-body > .q, .chat-col > .q { margin-top: auto; }
+    /* The exchange before, faded, at the top. */
+    .earlier { display: grid; gap: 0.5rem; opacity: 0.45; }
+    .agent-win.chat .earlier .q { justify-self: end; }
+    /* Where the next question would be typed. */
+    .composer {
+      margin-top: 0.4rem;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid rgb(255 255 255 / 0.12);
+      border-radius: 999px;
+      color: #6e6e76;
+      font-size: 0.875em;
+    }
+    .agent-win.term .composer { border: 0; border-top: 1px solid rgb(255 255 255 / 0.08); border-radius: 0; padding-inline: 0; }
+    .caret { display: inline-block; inline-size: 0.55em; block-size: 1.05em; vertical-align: -0.15em; margin-inline-start: 0.4em; background: #a1a1a8; }
+    @media (prefers-reduced-motion: no-preference) { .caret { animation: blink 1.1s steps(1) infinite; } }
+    @keyframes blink { 50% { opacity: 0; } }
+    .win-body p { margin: 0; }
+    .call code {
+      display: inline-block;
+      font-size: 0.8125em;
+      color: #a1a1a8;
+      border: 1px solid rgb(255 255 255 / 0.12);
+      border-radius: 999px;
+      padding: 0.15rem 0.7rem;
+    }
+    .call code::before { content: "● "; color: #30d158; }
+    /* A chat: the question as a bubble on the right. */
+    .agent-win.chat .q {
+      justify-self: end;
+      align-self: flex-end;
+      max-inline-size: 85%;
+      background: #f5f5f7;
+      color: #1d1d1f;
+      border-radius: 0.95rem 0.95rem 0.25rem 0.95rem;
+      padding: 0.4rem 0.8rem;
+    }
+    /* A terminal: monospaced, a prompt sign. */
+    .agent-win.term { background: rgb(14 14 16 / 0.94); }
+    /* A terminal has one size for everything, as a real one does: smaller than the chats,
+       and the prompt, the tool call, the answer and the cursor line all alike. Only color
+       and weight tell them apart. */
+    .agent-win.term .win-body {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: clamp(0.8125rem, 0.74rem + 0.22vw, 0.9375rem);
+      line-height: 1.65;
+      gap: 0.7rem;
+    }
+    .agent-win.term .win-body :is(.composer, .call code, .took, .called) { font-size: 1em; }
+    .agent-win.term .call code { border: 0; padding: 0; border-radius: 0; color: #8e8e95; }
+    /* On a grid of characters, as a terminal is: a two-character gutter for the prompt sign,
+       the dot and the list dash, and wrapped lines starting under the text, not the sign. */
+    .agent-win.term :is(.q, .composer, .a p:has(.dot), .a li) { display: grid; grid-template-columns: 2ch 1fr; }
+    .agent-win.term :is(.ps, .dot) { grid-column: 1; }
+    .agent-win.term .a li::before { grid-column: 1; }
+    .agent-win.term .caret { margin-inline-start: 0; align-self: center; }
+    .agent-win.term:not(.cc) .a { padding-inline-start: 2ch; }
+    .agent-win.term .call code::before { content: "●"; display: inline-block; inline-size: 2ch; }
+    .agent-win.term .ps { color: #30d158; }
+    /* Claude Code, as it looks: the prompt on a band, "Called instant", a dot before the answer. */
+    .agent-win.cc .ps { color: #a1a1a8; }
+    .agent-win.cc .win-body > .q, .agent-win.cc .earlier .q { background: rgb(255 255 255 / 0.07); margin-inline: -1.4rem; padding: 0.15rem 1.4rem; }
+    .called { color: #8e8e95; padding-inline-start: 2ch; }
+    .dot { color: #f5f5f7; }
+    .agent-win.cc .a ul { margin: 0.4rem 0 0; padding-inline-start: 2ch; list-style: none; display: grid; gap: 0.2rem; }
+    .agent-win.cc .a li::before { content: "-"; color: #8e8e95; }
+    .agent-win.cc .a b { font-weight: 600; }
+    .took { color: #8e8e95; margin-top: 0.7rem !important; }
+    /* An editor: a column of code beside the chat. */
+    .win-body.split { flex-direction: row; gap: 1.1rem; padding-inline-start: 1.1rem; }
+    .win-body.split .code { flex: 0 0 5.5rem; }
+    .code { display: grid; align-content: start; gap: 0.55rem; padding-block-start: 0.2rem; border-inline-end: 1px solid rgb(255 255 255 / 0.08); padding-inline-end: 0.6rem; }
+    .code i { display: block; block-size: 0.36rem; border-radius: 0.15rem; inline-size: var(--w); margin-inline-start: calc(var(--x) * 0.6rem); background: rgb(255 255 255 / 0.12); }
+    .code i:nth-child(3n + 2) { background: rgb(100 160 255 / 0.28); }
+    .chat-col { flex: 1; display: flex; flex-direction: column; gap: 0.8rem; }
+    .agent-win.editor .q { color: #f5f5f7; font-weight: 600; }
+    /* Each arrives as if asked: the question, then the call, then the answer. */
+    @media (prefers-reduced-motion: no-preference) {
+      .agent-win:not([hidden]) { animation: win-in 0.45s ease-out both; }
+      .agent-win:not([hidden]) .q { animation: rise 0.4s ease-out 0.15s both; }
+      .agent-win:not([hidden]) .call { animation: rise 0.4s ease-out 0.7s both; }
+      .agent-win:not([hidden]) .a { animation: rise 0.5s ease-out 1.3s both; }
+      .agent-win:not([hidden]) .earlier :is(.q, .a) { animation: none; }
+    }
+    @keyframes win-in { from { opacity: 0; transform: translateY(0.75rem) scale(0.98); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(0.35rem); } }
+
+    .agent-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: clamp(5rem, 3rem + 6vw, 8rem) 0 1rem;
+    }
+    .agent-tabs[hidden] { display: none; }
+    .agent-tabs button {
+      font: inherit;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 0;
+      border-radius: 999px;
+      padding: 0.35rem 0.9rem;
+      cursor: pointer;
+    }
+    .agent-tabs button[aria-selected="true"] { color: var(--text); font-weight: 600; }
+    /* How long until the next app: the current one's pill fills with green. */
+    .agent-tabs button[aria-selected="true"] {
+      background: linear-gradient(rgb(48 209 88 / 0.22), rgb(48 209 88 / 0.22)) 0 0 / 100% 100% no-repeat, var(--surface);
+      animation: tab-time var(--dwell, 6s) linear both;
+      animation-play-state: var(--play, running);
+    }
+    @keyframes tab-time { from { background-size: 0% 100%, auto; } }
+    .hub-note { color: var(--muted); font-size: 0.875rem; text-align: center; margin: 0 auto clamp(2rem, 1.5rem + 2vw, 3rem); max-inline-size: 40rem; }
+    @media (width < 40em) {
+      .ai-stage { padding-inline-end: 0; }
+      .agent-wins { position: relative; inset: auto; inline-size: auto; margin: -2.5rem 0.5rem 0; }
+      .agent-win { min-block-size: 24rem; }
+      .agent-tabs { margin-top: 1.25rem; }
+    }
+
+
+    /* ---------- FAQ ---------- */
+
+    .faq { max-width: 46rem; }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.75ch;
+      padding-block: 1.1rem;
+      font-weight: 600;
+      font-size: 1.0625rem;
+      cursor: pointer;
+
+      &::-webkit-details-marker { display: none; }
+      &::before {
+        content: "";
+        flex-shrink: 0;
+        inline-size: 0.6em;
+        block-size: 0.6em;
+        border-inline-end: 2px solid currentColor;
+        border-block-end: 2px solid currentColor;
+        rotate: -45deg;
+        margin-inline-end: 0.2em;
+      }
+      details[open] > &::before { rotate: 45deg; }
+      @media (prefers-reduced-motion: no-preference) {
+        &::before { transition: rotate 0.2s; }
+      }
+    }
+    .faq details p { margin: 0 0 1.25rem; padding-inline-start: 1.6em; color: var(--muted); }
+    .faq details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    .faq details:not([open])::details-content { block-size: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .faq details::details-content {
+        transition: block-size, content-visibility, display;
+        transition-duration: 0.3s;
+        transition-timing-function: ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+
+    /* Sections rise in as they scroll into view; decorative, so no fallback. */
+    @media (prefers-reduced-motion: no-preference) {
+      @supports ((animation-timeline: view()) and (animation-range: entry)) {
+        @keyframes rise { from { opacity: 0; translate: 0 2rem; } }
+        .reveal {
+          animation: rise auto ease-out backwards;
+          animation-timeline: view();
+          animation-range: entry 0% entry 60%;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./"><svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="229" fill="#ff453a"/><g transform="translate(10 -15)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M372 452C372 316 468 232 580 232C700 232 772 324 772 432C772 528 714 568 676 610C640 650 632 690 632 730C632 790 590 822 540 822L232 822" stroke-width="80"/><path d="M488 452C488 392 528 352 580 352C636 352 664 394 664 440C664 488 620 506 600 532" stroke-width="68"/></g></svg>Instant</a>
+      <nav aria-label="主要">
+        <a class="optional" href="#who">誰在用</a>
+        <a class="optional" href="#how">怎麼用</a>
+        <a class="optional" href="#ai">AI</a>
+        <a class="optional" href="#faq">常見問題</a>
+        <a href="https://github.com/chyyynh/instant">GitHub</a>
+      </nav>
+      <a class="button primary small" href="#download">下載</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="bubbles" aria-hidden="true">
+        <span class="bubble b1" lang="ko">안녕하세요!</span>
+        <span class="bubble b2" lang="en">Wait, what?</span>
+        <span class="bubble b3" lang="ja">マジで？</span>
+        <span class="bubble b4" lang="fr">Bonjour !</span>
+        <span class="bubble b5" lang="es">¡Hola!</span>
+      </div>
+      <div class="wrap hero-text">
+        <ul class="kicker"><li>Mac</li><li>iPhone</li><li>免費開源</li><li>裝置上處理</li></ul>
+        <h1>聽見<span class="mark-y">外語</span>，<br>讀成<span class="mark-p">中文</span>。</h1>
+        <p class="lede">直播、上課、開會、身邊的對話，一邊說，一邊變成雙語字幕。聽完還能一句一句重聽。</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>下載 Mac 版</a>
+          <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone 版</a>
+        </div>
+        <div class="heard" aria-label="字幕範例：同一個 app，聽不同語言">
+          <p class="heard-top"><span class="live-dot" aria-hidden="true"></span>聆聽中</p>
+          <ul>
+            <li>
+              <p class="orig" lang="ko">다음 투어 때 타이베이에도 갈게요!</p>
+              <p class="tr">下次巡演也會去台北喔！</p>
+              <p class="pair">한국어 → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="en">The midterm paper is due next Friday.</p>
+              <p class="tr">期中報告下週五要交。</p>
+              <p class="pair">English → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="tr">老實說，有點難。</p>
+              <p class="pair">日本語 → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="fr">Le prochain train arrive dans trois minutes.</p>
+              <p class="tr">下一班車三分鐘後進站。</p>
+              <p class="pair">Français → 中文</p>
+            </li>
+            <li hidden>
+              <p class="orig" lang="es">¿Nos vemos mañana a las diez?</p>
+              <p class="tr">明天十點見？</p>
+              <p class="pair">Español → 中文</p>
+            </li>
+          </ul>
+        </div>
+        <div class="devices">
+          <div class="mac">
+            <picture>
+              <source type="image/avif" srcset="../images/mac.avif 1x, ../images/mac-2x.avif 2x">
+              <img src="../images/mac.png" width="957" height="669" alt="Mac 版視窗：左邊是照日期排列的聆聽紀錄，右邊是一場會議的中文字幕和原文，正在播放的那句亮起。">
+            </picture>
+          </div>
+          <span class="iphone">
+            <picture>
+              <source type="image/avif" srcset="../images/iphone-live.avif 1x, ../images/iphone-live-2x.avif 2x">
+              <img src="../images/iphone-live.png" width="402" height="874" alt="iPhone 版聆聽中：中文翻譯和原文一句句出現，底下是紅色的停止按鈕。">
+            </picture>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="who" aria-labelledby="who-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">誰在用</p>
+          <h2 id="who-title">沒有字幕的地方，<br>都<span class="mark-l">用得上</span></h2>
+          <p>韓文、英文、日文、法文、西班牙文……聽到的是哪種語言都行，翻成你讀得懂的那一種。</p>
+        </div>
+        <ul class="bento">
+          <li class="who-card idol reveal">
+            <p class="who-scene"><span class="live">LIVE</span> 偶像直播 · Mac 聲音</p>
+            <h3>追星</h3>
+            <p class="who-desc">韓團、日本偶像、歐美歌手的直播、見面會、綜藝，官方字幕還沒出來，現在就聽懂在說什麼。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <div class="prev"><p class="zh">大家今天也來了，謝謝！</p><p class="ja" lang="ko">다들 오늘도 와줘서 고마워요!</p></div>
+              <p class="zh">下次巡演也會去台北喔！</p>
+              <p class="ja" lang="ko">다음 투어 때 타이베이에도 갈게요!</p>
+              <p class="pair">한국어 → 中文</p>
+            </div>
+          </li>
+          <li class="who-card learn reveal">
+            <p class="who-scene">日劇 · 一句句重聽</p>
+            <h3>學語言</h3>
+            <p class="who-desc">原文和翻譯上下對照，日文漢字還會標上振假名。聽不清的那句放慢，重複到聽懂為止。</p>
+            <div class="study-line" aria-label="字幕範例">
+              <p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
+              <p class="zh">老實說，有點難。</p>
+              <p class="pair">日本語 → 中文</p>
+            </div>
+            <div class="mini-player" aria-hidden="true"><span>↻ 重複這句</span><span class="on">0.75×</span></div>
+          </li>
+          <li class="who-card study reveal">
+            <p class="who-scene">課堂 · iPhone 麥克風</p>
+            <h3>留學生</h3>
+            <p class="who-desc">上課、討論課、辦手續都開著，漏聽的下課點回去重聽。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">期中報告下週五要交。</p>
+              <p class="ja" lang="en">The midterm paper is due next Friday.</p>
+              <p class="pair">English → 中文</p>
+            </div>
+          </li>
+          <li class="who-card travel reveal">
+            <p class="who-scene">地鐵 · iPhone · 不用網路</p>
+            <h3>出國玩</h3>
+            <p class="who-desc">車站廣播、導覽、店員說的話，拿起 iPhone 就有字幕。</p>
+            <div class="who-caption" aria-label="字幕範例">
+              <p class="zh">下一班車三分鐘後進站。</p>
+              <p class="ja" lang="fr">Le prochain train arrive dans trois minutes.</p>
+              <p class="pair">Français → 中文</p>
+            </div>
+          </li>
+          <li class="who-card work reveal">
+            <div>
+              <p class="who-scene">線上會議 · 邊聽邊問 AI</p>
+              <h3>跟國外團隊開會</h3>
+              <p class="who-desc">Zoom、Teams、Meet 都能翻，對方說哪種語言都行。開到一半問 AI：對方答應了沒？開完再請它列待辦。</p>
+            </div>
+            <div class="who-caption" aria-label="字幕範例">
+              <div class="prev"><p class="zh">老實說有點難，測試只做完一半。</p><p class="ja" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストはまだ<ruby>半分<rt>はんぶん</rt></ruby>くらいです。</p></div>
+              <p class="zh">那下週一再確認一次吧。</p>
+              <p class="ja" lang="ja"><ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>月曜日<rt>げつようび</rt></ruby>にもう<ruby>一回<rt>いっかい</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>しましょう。</p>
+              <p class="pair">日本語 → 中文</p>
+            </div>
+            <div class="ask" aria-label="問 AI 的範例">
+              <p class="ask-q">佐藤答應了嗎？</p>
+              <p class="ask-a">還沒。他說測試只做完一半，約好下週一再確認。</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section tint-s" id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">怎麼用</p>
+          <h2 id="how-title">從<span class="mark-y">聽</span>到<span class="mark-p">懂</span>，三個時刻</h2>
+        </div>
+        <div class="moments">
+          <a class="moment reveal" href="#listen"><span class="n">01</span><h3>聽的當下</h3><p>字幕一句句出現，跟得上對話。</p></a>
+          <a class="moment reveal" href="#review"><span class="n">02</span><h3>聽完以後</h3><p>每一場都留下來，點哪句就從哪句重聽。</p></a>
+          <a class="moment reveal" href="#ai"><span class="n">03</span><h3>問 AI</h3><p>讓你的 AI 讀字幕，邊聽邊問。</p></a>
+        </div>
+
+        <div class="feature" id="listen">
+          <div class="feature-text reveal">
+            <p class="tag">01 · Mac</p>
+            <h3>字幕浮在所有視窗上，<br>連全螢幕也是</h3>
+            <p>YouTube、直播、Podcast、線上會議，任何 app 播出的聲音都能翻，不用另外接線。字幕條拖到哪裡都行，點它也不會搶走影片的焦點。</p>
+            <ul class="points">
+              <li>前一句淡淡留著，跟上對話不漏句</li>
+              <li>可以只顯示翻譯，或同時看原文</li>
+              <li>選單列一鍵開始、停止</li>
+            </ul>
+          </div>
+          <figure class="shot overlay-scene reveal">
+            <picture>
+              <source type="image/avif" srcset="../images/overlay.avif 1x, ../images/overlay-2x.avif 2x">
+              <img src="../images/overlay.png" width="500" height="214" loading="lazy" alt="浮動字幕面板：最近幾句翻譯和原文，底下是正在說的話。">
+            </picture>
+          </figure>
+        </div>
+        <div class="feature flip">
+          <div class="feature-text reveal">
+            <p class="tag">01 · iPhone</p>
+            <h3>手機放桌上，聽身邊的人說話</h3>
+            <p>上課、開會、問路，用麥克風聽，字幕馬上出現。想學語言，就讓原文當主角：原文放大在上，翻譯縮小在下，日文漢字標上振假名。</p>
+            <ul class="points">
+              <li>原文或翻譯，誰在上面由你決定</li>
+              <li>字幕大小隨手調，遠一點也看得清楚</li>
+              <li>Mac 也能用麥克風聽</li>
+            </ul>
+          </div>
+          <figure class="shot phone-shot reveal">
+            <span class="iphone">
+              <picture>
+                <source type="image/avif" srcset="../images/iphone-study.avif 1x, ../images/iphone-study-2x.avif 2x">
+                <img src="../images/iphone-study.png" width="402" height="874" loading="lazy" alt="iPhone 聆聽中，原文在上、漢字標著振假名，翻譯小字在下。">
+              </picture>
+            </span>
+          </figure>
+        </div>
+        <div class="feature" id="review">
+          <div class="feature-text reveal">
+            <p class="tag">02 · 聽完以後</p>
+            <h3>每一場都留下來，一句一句重聽</h3>
+            <p>字幕和錄音存成一則紀錄，照日期排好。剛剛沒聽懂的那句，點一下就從那句開始播。你每天在聽的，就是最好的教材。</p>
+            <ul class="points">
+              <li>點任何一句，就從那裡重播</li>
+              <li>一句一句跳，或重複同一句</li>
+              <li>放慢到 0.75 倍，慢慢聽懂</li>
+              <li>搜尋所有字幕和翻譯</li>
+            </ul>
+          </div>
+          <figure class="shot phone-shot reveal">
+            <span class="iphone">
+              <picture>
+                <source type="image/avif" srcset="../images/iphone-listening.avif 1x, ../images/iphone-listening-2x.avif 2x">
+                <img src="../images/iphone-listening.png" width="402" height="874" loading="lazy" alt="iPhone 上的一則紀錄：正在播放的那句亮起，底下是上一句、播放、下一句和速度按鈕。">
+              </picture>
+            </span>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ai-band" id="ai" aria-labelledby="ai-title">
+      <div class="wrap">
+        <div class="intro reveal">
+          <p class="eyebrow">03 · 問 AI</p>
+          <h2 id="ai-title">邊聽邊問，<br>AI <span class="mark-l">讀得到</span>正在說的話</h2>
+          <p>剛剛他說了什麼？我有沒有聽錯？該怎麼回？在你平常用的 AI app 裡直接問。它會向 Instant 拿字幕，連還在聽的這一場也是即時的。</p>
+        </div>
+        <div class="ai-stage reveal">
+          <div class="mac" aria-hidden="true">
+            <picture>
+              <source type="image/avif" srcset="../images/mac.avif 1x, ../images/mac-2x.avif 2x">
+              <img src="../images/mac.png" width="957" height="669" alt="" loading="lazy">
+            </picture>
+          </div>
+          <div class="agent-wins" aria-live="off">
+            <div class="agent-win term cc" id="agent-claude" role="tabpanel" aria-label="Claude Code">
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Claude Code</strong><span>終端機</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">›</span>現在呢</div><div class="a"><p><span class="dot">●</span><span>在問佐藤昨天那件事，他還沒聯絡對方，說最近有點手忙腳亂。</span></p></div></div>
+                <div class="q"><span class="ps">›</span>現在呢</div>
+                <div class="call"><span class="called">Called instant</span></div>
+                <div class="a">
+                  <p><span class="dot">●</span><span>換到下週的發布了：</span></p>
+                  <ul>
+                    <li><span><b>[0:08]</b> 問發布趕不趕得上下週。</span></li>
+                    <li><span><b>[0:11]</b> 佐藤說老實說有點難，測試只做完一半。</span></li>
+                    <li><span><b>[0:14]</b> 約好下週一再確認一次。</span></li>
+                    <li><span><b>最新一句還在辨識中：</b>「資料は今日中に…」，應該是說資料今天之內會寄。</span></li>
+                  </ul>
+                  <p class="took">✻ Worked for 8s</p>
+                </div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win term" id="agent-codex" role="tabpanel" aria-label="Codex" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Codex</strong><span>終端機</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">›</span>現在在聽哪一場？</div><div class="a"><p>週會：下週的發布 · 日本語 → 中文 · 聆聽中</p></div></div>
+                <div class="q"><span class="ps">›</span>把這場會議的待辦列成 checklist</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>- [ ] 佐藤：今天之內聯絡對方<br>- [ ] 下週一再確認發布進度<br>- [ ] 資料今天之內寄出</p></div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win editor" id="agent-cursor" role="tabpanel" aria-label="Cursor" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Cursor</strong><span>編輯器</span></div>
+              <div class="win-body split">
+                <div class="code" aria-hidden="true"><i style="--w:62%;--x:0"></i><i style="--w:80%;--x:1"></i><i style="--w:45%;--x:1"></i><i style="--w:70%;--x:2"></i><i style="--w:38%;--x:2"></i><i style="--w:55%;--x:1"></i><i style="--w:74%;--x:1"></i><i style="--w:30%;--x:0"></i><i style="--w:58%;--x:0"></i></div>
+                <div class="chat-col">
+                <div class="earlier"><div class="q">測試是誰負責？</div><div class="a"><p>佐藤。他說目前只做完一半。</p></div></div>
+                <div class="q">下週的發布趕得上嗎？</div>
+                <div class="call"><code>instant · get_transcript</code></div>
+                <div class="a"><p>有風險：測試只做完一半，他們約好下週一再確認一次。</p></div>
+                <div class="composer" aria-hidden="true">問點什麼…</div>
+                </div>
+              </div>
+            </div>
+            <div class="agent-win term" id="agent-gemini" role="tabpanel" aria-label="Gemini CLI" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Gemini CLI</strong><span>終端機</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q"><span class="ps">&gt;</span>「今日中」怎麼念？</div><div class="a"><p>きょうじゅう：今天之內。</p></div></div>
+                <div class="q"><span class="ps">&gt;</span>「バタバタしてて」是什麼意思？</div>
+                <div class="call"><code>instant · search_captions</code></div>
+                <div class="a"><p>手忙腳亂、忙得團團轉。很口語，佐藤用它委婉地說「最近很忙」。</p></div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
+              </div>
+            </div>
+            <div class="agent-win chat" id="agent-lmstudio" role="tabpanel" aria-label="LM Studio" hidden>
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>LM Studio</strong><span>本機模型</span></div>
+              <div class="win-body">
+                <div class="earlier"><div class="q">把剛剛那句翻成英文</div><div class="a"><p>Could you take care of it by the end of today?</p></div></div>
+                <div class="q">用日文幫我回：資料收到了，謝謝</div>
+                <div class="call"><code>instant · get_live</code></div>
+                <div class="a"><p>資料、受け取りました。ありがとうございます。</p></div>
+                <div class="composer" aria-hidden="true">問點什麼…</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="agent-tabs" role="tablist" aria-label="同一場會議，換個 AI 問" hidden>
+            <button type="button" role="tab" aria-controls="agent-claude" aria-selected="true">Claude Code</button>
+            <button type="button" role="tab" aria-controls="agent-codex" aria-selected="false">Codex</button>
+            <button type="button" role="tab" aria-controls="agent-cursor" aria-selected="false">Cursor</button>
+            <button type="button" role="tab" aria-controls="agent-gemini" aria-selected="false">Gemini CLI</button>
+            <button type="button" role="tab" aria-controls="agent-lmstudio" aria-selected="false">LM Studio</button>
+        </div>
+        <p class="hub-note reveal">同一場會議，Claude Code、Codex、Cursor、Gemini CLI、LM Studio 都問得到，同時開著也可以：每個 AI app 各自向 Instant 拿字幕，互不干擾，全部在這台 Mac 上。</p>
+
+        <div class="uses">
+          <div class="use reveal">
+            <h3>正在聽的，即時</h3>
+            <p>不用等聽完。最新的字幕，連還在辨識的那句，AI 都拿得到。</p>
+          </div>
+          <div class="use reveal">
+            <h3>聽過的，都找得到</h3>
+            <p>「上週那場會議誰負責報價？」AI 會搜尋你所有的聆聽紀錄。</p>
+          </div>
+          <div class="use reveal">
+            <h3>用你已經在用的 AI</h3>
+            <p>Claude Code、Codex、Gemini CLI、Cursor、VS Code、Claude Desktop、LM Studio，任何支援 MCP 的 app，而且可以同時接好幾個。</p>
+          </div>
+        </div>
+
+        <pre class="setup reveal"><code>claude mcp add --scope user instant -- /Applications/Instant.app/Contents/MacOS/instant-mcp</code></pre>
+        <p class="setup-note">以 Claude Code 為例。其他 app 的設定在 Instant 的「設定 › AI」，拷貝貼上就好；Cursor 按一下就加好。目前只有 Mac 版。</p>
+      </div>
+    </section>
+
+    <section class="section tint-y" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap privacy-grid">
+        <div class="intro reveal">
+          <p class="eyebrow">隱私</p>
+          <h2 id="privacy-title">聲音<span class="mark-p">不離開</span>你的裝置</h2>
+          <p>預設使用 Apple 內建的語音辨識和翻譯，全部在這台 Mac 或 iPhone 上處理。要不要用雲端，由你決定。</p>
+        </div>
+        <div class="facts">
+          <div class="fact reveal"><strong>裝置上辨識與翻譯</strong><span>Apple SpeechAnalyzer 和 Translation，不需要網路帳號。</span></div>
+          <div class="fact reveal"><strong>雲端辨識是選項</strong><span>想更準可以接 Soniox 或 ElevenLabs，用你自己的 key，聲音才會上傳。</span></div>
+          <div class="fact reveal"><strong>Instant 不連 AI</strong><span>只有你接上的 AI app 讀得到字幕文字，聲音不會交給它。用本機模型，就完全不出這台 Mac。</span></div>
+          <div class="fact reveal"><strong>紀錄存在本機</strong><span>錄音和字幕只存在你的裝置上，刪除就消失。</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq">
+        <h2 id="faq-title" class="reveal">常見問題</h2>
+        <details>
+          <summary>支援哪些語言？</summary>
+          <p>Apple 語音辨識和翻譯支援的語言都能選，例如英文、日文、韓文、西班牙文、法文、德文，翻成繁體中文或其他語言。目前在日文 → 繁體中文調校得最多，其他語言的斷句可能還不夠漂亮。</p>
+        </details>
+        <details>
+          <summary>要錢嗎？</summary>
+          <p>Instant 免費、開源（Apache 2.0）。只有你選擇使用雲端辨識時，才需要那些服務自己的 API key，費用由服務商向你收取。接上的 AI app 照它自己的方式計費。</p>
+        </details>
+        <details>
+          <summary>可以接哪些 AI？</summary>
+          <p>支援 MCP 的 app 都可以，例如 Claude Code、Codex、Gemini CLI、Cursor、VS Code、Claude Desktop、LM Studio，可以同時接好幾個。ChatGPT 的對話只能接網路上的服務，接不了；ChatGPT app 裡的 Codex 可以。Instant 裡附了一個小程式 instant-mcp，AI app 透過它讀你的聆聽紀錄和正在聽的字幕，只讀不改，也不開任何網路連接埠。設定方式在 Instant 的「設定 › AI」。</p>
+        </details>
+        <details>
+          <summary>為什麼要「螢幕與系統錄音」權限？</summary>
+          <p>macOS 把「聽 Mac 播出的聲音」歸在這個權限底下。Instant 只擷取聲音，不會錄下你的螢幕畫面。只用麥克風的話，不需要這個權限。</p>
+        </details>
+        <details>
+          <summary>iPhone 版在哪裡下載？</summary>
+          <p>iPhone 版目前在 TestFlight 測試，開放公開測試後，連結會放在<a href="#iphone">這裡</a>。等不及的話，也可以從原始碼用 Xcode 安裝，步驟在 <a href="https://github.com/chyyynh/instant#develop">GitHub 的 README</a>。</p>
+        </details>
+        <details>
+          <summary>錄別人說話可以嗎？</summary>
+          <p>即時字幕不需要錄音；錄音功能可以在設定裡關掉。要錄下對話時，請先取得對方的同意，並遵守當地法律。</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section download" id="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <h2 id="download-title" class="reveal">下次聽不懂的時候，<br>打開 Instant。</h2>
+        <div class="platforms">
+          <div class="platform reveal">
+            <h3>Mac</h3>
+            <p>macOS 26 以上。已通過 Apple 公證，下載就能用。</p>
+            <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>下載 Mac 版</a>
+          </div>
+          <div class="platform reveal" id="iphone">
+            <h3>iPhone</h3>
+            <p>iOS 26 以上。目前在 TestFlight 測試中，公開測試開放後，連結會放在這裡。</p>
+            <span class="button soon" aria-disabled="true">TestFlight 即將開放</span>
+          </div>
+        </div>
+        <p class="fineprint">免費、開源。<a href="https://github.com/chyyynh/instant/releases">版本紀錄</a></p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>Instant · Apache License 2.0</span>
+      <span><a href="https://github.com/chyyynh/instant">GitHub</a> · <a href="https://github.com/chyyynh/instant/blob/main/CHANGELOG.md">更新紀錄</a> · <a href="https://github.com/chyyynh/instant/issues">回報問題</a></span>
+    </div>
+  </footer>
+  <script>
+    // The AI section: a different AI app's window every few seconds; its tabs switch by hand.
+    {
+      const tabs = document.querySelector(".agent-tabs");
+      const buttons = [...tabs.querySelectorAll("button")];
+      const panels = buttons.map((b) => document.getElementById(b.getAttribute("aria-controls")));
+      const dwell = 6000;
+      let current = 0, timer = null, paused = false;
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const show = (i) => {
+        current = (i + buttons.length) % buttons.length;
+        buttons.forEach((b, k) => b.setAttribute("aria-selected", String(k === current)));
+        panels.forEach((p, k) => (p.hidden = k !== current));
+        schedule();
+      };
+      const schedule = () => {
+        clearTimeout(timer);
+        if (!still.matches && !paused && visible) timer = setTimeout(() => show(current + 1), dwell);
+      };
+      let visible = false;
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(tabs.previousElementSibling);
+      const pause = (on) => { paused = on; tabs.style.setProperty("--play", on ? "paused" : "running"); schedule(); };
+      for (const el of [tabs, tabs.previousElementSibling]) {
+        el.addEventListener("pointerenter", () => pause(true));
+        el.addEventListener("pointerleave", () => pause(false));
+      }
+      tabs.addEventListener("focusin", () => pause(true));
+      tabs.addEventListener("focusout", () => pause(false));
+      buttons.forEach((b, i) => b.addEventListener("click", () => show(i)));
+      tabs.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (step) { show(current + step); buttons[current].focus(); }
+      });
+      tabs.style.setProperty("--dwell", dwell + "ms");
+      if (still.matches) tabs.style.setProperty("--play", "paused");
+      tabs.hidden = false;
+    }
+  </script>
+  <script>
+    // The hero's caption: the next language every few seconds; still with reduced motion.
+    {
+      const items = [...document.querySelectorAll(".heard li")];
+      let i = 0;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setInterval(() => {
+          if (document.hidden) return;
+          items[i].hidden = true;
+          i = (i + 1) % items.length;
+          items[i].hidden = false;
+        }, 3600);
+      }
+    }
+  </script>
+</body>
+</html>
