@@ -14,8 +14,8 @@ saved data.
 - Instant has an icon: a white ear on red, its line running on into a caption. On macOS and
   iOS 26 it's a layered icon, drawn in Liquid Glass. The website uses it too.
 - The Mac app updates itself, with Sparkle, without interrupting you: it looks for a new version
-  once a day and downloads it quietly; then 重新開啟以更新 at the foot of the sidebar shows
-  what's new and relaunches into it (not while you're listening), and if you don't, it's
+  once a day and downloads it quietly; then a 重新開啟以更新 pill at the foot of the sidebar
+  relaunches into it in one click (not while you're listening), and if you don't, it's
   installed when Instant quits. Instant › 檢查更新… checks right away. An update is installed
   only if it's signed with Instant's key. Settings › General turns the daily check or the
   download off. Copies of 0.1.0 have no updater: download 0.2.0 once by hand.

@@ -9,8 +9,8 @@ import SwiftUI
 /// is updated by TestFlight and the App Store.)
 ///
 /// As in Rex, an update found on the daily check never opens a window over what you're watching:
-/// it downloads quietly, and a pill at the foot of the sidebar offers to relaunch into it (which
-/// waits while you're listening). Not relaunched, it's installed when Instant quits. Only
+/// it downloads quietly, and a pill at the foot of the sidebar relaunches into it in one click
+/// (not while you're listening). Not relaunched, it's installed when Instant quits. Only
 /// 檢查更新… shows Sparkle's own window.
 @MainActor
 @Observable
@@ -96,10 +96,7 @@ final class Updater: NSObject {
     }
 
     private func offer(_ item: SUAppcastItem, _ stage: UpdateOffer.Stage) {
-        offer = UpdateOffer(
-            version: item.displayVersionString,
-            stage: stage,
-            notes: ReleaseNote.parse(html: item.itemDescription ?? ""))
+        offer = UpdateOffer(version: item.displayVersionString, stage: stage)
     }
 }
 
