@@ -99,8 +99,8 @@ struct Sidebar: View {
         return Dictionary(grouping: matching) { calendar.startOfDay(for: $0.date) }
             .sorted { $0.key > $1.key }
             .map { day, listenings in
-                let title = calendar.isDateInToday(day) ? "今天"
-                    : calendar.isDateInYesterday(day) ? "昨天"
+                let title = calendar.isDateInToday(day) ? String(localized: "今天")
+                    : calendar.isDateInYesterday(day) ? String(localized: "昨天")
                     : day.formatted(.dateTime.month().day().weekday())
                 return (day, title, listenings)
             }
@@ -161,7 +161,7 @@ private struct SidebarRow: View {
     var body: some View {
         HStack(spacing: 10) {
             SourceIcon(input: listening.input, recording: live)
-            Text(live ? "聆聽中" : listening.title)
+            Text(live ? String(localized: "聆聽中") : listening.title)
                 .lineLimit(1)
             Spacer(minLength: 4)
             Group {
@@ -176,7 +176,9 @@ private struct SidebarRow: View {
             .foregroundStyle(.secondary)
         }
         .padding(.vertical, 3)
-        .help("\(listening.date.formatted(date: .abbreviated, time: .shortened)) · \(listening.input)\(listening.hasAudio || live ? "" : " · 只有字幕")")
+        .help(listening.hasAudio || live
+              ? String(localized: "\(listening.date.formatted(date: .abbreviated, time: .shortened)) · \(listening.displayInput)")
+              : String(localized: "\(listening.date.formatted(date: .abbreviated, time: .shortened)) · \(listening.displayInput) · 只有字幕"))
     }
 }
 
@@ -233,7 +235,7 @@ private struct LanguageMenu: View {
         Menu {
             Picker("語言", selection: language) {
                 ForEach(languages, id: \.self) { code in
-                    Text("\(Locale.ownName(code))\(heard(code).map { "　\($0)" } ?? "")").tag(code)
+                    Text(verbatim: "\(Locale.ownName(code))\(heard(code).map { "　\($0)" } ?? "")").tag(code)
                 }
             }
             .pickerStyle(.inline)

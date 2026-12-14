@@ -14,6 +14,7 @@
 		31EC828DB6BD21285525CFB3 /* APIKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32F80DD05B80FFFF5F083072 /* APIKey.swift */; };
 		3B41FB3C886E1985534D3CD4 /* LanguageMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D3CA0877D75B65B9A930665 /* LanguageMenu.swift */; };
 		3CC950EDCEC1876FED927199 /* Sidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4455B330CBFA82039426D0E /* Sidebar.swift */; };
+		3CE099A4DCB30DE7E6B0402A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 179B82C6BB3ECC0A4C7254CB /* Localizable.xcstrings */; };
 		3FCCDD59F35DE1AB7878019A /* MacWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3199E68728B982ABDD5AAEBD /* MacWindow.swift */; };
 		44A0D0006F92F9EB602B8D21 /* Commands.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A6CB3BA6399A51B07CF8B5 /* Commands.swift */; };
 		4AB1026A11FF72FDA18F7664 /* UpdateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D95709C1DAE1EEB3B78CE2C /* UpdateViews.swift */; };
@@ -34,6 +35,7 @@
 		B57C8626D9257578D5428552 /* MCPServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E71D58778461EFB91CB322D1 /* MCPServer.swift */; };
 		C01164A251B35C78F6E8AA29 /* OverlayWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAB4A2D07C668E5D558A2C5A /* OverlayWindow.swift */; };
 		C5409880531EE6CA383EFBE4 /* DevAutomation.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD812F102E9F1051447383C /* DevAutomation.swift */; };
+		D5ED6CD7DE527D663E44AC2F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 43435012040D3927D129F482 /* InfoPlist.xcstrings */; };
 		D77E41CC83AF9211DD8F7B39 /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FA0302EE808D458C11F107F /* Updater.swift */; };
 		E0D9C1563F2E69A4B1B8AA08 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 405004CE415A8F34B426EBB7 /* MenuBarContent.swift */; };
 		E12074220E8C50ED0B189A41 /* MacScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAD800685A8B6F7F4B2D3D33 /* MacScreens.swift */; };
@@ -68,6 +70,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		179B82C6BB3ECC0A4C7254CB /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		1933F5DC5E293A5AAD3F11A9 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		1F04A0548CB77E05D1AC2B01 /* ListeningEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningEditing.swift; sourceTree = "<group>"; };
 		2F93348223F06DBCE261AEBC /* Instant.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Instant.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -78,6 +81,7 @@
 		3D3CA0877D75B65B9A930665 /* LanguageMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageMenu.swift; sourceTree = "<group>"; };
 		405004CE415A8F34B426EBB7 /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
 		4337CB201DB2981FAA23F70F /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		43435012040D3927D129F482 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		583558AB020536EC44210974 /* Furifont-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Furifont-OFL.txt"; sourceTree = "<group>"; };
 		5FB7C46A192D1E05E17E174E /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		63CC483FCE2C36648F15AB40 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -200,11 +204,13 @@
 				80910333689F6A7D60B92493 /* Drawer.swift */,
 				E77F61BF109033ADFCA3D716 /* Furigana.swift */,
 				CC6B516380E8F98BC82433B6 /* Info.plist */,
+				43435012040D3927D129F482 /* InfoPlist.xcstrings */,
 				69F40C58569389C616E5EBDF /* InstantApp.swift */,
 				3D3CA0877D75B65B9A930665 /* LanguageMenu.swift */,
 				F770DD89C73E549254120FD7 /* Library.swift */,
 				F6512FFD9E24FFD525CC8B2E /* ListeningDetail.swift */,
 				1F04A0548CB77E05D1AC2B01 /* ListeningEditing.swift */,
+				179B82C6BB3ECC0A4C7254CB /* Localizable.xcstrings */,
 				EAD800685A8B6F7F4B2D3D33 /* MacScreens.swift */,
 				3199E68728B982ABDD5AAEBD /* MacWindow.swift */,
 				405004CE415A8F34B426EBB7 /* MenuBarContent.swift */,
@@ -290,6 +296,10 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				en,
+				ja,
+				ko,
+				"zh-Hans",
 				"zh-Hant",
 			);
 			mainGroup = 83C73009D7DCE1AA7FB3D1C9;
@@ -318,6 +328,8 @@
 				A9DD62A097093143D2310596 /* Furifont-DATA-LICENSE.md in Resources */,
 				97B7838565B8F86414CCC690 /* Furifont-OFL.txt in Resources */,
 				728AEBD14CEFD6E3EDB6A9C0 /* FurifontSansVF.woff2 in Resources */,
+				D5ED6CD7DE527D663E44AC2F /* InfoPlist.xcstrings in Resources */,
+				3CE099A4DCB30DE7E6B0402A /* Localizable.xcstrings in Resources */,
 				74E67AF6AF7756C0A56F1C16 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -393,6 +405,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				"LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]" = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = app.instantcaptions.instant;
@@ -402,6 +415,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -475,6 +489,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				"LD_RUNPATH_SEARCH_PATHS[sdk=iphone*]" = "@executable_path/Frameworks";
 				"LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]" = "@executable_path/../Frameworks";
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 0.2.0;
 				ONLY_ACTIVE_ARCH = YES;
@@ -485,6 +500,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

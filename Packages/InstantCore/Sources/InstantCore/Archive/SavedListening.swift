@@ -34,7 +34,8 @@ public struct SavedListening: Codable, Identifiable, Hashable, Sendable {
     public var title: String
     public let date: Date
     public var duration: TimeInterval
-    /// "Mac 聲音", "麥克風", a file name.
+    /// "Mac 聲音", "麥克風", a file name. Stored as is in every language, so the app can tell them
+    /// apart; show it with `displayInput`.
     public let input: String
     /// "日本語 → 中文".
     public let languages: String
@@ -92,5 +93,18 @@ public struct SavedListening: Codable, Identifiable, Hashable, Sendable {
         guard let first = captions.first(where: { !($0.translation.isEmpty && $0.source.isEmpty) }) else { return nil }
         let text = (first.translation.isEmpty ? first.source : first.translation).trimmingCharacters(in: .whitespacesAndNewlines)
         return text.count > 24 ? String(text.prefix(24)) + "…" : text
+    }
+}
+
+public extension SavedListening {
+    /// The input, as it reads in the current language: the stored names are the Chinese ones.
+    var displayInput: String { Self.displayInput(input) }
+
+    static func displayInput(_ stored: String) -> String {
+        switch stored {
+        case "麥克風": String(localized: "麥克風", bundle: .module)
+        case "Mac 聲音": String(localized: "Mac 聲音", bundle: .module)
+        default: stored
+        }
     }
 }

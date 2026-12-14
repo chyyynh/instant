@@ -37,9 +37,9 @@ struct UpdatePill: View {
 
     private var help: String {
         switch (offer.stage, listening) {
-        case (.ready, true): "Instant \(offer.version) 已經下載好。正在聆聽：聽完再更新，或結束 Instant 時自動安裝。"
-        case (.ready, false): "更新到 Instant \(offer.version)。不按的話，下次結束 Instant 時自動安裝。"
-        case (.available, _): "下載 Instant \(offer.version)"
+        case (.ready, true): String(localized: "Instant \(offer.version) 已經下載好。正在聆聽：聽完再更新，或結束 Instant 時自動安裝。")
+        case (.ready, false): String(localized: "更新到 Instant \(offer.version)。不按的話，下次結束 Instant 時自動安裝。")
+        case (.available, _): String(localized: "下載 Instant \(offer.version)")
         }
     }
 }

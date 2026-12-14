@@ -37,13 +37,13 @@ public enum SpeechEngine: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .apple: Info(
             name: "Apple", translates: false, key: nil,
-            summary: "在這台裝置上辨識，不需要網路，聲音不會離開裝置。",
+            summary: String(localized: "在這台裝置上辨識，不需要網路，聲音不會離開裝置。", bundle: .module),
             languages: nil)
         case .soniox: Info(
             name: "Soniox", translates: true,
             key: Key(account: "soniox-api-key", environment: "SONIOX_API_KEY",
                      url: URL(string: "https://console.soniox.com")!),
-            summary: "聲音會即時上傳到 Soniox，辨識和翻譯都由 Soniox 處理。約 US$0.18／小時，翻譯不另外收費。",
+            summary: String(localized: "聲音會即時上傳到 Soniox，辨識和翻譯都由 Soniox 處理。約 US$0.18／小時，翻譯不另外收費。", bundle: .module),
             // docs.soniox.com/stt/concepts/supported-languages, real-time and async alike.
             languages: """
                 af sq ar az eu be bn bs bg ca zh hr cs da nl en et fi fr gl de el gu he hi hu is id it ja \
@@ -54,7 +54,7 @@ public enum SpeechEngine: String, CaseIterable, Identifiable, Sendable {
             name: "ElevenLabs", translates: false,
             key: Key(account: "elevenlabs-api-key", environment: "ELEVENLABS_API_KEY",
                      url: URL(string: "https://elevenlabs.io/app/settings/api-keys")!),
-            summary: "聲音會即時上傳到 ElevenLabs（Scribe v2 Realtime）辨識，在這台裝置上翻譯。約 US$0.39／小時。",
+            summary: String(localized: "聲音會即時上傳到 ElevenLabs（Scribe v2 Realtime）辨識，在這台裝置上翻譯。約 US$0.39／小時。", bundle: .module),
             // The Scribe list on elevenlabs.io/docs/overview/capabilities/speech-to-text, in ISO
             // 639-1 where there is one (the service takes either).
             languages: """

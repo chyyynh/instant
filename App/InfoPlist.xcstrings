@@ -1,0 +1,74 @@
+{
+  "sourceLanguage": "zh-Hant",
+  "strings": {
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant uses the microphone to hear the people around you and translate them live."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instantは周りの人の話を聞き取ってリアルタイムで翻訳するためにマイクを使用します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant는 주변 사람의 말을 듣고 실시간으로 번역하기 위해 마이크를 사용합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant 需要麦克风来听身边的人说话并实时翻译。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant 需要麥克風來聽身邊的人說話並即時翻譯。"
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant recognizes speech on this device to translate it live."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instantはリアルタイムで翻訳するために、デバイス上で音声を認識します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant는 실시간으로 번역하기 위해 기기에서 음성을 인식합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant 在设备上识别语音，以便实时翻译。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant 在裝置上辨識語音，以便即時翻譯。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

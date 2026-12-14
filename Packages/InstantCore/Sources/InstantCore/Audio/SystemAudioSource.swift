@@ -17,10 +17,10 @@ public final class SystemAudioSource: NSObject, AudioSource {
         do {
             content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
         } catch {
-            throw AudioSourceError.permissionDenied("螢幕與系統錄音")
+            throw AudioSourceError.permissionDenied(String(localized: "螢幕與系統錄音", bundle: .module))
         }
         guard let display = content.displays.first else {
-            throw AudioSourceError.unavailable("找不到可擷取聲音的螢幕。")
+            throw AudioSourceError.unavailable(String(localized: "找不到可擷取聲音的螢幕。", bundle: .module))
         }
 
         let configuration = SCStreamConfiguration()

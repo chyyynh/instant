@@ -86,9 +86,9 @@ struct InstantCommands: Commands {
 
     private var transportTitle: String {
         switch session.status {
-        case .running: "停止聆聽"
-        case .preparing: "取消開始"
-        case .idle, .failed: "開始聆聽"
+        case .running: String(localized: "停止聆聽")
+        case .preparing: String(localized: "取消開始")
+        case .idle, .failed: String(localized: "開始聆聽")
         }
     }
 

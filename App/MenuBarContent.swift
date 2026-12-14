@@ -80,7 +80,7 @@ struct MenuBarContent: View {
             session.startedAt.map { Text("聆聽中 · \(Text($0, style: .timer).monospacedDigit())") } ?? Text("聆聽中")
         case .preparing(let message): Text(message)
         case .failed(let message): Text(message)
-        case .idle: Text("\(session.inputName) · \(session.engine.isCloud ? "\(session.engine.name) 雲端辨識" : "裝置上處理")")
+        case .idle: Text(verbatim: "\(session.inputDisplay) · \(session.processingName)")
         }
     }
 

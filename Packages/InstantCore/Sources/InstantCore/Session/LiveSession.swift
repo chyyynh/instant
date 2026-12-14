@@ -142,12 +142,12 @@ public final class LiveSession {
             let provider = engine.makeProvider(ProviderOptions(source: sourceLocale, target: targetLanguage, apiKey: key))
 
             if !provider.translates {
-                status = .preparing("準備翻譯…")
+                status = .preparing(String(localized: "準備翻譯…", bundle: .module))
                 translator = try await makeTranslator()
                 try checkCancelled()
             }
 
-            status = .preparing("開啟音訊…")
+            status = .preparing(String(localized: "開啟音訊…", bundle: .module))
             let source = override ?? makeAudioSource()
             audioSource = source
             sourceDescription = (source as? FileAudioSource)?.name ?? (input == .microphone ? "麥克風" : "Mac 聲音")
@@ -177,7 +177,7 @@ public final class LiveSession {
                 chunks = forRecognition
             }
 
-            status = .preparing(engine.isCloud ? "連線到 \(engine.name)…" : "準備語音辨識…")
+            status = .preparing(engine.isCloud ? String(localized: "連線到 \(engine.name)…", bundle: .module) : String(localized: "準備語音辨識…", bundle: .module))
             self.provider = provider
             let events = try await provider.start(audio: chunks)
             try checkCancelled()
@@ -377,7 +377,7 @@ public final class LiveSession {
                 let failures = translationFailures[line.source, default: 0] + 1
                 translationFailures[line.source] = failures
                 if failures >= Self.maxTranslationAttempts {
-                    transcript.setTranslation("（無法翻譯）", forSource: line.source)
+                    transcript.setTranslation(String(localized: "（無法翻譯）", bundle: .module), forSource: line.source)
                 } else {
                     transcript.translationFailed(forSource: line.source)
                 }
@@ -497,7 +497,7 @@ public final class LiveSession {
         case .installed:
             break
         case .supported:
-            status = .preparing("下載翻譯語言包…")
+            status = .preparing(String(localized: "下載翻譯語言包…", bundle: .module))
             await withCheckedContinuation { continuation in
                 downloadContinuation = continuation
                 translationDownload = .init(source: source, target: targetLanguage)
@@ -523,9 +523,9 @@ public enum SessionError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .missingAPIKey(let engine): "請先到設定輸入 \(engine.name) 的 API key。"
-        case .translationNotInstalled: "翻譯語言包沒有下載完成。"
-        case .translationUnsupported: "Apple 翻譯不支援這組語言。"
+        case .missingAPIKey(let engine): String(localized: "請先到設定輸入 \(engine.name) 的 API key。", bundle: .module)
+        case .translationNotInstalled: String(localized: "翻譯語言包沒有下載完成。", bundle: .module)
+        case .translationUnsupported: String(localized: "Apple 翻譯不支援這組語言。", bundle: .module)
         }
     }
 }

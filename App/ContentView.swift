@@ -104,7 +104,7 @@ struct InputMenu: View {
             }
             .pickerStyle(.inline)
         } label: {
-            Label("音源：\(session.inputName)", systemImage: session.inputSymbol)
+            Label("音源：\(session.inputDisplay)", systemImage: session.inputSymbol)
         }
         .help(session.status.isActive ? "停止後才能切換音源" : "音源")
         .disabled(session.status.isActive)
@@ -187,14 +187,14 @@ struct SessionView: View {
             return message
         case .running:
             let elapsed = session.startedAt.map { Duration.seconds(max(0, now.timeIntervalSince($0)).rounded(.down)).formatted(.time(pattern: .minuteSecond)) } ?? ""
-            return "聆聽中 · \(session.sourceDescription) · \(elapsed)"
+            return String(localized: "聆聽中 · \(SavedListening.displayInput(session.sourceDescription)) · \(elapsed)")
         case .idle, .failed:
             // Stopped with captions still on screen (with or without a recording to play back).
             if showsLast, !session.captions.isEmpty {
                 let duration = session.recording?.duration ?? session.captions.last?.end ?? 0
-                return "已停止 · \(session.sourceDescription) · \(PlaybackBar.format(duration))"
+                return String(localized: "已停止 · \(SavedListening.displayInput(session.sourceDescription)) · \(PlaybackBar.format(duration))")
             }
-            return "\(session.inputName) · \(session.engine.isCloud ? "\(session.engine.name) 雲端辨識" : "裝置上處理")"
+            return "\(session.inputDisplay) · \(session.processingName)"
         }
     }
 
@@ -263,9 +263,9 @@ private struct IdleView: View {
     }
 
     private var description: String {
-        let spoken = Locale.current.localizedString(forLanguageCode: session.sourceLocale.language.languageCode?.identifier ?? "") ?? "外語"
-        let target = Locale.current.localizedString(forLanguageCode: session.targetLanguage.languageCode?.identifier ?? "") ?? "中文"
-        return "把手機放在說話的人附近，\(spoken)會即時翻成\(target)字幕。"
+        let spoken = Locale.current.localizedString(forLanguageCode: session.sourceLocale.language.languageCode?.identifier ?? "") ?? String(localized: "外語")
+        let target = Locale.current.localizedString(forLanguageCode: session.targetLanguage.languageCode?.identifier ?? "") ?? String(localized: "中文")
+        return String(localized: "把手機放在說話的人附近，\(spoken)會即時翻成\(target)字幕。")
     }
 }
 

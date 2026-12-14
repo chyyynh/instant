@@ -17,9 +17,13 @@ struct InstantApp: App {
         Self.adoptOldSettings()
         #endif
         let defaults = UserDefaults.standard
+        // Until chosen: captions in the reader's own language, of Japanese, or of English for
+        // someone who reads Japanese.
+        let reader = Locale.Language(identifier: Locale.preferredLanguages.first ?? "zh-Hant-TW")
         let session = LiveSession(
-            sourceLocale: defaults.string(forKey: Pref.sourceLocale).map(Locale.init(identifier:)) ?? Locale(identifier: "ja-JP"),
-            targetLanguage: defaults.string(forKey: Pref.targetLanguage).map(Locale.Language.init(identifier:)) ?? Locale.Language(identifier: "zh-Hant-TW"))
+            sourceLocale: defaults.string(forKey: Pref.sourceLocale).map(Locale.init(identifier:))
+                ?? Locale(identifier: reader.languageCode == .japanese ? "en-US" : "ja-JP"),
+            targetLanguage: defaults.string(forKey: Pref.targetLanguage).map(Locale.Language.init(identifier:)) ?? reader)
         session.engine = UserDefaults.standard.string(forKey: Pref.speechEngine).flatMap(SpeechEngine.init) ?? .apple
         session.apiKey = { APIKey.speech($0).load() }
         session.recordingEnabled = UserDefaults.standard.object(forKey: Pref.recordingEnabled) as? Bool ?? true

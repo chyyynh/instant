@@ -128,7 +128,14 @@ extension LiveSession {
         return "\(sourceName) → \(targetName)"
     }
 
+    /// The input's stored name ("麥克風"), the same in every language; `inputDisplay` to show it.
     var inputName: String { input == .microphone ? "麥克風" : "Mac 聲音" }
+    var inputDisplay: String { SavedListening.displayInput(inputName) }
+
+    /// Where speech is recognized, for status lines.
+    var processingName: String {
+        engine.isCloud ? String(localized: "\(engine.name) 雲端辨識") : String(localized: "裝置上處理")
+    }
 
     /// The spoken language's code ("ja"), which the sidebar is organized by.
     var sourceLanguageCode: String { sourceLocale.language.languageCode?.identifier ?? sourceLocale.identifier }

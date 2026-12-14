@@ -11,6 +11,9 @@ saved data.
 
 - Settings › AI covers more apps: Gemini CLI, VS Code, and an Add to Cursor button; for Codex,
   that the line serves the Codex in the ChatGPT app too. Several can be connected at once.
+- Instant speaks English, Japanese, Korean and Simplified Chinese besides Traditional Chinese,
+  following the system language. Until a target language is chosen, captions are in that
+  language too (of Japanese, or of English for someone who reads Japanese).
 
 ### Fixed
 

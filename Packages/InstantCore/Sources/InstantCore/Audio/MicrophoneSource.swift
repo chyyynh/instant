@@ -18,11 +18,11 @@ public final class MicrophoneSource: AudioSource {
         #endif
     }
 
-    private static let noMicrophone = "找不到麥克風。Mac mini 沒有內建麥克風，請接上外接麥克風、AirPods，或在「系統設定 › 聲音 › 輸入」選 iPhone。"
+    private static let noMicrophone = String(localized: "找不到麥克風。Mac mini 沒有內建麥克風，請接上外接麥克風、AirPods，或在「系統設定 › 聲音 › 輸入」選 iPhone。", bundle: .module)
 
     public func start() async throws -> AsyncStream<AudioChunk> {
         guard await AVAudioApplication.requestRecordPermission() else {
-            throw AudioSourceError.permissionDenied("麥克風")
+            throw AudioSourceError.permissionDenied(String(localized: "麥克風", bundle: .module))
         }
         #if os(iOS)
         let audioSession = AVAudioSession.sharedInstance()

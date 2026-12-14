@@ -138,9 +138,9 @@ public enum TranscriberError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .unsupportedLocale(let locale):
-            "這台裝置不支援 \(Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier) 的語音辨識。"
+            String(localized: "這台裝置不支援 \(Locale.current.localizedString(forIdentifier: locale.identifier) ?? locale.identifier) 的語音辨識。", bundle: .module)
         case .noAudioFormat:
-            "語音辨識無法使用這個音訊格式。"
+            String(localized: "語音辨識無法使用這個音訊格式。", bundle: .module)
         }
     }
 }

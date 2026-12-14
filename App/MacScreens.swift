@@ -22,8 +22,8 @@ struct SessionScreen: View {
     private var live: Bool { session.status.isActive || library.liveID != nil }
 
     private var title: String {
-        guard live else { return "新的聆聽" }
-        return library.listening(library.liveID)?.title ?? "聆聽中"
+        guard live else { return String(localized: "新的聆聽") }
+        return library.listening(library.liveID)?.title ?? String(localized: "聆聽中")
     }
 
     private var subtitle: Text {
@@ -32,12 +32,12 @@ struct SessionScreen: View {
             Text(message)
         case .running:
             if let started = session.startedAt {
-                Text("聆聽中 · \(session.sourceDescription) · ") + Text(started, style: .timer)
+                Text("聆聽中 · \(SavedListening.displayInput(session.sourceDescription)) · ") + Text(started, style: .timer)
             } else {
-                Text("聆聽中 · \(session.sourceDescription)")
+                Text("聆聽中 · \(SavedListening.displayInput(session.sourceDescription))")
             }
         case .idle, .failed:
-            Text(session.engine.isCloud ? "\(session.engine.name) 雲端辨識" : "在這台 Mac 上辨識")
+            session.engine.isCloud ? Text("\(session.engine.name) 雲端辨識") : Text("在這台 Mac 上辨識")
         }
     }
 
@@ -85,9 +85,9 @@ struct SessionScreen: View {
 
     private var hint: String {
         switch session.status {
-        case .preparing: "Esc 取消"
-        case .running: "Space 停止"
-        case .idle, .failed: "Space 開始"
+        case .preparing: String(localized: "Esc 取消")
+        case .running: String(localized: "Space 停止")
+        case .idle, .failed: String(localized: "Space 開始")
         }
     }
 }
@@ -128,11 +128,11 @@ private struct ReadyView: View {
     }
 
     private var description: String {
-        let spoken = Locale.current.localizedString(forLanguageCode: session.sourceLanguageCode) ?? "外語"
-        let target = Locale.current.localizedString(forLanguageCode: session.targetLanguage.languageCode?.identifier ?? "") ?? "中文"
-        let heard = session.input == .microphone ? "聽身邊的人說的\(spoken)" : "聽 Mac 播出的\(spoken)"
-        let processed = session.engine.isCloud ? "聲音會上傳到 \(session.engine.name) 處理。" : "全部在這台 Mac 上處理。"
-        return "\(heard)，翻成\(target)字幕，自動存成一筆紀錄。\(processed)"
+        let spoken = Locale.current.localizedString(forLanguageCode: session.sourceLanguageCode) ?? String(localized: "外語")
+        let target = Locale.current.localizedString(forLanguageCode: session.targetLanguage.languageCode?.identifier ?? "") ?? String(localized: "中文")
+        let heard = session.input == .microphone ? String(localized: "聽身邊的人說的\(spoken)") : String(localized: "聽 Mac 播出的\(spoken)")
+        let processed = session.engine.isCloud ? String(localized: "聲音會上傳到 \(session.engine.name) 處理。") : String(localized: "全部在這台 Mac 上處理。")
+        return String(localized: "\(heard)，翻成\(target)字幕，自動存成一筆紀錄。\(processed)")
     }
 }
 
@@ -167,9 +167,9 @@ private struct RecordButton: View {
 
     private var label: String {
         switch session.status {
-        case .preparing: "取消"
-        case .running: "停止聆聽"
-        case .idle, .failed: "開始聆聽"
+        case .preparing: String(localized: "取消")
+        case .running: String(localized: "停止聆聽")
+        case .idle, .failed: String(localized: "開始聆聽")
         }
     }
 
@@ -227,7 +227,7 @@ struct SavedScreen: View {
 
     /// "12月14日 15:41 · 麥克風 · 0:22"
     private var subtitle: String {
-        "\(listening.date.formatted(date: .abbreviated, time: .shortened)) · \(listening.input) · \(PlaybackBar.format(listening.duration))"
+        "\(listening.date.formatted(date: .abbreviated, time: .shortened)) · \(listening.displayInput) · \(PlaybackBar.format(listening.duration))"
     }
 
     @ViewBuilder private var footer: some View {

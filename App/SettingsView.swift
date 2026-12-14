@@ -219,7 +219,7 @@ private struct RecognitionSettings: View {
         Section {
             Picker("辨識引擎", selection: session.engineBinding) {
                 ForEach(SpeechEngine.allCases) { engine in
-                    Text("\(engine.name)（\(engine.isCloud ? "雲端" : "裝置上")）").tag(engine)
+                    Text(engine.isCloud ? "\(engine.name)（雲端）" : "\(engine.name)（裝置上）").tag(engine)
                 }
             }
             .disabled(session.status.isActive)

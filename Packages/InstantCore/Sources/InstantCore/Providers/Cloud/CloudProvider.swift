@@ -356,18 +356,18 @@ public enum CloudError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .http(let engine, 401), .http(let engine, 403):
-            "\(engine.name) 的 API key 無效，請到設定重新輸入。"
+            String(localized: "\(engine.name) 的 API key 無效，請到設定重新輸入。", bundle: .module)
         case .http(let engine, 402):
-            "\(engine.name) 的額度用完了。"
+            String(localized: "\(engine.name) 的額度用完了。", bundle: .module)
         case .http(let engine, 429):
-            "\(engine.name) 的請求太頻繁或超過用量上限，稍後再試。"
+            String(localized: "\(engine.name) 的請求太頻繁或超過用量上限，稍後再試。", bundle: .module)
         case .http(let engine, let status):
-            "無法連線到 \(engine.name)（\(status)）。"
+            String(localized: "無法連線到 \(engine.name)（\(status)）。", bundle: .module)
         case .service(let engine, let code, let message):
             switch code {
-            case "401", "auth_error": "\(engine.name) 的 API key 無效，請到設定重新輸入。"
-            case "402", "quota_exceeded": "\(engine.name) 的額度用完了。"
-            default: "\(engine.name) 辨識錯誤：\(message.isEmpty ? code : message)"
+            case "401", "auth_error": String(localized: "\(engine.name) 的 API key 無效，請到設定重新輸入。", bundle: .module)
+            case "402", "quota_exceeded": String(localized: "\(engine.name) 的額度用完了。", bundle: .module)
+            default: String(localized: "\(engine.name) 辨識錯誤：\(message.isEmpty ? code : message)", bundle: .module)
             }
         }
     }

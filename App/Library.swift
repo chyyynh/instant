@@ -110,7 +110,7 @@ final class Library {
 
     private func begin(_ session: LiveSession) {
         let started = session.startedAt ?? .now
-        let title = "\(started.formatted(date: .omitted, time: .shortened)) 的聆聽"
+        let title = String(localized: "\(started.formatted(date: .omitted, time: .shortened)) 的聆聽")
         let listening = SavedListening(title: title, date: started, input: session.sourceDescription,
                                        languages: session.languageTitle, source: session.sourceLocale.identifier(.bcp47))
         placeholderTitle = title
@@ -229,17 +229,17 @@ final class Player {
 
         var title: String {
             switch self {
-            case .continuous: "連續"
-            case .pauseEach: "逐句"
-            case .repeatOne: "重複"
+            case .continuous: String(localized: "連續")
+            case .pauseEach: String(localized: "逐句")
+            case .repeatOne: String(localized: "重複")
             }
         }
 
         var description: String {
             switch self {
-            case .continuous: "連續播放"
-            case .pauseEach: "每句播完暫停"
-            case .repeatOne: "重複播放這句"
+            case .continuous: String(localized: "連續播放")
+            case .pauseEach: String(localized: "每句播完暫停")
+            case .repeatOne: String(localized: "重複播放這句")
             }
         }
     }

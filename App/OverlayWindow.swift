@@ -88,7 +88,7 @@ final class OverlayPanel {
                             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
                             backing: .buffered, defer: false)
         panel.identifier = NSUserInterfaceItemIdentifier(WindowID.overlay)
-        panel.title = "浮動字幕"
+        panel.title = String(localized: "浮動字幕")
         panel.contentView = hosting
         panel.isFloatingPanel = true
         panel.level = .floating
@@ -268,9 +268,9 @@ private struct OverlayView: View {
     private var placeholder: String {
         switch session.status {
         case .preparing(let message): message
-        case .running: "聆聽中…"
+        case .running: String(localized: "聆聽中…")
         case .failed(let message): message
-        case .idle: "按 ▶︎ 開始即時翻譯"
+        case .idle: String(localized: "按 ▶︎ 開始即時翻譯")
         }
     }
 }

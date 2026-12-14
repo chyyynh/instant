@@ -23,7 +23,7 @@ public enum AudioSourceError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .permissionDenied(let what): "沒有\(what)權限，請到「系統設定 › 隱私權與安全性」允許。"
+        case .permissionDenied(let what): String(localized: "沒有\(what)權限，請到「系統設定 › 隱私權與安全性」允許。", bundle: .module)
         case .unavailable(let reason): reason
         }
     }
