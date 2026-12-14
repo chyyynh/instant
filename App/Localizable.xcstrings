@@ -952,6 +952,34 @@
         }
       }
     },
+    "儲存中…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saving…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存中…"
+          }
+        }
+      }
+    },
     "全部在這台 Mac 上處理。": {
       "localizations": {
         "en": {
@@ -1904,34 +1932,6 @@
         }
       }
     },
-    "已存進紀錄。點一句字幕就播那一句。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved. Click a caption to play that line."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存しました。字幕をクリックすると、その文を再生します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장했습니다. 자막을 클릭하면 그 문장을 재생합니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已存入记录。点一句字幕就播放那一句。"
-          }
-        }
-      }
-    },
     "已拷貝": {
       "localizations": {
         "en": {
@@ -2124,6 +2124,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "振假名"
+          }
+        }
+      }
+    },
+    "接在這筆後面繼續聽，字幕和錄音都接下去": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen on after this one: the captions and the recording carry on"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この続きを聞く：字幕も録音もそのまま続きます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기록에 이어서 듣기: 자막과 녹음이 이어집니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接在这笔后面继续听，字幕和录音都接下去"
+          }
+        }
+      }
+    },
+    "接著錄": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "続けて録音"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이어서 녹음"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接着录"
           }
         }
       }
@@ -3836,30 +3892,30 @@
         }
       }
     },
-    "這筆沒有錄音，只有字幕。": {
+    "這筆沒有錄音": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This one has captions but no recording."
+            "value": "No recording"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "これには録音がなく、字幕だけです。"
+            "value": "録音なし"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "녹음 없이 자막만 있습니다."
+            "value": "녹음 없음"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这条没有录音，只有字幕。"
+            "value": "这笔没有录音"
           }
         }
       }

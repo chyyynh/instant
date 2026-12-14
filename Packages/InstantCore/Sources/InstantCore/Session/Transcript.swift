@@ -13,6 +13,15 @@ public struct Line: Identifiable, Sendable, Equatable {
     public var end: TimeInterval = 0
 }
 
+public extension Line {
+    /// A caption from elsewhere, such as a saved listening that a session continues.
+    init(id: Int, source: String, translation: String?, start: TimeInterval, end: TimeInterval) {
+        self.init(id: id, source: source, translation: translation, isFinal: true)
+        self.start = start
+        self.end = end
+    }
+}
+
 /// The running transcript, split into segments.
 ///
 /// Apple's recognizer can go 10+ seconds between final results, so segments that are already

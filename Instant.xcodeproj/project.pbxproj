@@ -20,6 +20,7 @@
 		4AB1026A11FF72FDA18F7664 /* UpdateViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D95709C1DAE1EEB3B78CE2C /* UpdateViews.swift */; };
 		5134F4D54A320CDD67215098 /* ListeningEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F04A0548CB77E05D1AC2B01 /* ListeningEditing.swift */; };
 		54DD38C9824C321C6266BD06 /* InstantTools.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAFE111B05535BAA5CC3F3F7 /* InstantTools.swift */; };
+		5D788F8C1AF93901689DC719 /* ListeningCapsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B18644C936B5A14886278DE /* ListeningCapsule.swift */; };
 		64F3FE36EA63CA069FA61076 /* ListeningDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6512FFD9E24FFD525CC8B2E /* ListeningDetail.swift */; };
 		6687342FC98F7BBD396A7D0E /* Drawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80910333689F6A7D60B92493 /* Drawer.swift */; };
 		66B0DF8C545CF2E1DA105698 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = 30732F88E8E29C33FFDD6EB0 /* Sparkle */; };
@@ -78,6 +79,7 @@
 		3199E68728B982ABDD5AAEBD /* MacWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWindow.swift; sourceTree = "<group>"; };
 		32F80DD05B80FFFF5F083072 /* APIKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIKey.swift; sourceTree = "<group>"; };
 		384E601EAC6EC423297CD2CA /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		3B18644C936B5A14886278DE /* ListeningCapsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningCapsule.swift; sourceTree = "<group>"; };
 		3D3CA0877D75B65B9A930665 /* LanguageMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageMenu.swift; sourceTree = "<group>"; };
 		405004CE415A8F34B426EBB7 /* MenuBarContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContent.swift; sourceTree = "<group>"; };
 		4337CB201DB2981FAA23F70F /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
@@ -208,6 +210,7 @@
 				69F40C58569389C616E5EBDF /* InstantApp.swift */,
 				3D3CA0877D75B65B9A930665 /* LanguageMenu.swift */,
 				F770DD89C73E549254120FD7 /* Library.swift */,
+				3B18644C936B5A14886278DE /* ListeningCapsule.swift */,
 				F6512FFD9E24FFD525CC8B2E /* ListeningDetail.swift */,
 				1F04A0548CB77E05D1AC2B01 /* ListeningEditing.swift */,
 				179B82C6BB3ECC0A4C7254CB /* Localizable.xcstrings */,
@@ -351,6 +354,7 @@
 				E4CB1C989E0A300AF3968FC7 /* InstantApp.swift in Sources */,
 				3B41FB3C886E1985534D3CD4 /* LanguageMenu.swift in Sources */,
 				E1CB0CF05221456E278840F8 /* Library.swift in Sources */,
+				5D788F8C1AF93901689DC719 /* ListeningCapsule.swift in Sources */,
 				64F3FE36EA63CA069FA61076 /* ListeningDetail.swift in Sources */,
 				5134F4D54A320CDD67215098 /* ListeningEditing.swift in Sources */,
 				E12074220E8C50ED0B189A41 /* MacScreens.swift in Sources */,

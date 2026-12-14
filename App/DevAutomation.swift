@@ -28,6 +28,8 @@ import ScreenCaptureKit
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
 ///   would, without moving it. INSTANT_WINDOW_SIZE=<w>x<h> and INSTANT_OVERLAY_SIZE=<w>x<h> size the
 ///   main window and the floating captions, without saving those frames.
+/// - INSTANT_CONTINUE_AT=<s> then listens on into that listening (接著錄), playing INSTANT_DEMO_AUDIO
+///   from INSTANT_CONTINUE_START=<s>, and INSTANT_CONTINUE_STOP_AT=<s> stops again.
 /// - INSTANT_DEMO_STOP_AT=<s> stops listening that long after launch; then INSTANT_PLAY_AT=<s> plays
 ///   the recording from there. INSTANT_LIBRARY=1 shows the newest saved listening
 ///   (INSTANT_LIBRARY=<title> the first whose title starts so), INSTANT_PLAY_SENTENCE=<n> then
@@ -145,6 +147,19 @@ enum DevAutomation {
                 await session.stop()
                 while session.status.isActive || ui.player == nil { try? await Task.sleep(for: .milliseconds(100)) }
                 if let playAt = env["INSTANT_PLAY_AT"].flatMap(Double.init) { ui.player?.play(from: playAt) }
+            }
+        }
+        if let continueAt = env["INSTANT_CONTINUE_AT"].flatMap(Double.init), let audio = env["INSTANT_DEMO_AUDIO"] {
+            Task {
+                try? await Task.sleep(for: .seconds(continueAt))
+                guard let id = library.currentID else { return }
+                let start = env["INSTANT_CONTINUE_START"].flatMap(TimeInterval.init) ?? 0
+                await library.continueListening(id, with: session,
+                                                audioSource: FileAudioSource(url: URL(fileURLWithPath: audio), startTime: start))
+                if let stopAt = env["INSTANT_CONTINUE_STOP_AT"].flatMap(Double.init) {
+                    try? await Task.sleep(for: .seconds(stopAt - continueAt))
+                    await session.stop()
+                }
             }
         }
         if let delay = env["INSTANT_DEMO_DELAY"].flatMap(Double.init) {

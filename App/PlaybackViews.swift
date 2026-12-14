@@ -7,6 +7,8 @@ import SwiftUI
 /// iPhone: one row of big buttons on a glass pill.
 struct PlaybackBar: View {
     let player: Player
+    /// Without its own pill and margins: inside the listening's capsule, beside 接著錄.
+    var bare = false
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -27,26 +29,26 @@ struct PlaybackBar: View {
                 .font(.body.weight(.semibold))
             Spacer(minLength: 0)
             Button("上一句", systemImage: "backward.end.fill") { player.step(-1) }
-                .font(.title3)
-                .frame(width: 48, height: 48)
+                .font(bare ? .body : .title3)
+                .frame(width: bare ? 36 : 48, height: 48)
                 .disabled(player.sentences.isEmpty)
             Spacer(minLength: 0)
             Button {
                 player.toggle()
             } label: {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .font(.system(size: 22, weight: .bold))
+                    .font(.system(size: bare ? 18 : 22, weight: .bold))
                     .contentTransition(.symbolEffect(.replace))
                     // Fixed colors: on glass, .primary comes out grey.
                     .foregroundStyle(colorScheme == .dark ? Color.black : Color.white)
-                    .frame(width: 52, height: 52)
+                    .frame(width: bare ? 44 : 52, height: bare ? 44 : 52)
                     .background(colorScheme == .dark ? Color.white : Color.black, in: .circle)
             }
             .accessibilityLabel(player.isPlaying ? "暫停" : "播放")
             Spacer(minLength: 0)
             Button("下一句", systemImage: "forward.end.fill") { player.step(1) }
-                .font(.title3)
-                .frame(width: 48, height: 48)
+                .font(bare ? .body : .title3)
+                .frame(width: bare ? 36 : 48, height: 48)
                 .disabled(player.sentences.isEmpty)
             Spacer(minLength: 0)
             rateMenu
@@ -57,8 +59,8 @@ struct PlaybackBar: View {
         .menuStyle(.button)
         .menuIndicator(.hidden)
         .foregroundStyle(.primary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, bare ? 0 : 12)
+        .padding(.vertical, bare ? 0 : 8)
         .overlay(alignment: .bottom) {
             GeometryReader { geometry in
                 Capsule()
@@ -68,12 +70,12 @@ struct PlaybackBar: View {
             .frame(height: 2)
             .background(.quaternary, in: .capsule)
             .padding(.horizontal, 30)
-            .padding(.bottom, 3)
+            .padding(.bottom, bare ? -6 : 3)
             .accessibilityElement()
             .accessibilityLabel("播放位置")
             .accessibilityValue("\(Self.format(player.currentTime))，共 \(Self.format(player.duration))")
         }
-        .glassEffect(.regular, in: .capsule)
+        .modifier(Pill(bare: bare))
     }
     #endif
 
@@ -164,10 +166,19 @@ struct PlaybackBar: View {
             .fixedSize()
         }
         .font(.caption.monospacedDigit())
-        .padding(.leading, 10)
-        .padding(.trailing, 14)
-        .padding(.vertical, 7)
-        .glassEffect(.regular, in: .capsule)
+        .padding(.leading, bare ? 4 : 10)
+        .padding(.trailing, bare ? 0 : 14)
+        .padding(.vertical, bare ? 0 : 7)
+        .modifier(Pill(bare: bare))
+    }
+
+    /// Its own glass pill, unless it's inside another.
+    private struct Pill: ViewModifier {
+        let bare: Bool
+
+        func body(content: Content) -> some View {
+            if bare { content } else { content.glassEffect(.regular, in: .capsule) }
+        }
     }
 
     static func format(_ seconds: TimeInterval) -> String {
@@ -231,25 +242,5 @@ private struct Scrubber: View {
                 Text("播放位置")
             }
         }
-    }
-}
-
-/// After stopping, in place of the live card: playback of what was just heard (already in the
-/// sidebar, saved).
-struct RecordingCard: View {
-    @Environment(LiveSession.self) private var session
-    let player: Player
-    @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
-
-    var body: some View {
-        VStack(spacing: 8) {
-            PlaybackBar(player: player)
-                .frame(maxWidth: CaptionMetrics.measure(captionPoints) + 90)
-            Label("已存進紀錄。點一句字幕就播那一句。", systemImage: "checkmark.circle")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-        }
-        .padding(.horizontal, 12)
-        .padding(.bottom, 12)
     }
 }

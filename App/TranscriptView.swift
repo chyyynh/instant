@@ -30,6 +30,11 @@ struct CaptionsView: View {
     /// A listening only just heard, shown on as it was while being heard: at its end, the older
     /// lines dimmed until something plays.
     var justHeard = false
+    /// The speech still being heard, as the last row, while the session runs (the window's).
+    var showsPending = false
+    /// Room kept at the bottom for controls floating over the captions, which fade out under them.
+    var floatingInset: CGFloat = 0
+    @Environment(LiveSession.self) private var session
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.showOriginal) private var showOriginal = true
     @AppStorage(Pref.furigana) private var furiganaEnabled = true
@@ -58,6 +63,7 @@ struct CaptionsView: View {
     private var showsTimes: Bool { !compact }
     /// Opens at the newest line.
     private var atEnd: Bool { live || justHeard }
+    private var pendingShown: Bool { showsPending && session.status == .running }
 
     /// Caption size on screen: the chosen size, scaled with Dynamic Type on iOS.
     private var points: Double {
@@ -116,6 +122,15 @@ struct CaptionsView: View {
                         Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
                     }
                 }
+                // What's being said now, where it will be a caption: stopping leaves it in place.
+                if pendingShown {
+                    HStack(alignment: .top, spacing: SentenceTime.gap) {
+                        if showsTimes { Color.clear.frame(width: SentenceTime.width, height: 1) }
+                        LiveCard(points: points, inList: true)
+                    }
+                    .id("pending")
+                    .transition(.opacity)
+                }
             }
             // In the window, one column in the middle, however wide the window is.
             .frame(maxWidth: compact ? .infinity : CaptionMetrics.measure(points) + (showsTimes ? SentenceTime.hang : 0),
@@ -130,7 +145,7 @@ struct CaptionsView: View {
         // settles) aligns it inside them instead of to the edge.
         .contentMargins(.horizontal, compact ? 18 : 28, for: .scrollContent)
         .contentMargins(.top, compact ? 22 : 20, for: .scrollContent)
-        .contentMargins(.bottom, compact ? 14 : 20, for: .scrollContent)
+        .contentMargins(.bottom, compact ? 14 : 20 + floatingInset, for: .scrollContent)
         // The window starts at the top while there's room, like a page; floating captions at the
         // bottom, like subtitles. Once full, both keep the newest line in view.
         .defaultScrollAnchor(compact ? .bottom : .top, for: .alignment)
@@ -151,6 +166,7 @@ struct CaptionsView: View {
                 if !compact {
                     LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
                         .frame(height: 32)
+                    Color.clear.frame(height: max(floatingInset - 12, 0))
                 }
             }
         }
@@ -169,8 +185,12 @@ struct CaptionsView: View {
             following = atBottom
             Trace.shared.event("ui.follow", ["following": atBottom])
         }
-        // Glide when a caption is added.
+        // Glide when a caption is added, or the speech being heard shows.
         .onChange(of: captions.count) {
+            guard live, following else { return }
+            withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .bottom) }
+        }
+        .onChange(of: pendingShown) {
             guard live, following else { return }
             withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .bottom) }
         }
@@ -192,6 +212,7 @@ struct CaptionsView: View {
                     .buttonStyle(.glass)
                     .keyboardShortcut(.downArrow, modifiers: .command)
                     .padding(16)
+                    .padding(.bottom, floatingInset)
                     .transition(.opacity)
             }
         }
@@ -345,14 +366,19 @@ struct LiveCard: View {
     let points: Double
     /// The draft translation alone (the floating captions without originals).
     var translationOnly = false
+    /// As the last row of the captions: on a plain ground, without the level meter (the controls
+    /// below have it), the width of the captions.
+    var inList = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
+            if !inList {
             TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
                 Image(systemName: "waveform", variableValue: Self.meterValue(session.audioLevel))
                     .symbolEffect(.variableColor.iterative, isActive: session.status == .running && session.pendingText.isEmpty)
                     .foregroundStyle(.green)
                     .accessibilityLabel("音量")
+            }
             }
             if session.pendingText.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
@@ -379,14 +405,27 @@ struct LiveCard: View {
             }
         }
         .font(CaptionMetrics.originalFont(points))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18))
-        .padding(.horizontal, 12)
-        .padding(.bottom, 12)
+        .padding(.horizontal, inList ? 14 : 16)
+        .padding(.vertical, inList ? 10 : 12)
+        .modifier(CardGround(inList: inList))
     }
 
     private var drafts: Bool { session.draftsTranslation }
+
+    private struct CardGround: ViewModifier {
+        let inList: Bool
+
+        func body(content: Content) -> some View {
+            if inList {
+                content.background(Color.primary.opacity(0.06), in: .rect(cornerRadius: 14))
+            } else {
+                content
+                    .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
+            }
+        }
+    }
 
     private var originalLine: some View {
         TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))

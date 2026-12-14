@@ -77,7 +77,7 @@ struct MenuBarContent: View {
     private var status: Text {
         switch session.status {
         case .running:
-            session.startedAt.map { Text("聆聽中 · \(Text($0, style: .timer).monospacedDigit())") } ?? Text("聆聽中")
+            session.startedAt.map { Text("聆聽中 · \(Text($0.addingTimeInterval(-session.timeOffset), style: .timer).monospacedDigit())") } ?? Text("聆聽中")
         case .preparing(let message): Text(message)
         case .failed(let message): Text(message)
         case .idle: Text(verbatim: "\(session.inputDisplay) · \(session.processingName)")

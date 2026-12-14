@@ -7,6 +7,24 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- 接著錄 (Continue, ⌘R on the Mac): a saved listening can be listened on into. Its captions stay,
+  the new ones follow with their times counted on, and the new recording is joined to the end of
+  its recording, so it plays through as one.
+
+### Changed
+
+- A listening's controls are one floating capsule at the bottom, the same size whether listening
+  or stopped, so nothing moves when listening stops: the time, the level and 停止 while listening;
+  playback and 接著錄 after. The sentence still being heard is the last row of the captions, where
+  it stays as a caption. On iPhone, 大小 and Share are at the top.
+- On the Mac, Space plays and pauses a saved listening's recording.
+
+### Fixed
+
+- The last sentence said before stopping is kept, even when its translation was still on its way.
+
 ## [0.2.2] - 2026-12-15
 
 ### Changed

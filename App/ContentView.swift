@@ -135,7 +135,7 @@ struct SessionView: View {
             .navigationSubtitle(subtitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .safeAreaBar(edge: .bottom) { bottomBar }
+            .overlay(alignment: .bottom) { bottomBar }
             .animation(.smooth(duration: 0.3), value: session.status.isActive)
         .task(id: session.status == .running) {
             while session.status == .running, !Task.isCancelled {
@@ -152,7 +152,8 @@ struct SessionView: View {
         let current = showsLast || session.status.isActive || library.liveID != nil
         if current && (!session.captions.isEmpty || !session.pendingText.isEmpty) {
             CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: session.status.isActive,
-                         player: ui.player, languageCode: session.sourceLanguageCode, justHeard: showsLast)
+                         player: ui.player, languageCode: session.sourceLanguageCode, justHeard: showsLast,
+                         showsPending: true, floatingInset: ListeningCapsule.inset)
         } else {
             switch session.status {
             case .idle, .failed:
@@ -186,8 +187,8 @@ struct SessionView: View {
         case .preparing(let message):
             return message
         case .running:
-            let elapsed = session.startedAt.map { Duration.seconds(max(0, now.timeIntervalSince($0)).rounded(.down)).formatted(.time(pattern: .minuteSecond)) } ?? ""
-            return String(localized: "聆聽中 · \(SavedListening.displayInput(session.sourceDescription)) · \(elapsed)")
+            // How long is on the capsule below, counting a continued listening's earlier part.
+            return String(localized: "聆聽中 · \(SavedListening.displayInput(session.sourceDescription))")
         case .idle, .failed:
             // Stopped with captions still on screen (with or without a recording to play back).
             if showsLast, !session.captions.isEmpty {
@@ -209,27 +210,32 @@ struct SessionView: View {
                     .glassEffect(.regular.tint(.orange.opacity(0.25)), in: .capsule)
                     .padding()
             }
-            if session.status == .running, !session.captions.isEmpty || !session.pendingText.isEmpty {
-                LiveCard(points: points)
-                    .transition(.opacity)
-            } else if showsLast, !session.status.isActive, let player = ui.player, !session.captions.isEmpty {
-                // In the live card's place, fading in as it fades out.
-                RecordingCard(player: player)
+            if let subject = capsuleSubject {
+                ListeningCapsule(subject: subject)
                     .transition(.opacity)
             }
         }
     }
 
+    /// The capsule, once there's something to control: not before the first listening, where
+    /// the big start button is.
+    private var capsuleSubject: ListeningCapsule.Subject? {
+        let active = session.status.isActive || library.liveID != nil
+        if showsLast, !active, let listening = library.listening(library.currentID) {
+            return .saved(listening, ui.player)
+        }
+        guard active || showsLast else { return nil }
+        return .session
+    }
+
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        if let transport = TransportButton.Kind(session: session, idleShowsButton: showsLast) {
-            ToolbarItem(placement: .bottomBar) { CaptionSizeMenu() }
-            ToolbarSpacer(.flexible, placement: .bottomBar)
-            ToolbarItem(placement: .bottomBar) { TransportButton(kind: transport) }
-            ToolbarSpacer(.flexible, placement: .bottomBar)
-            ToolbarItem(placement: .bottomBar) {
-                ShareLink(item: session.transcriptText) { Label("分享逐字稿", systemImage: "square.and.arrow.up") }
-                    .disabled(session.captions.isEmpty)
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            CaptionSizeMenu()
+            ShareLink(item: session.transcriptText) { Label("分享逐字稿", systemImage: "square.and.arrow.up") }
+                .disabled(session.captions.isEmpty)
+            if showsLast, !session.status.isActive {
+                Button("新的聆聽", systemImage: "plus") { ui.selection = .now }
             }
         }
     }
@@ -267,55 +273,6 @@ private struct IdleView: View {
         let spoken = Locale.current.localizedString(forLanguageCode: session.sourceLocale.language.languageCode?.identifier ?? "") ?? String(localized: "外語")
         let target = Locale.current.localizedString(forLanguageCode: session.targetLanguage.languageCode?.identifier ?? "") ?? String(localized: "中文")
         return String(localized: "把手機放在說話的人附近，\(spoken)會即時翻成\(target)字幕。")
-    }
-}
-
-/// Start, stop, or cancel a start that's still preparing.
-struct TransportButton: View {
-    enum Kind {
-        case start, stop, cancel
-
-        /// nil when there's nothing to show (idle with the big start button on screen).
-        @MainActor init?(session: LiveSession, idleShowsButton: Bool) {
-            switch session.status {
-            case .preparing: self = .cancel
-            case .running: self = .stop
-            case .idle, .failed:
-                guard idleShowsButton else { return nil }
-                self = .start
-            }
-        }
-    }
-
-    @Environment(LiveSession.self) private var session
-    @Environment(AppUI.self) private var ui
-    let kind: Kind
-
-    var body: some View {
-        switch kind {
-        case .start:
-            Button { ui.start(session) } label: {
-                Label(session.captions.isEmpty ? "開始" : "新的聆聽", systemImage: "mic.fill")
-                    .labelStyle(.titleAndIcon)
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
-        case .stop:
-            Button { Task { await session.stop() } } label: {
-                // Spelled out: a bottom-bar Label would show its icon only.
-                HStack(spacing: 6) {
-                    Image(systemName: "waveform")
-                        .symbolEffect(.variableColor.iterative)
-                    Text("停止")
-                }
-                .foregroundStyle(.white)
-                .padding(.horizontal, 6)
-            }
-            .buttonStyle(.glassProminent)
-            .tint(.red)
-        case .cancel:
-            Button("取消") { session.cancelStart() }
-        }
     }
 }
 

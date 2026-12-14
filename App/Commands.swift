@@ -7,20 +7,30 @@ import SwiftUI
 struct InstantCommands: Commands {
     let session: LiveSession
     let ui: AppUI
+    let library: Library
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.showOriginal) private var showOriginal = true
 
     var body: some Commands {
         CommandMenu("字幕") {
+            // Space: what the capsule's main control does there. On a saved listening, playing it.
             Button(transportTitle) {
                 switch session.status {
                 case .running: Task { await session.stop() }
                 case .preparing: session.cancelStart()
-                case .idle, .failed: ui.start(session)
+                case .idle, .failed:
+                    if viewingSaved, let player = ui.player { player.toggle() } else { ui.start(session) }
                 }
             }
             .keyboardShortcut(.space, modifiers: [])
-            .disabled(ui.textEditing) // Space belongs to the text field then
+            .disabled(ui.textEditing || library.joiningID != nil) // Space belongs to the text field then
+            Button("接著錄") {
+                guard case .listening(let id) = ui.selection else { return }
+                ui.player?.stop()
+                Task { await library.continueListening(id, with: session) }
+            }
+            .keyboardShortcut("r", modifiers: .command)
+            .disabled(!viewingSaved || session.status.isActive || library.liveID != nil || library.joiningID != nil)
             Divider()
             Toggle("麥克風", isOn: input(.microphone))
                 .keyboardShortcut("1")
@@ -88,8 +98,15 @@ struct InstantCommands: Commands {
         switch session.status {
         case .running: String(localized: "停止聆聽")
         case .preparing: String(localized: "取消開始")
-        case .idle, .failed: String(localized: "開始聆聽")
+        case .idle, .failed:
+            if viewingSaved, let player = ui.player { player.isPlaying ? String(localized: "暫停錄音") : String(localized: "播放錄音") }
+            else { String(localized: "開始聆聽") }
         }
+    }
+
+    /// A saved listening is in the window (the one just heard included).
+    private var viewingSaved: Bool {
+        if case .listening = ui.selection { true } else { false }
     }
 
     private func input(_ input: LiveSession.Input) -> Binding<Bool> {

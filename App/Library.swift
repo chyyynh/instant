@@ -26,6 +26,11 @@ final class Library {
     #endif
     /// Set to the title given at the start, until it's replaced by one from what was said.
     @ObservationIgnored private var placeholderTitle: String?
+    /// The listening the session is starting to continue, until it's running.
+    @ObservationIgnored private var continuing: SavedListening.ID?
+    /// A listening whose recording is being joined to what was just heard, before it can be
+    /// continued again or played to its end.
+    private(set) var joiningID: SavedListening.ID?
 
     init() {
         #if DEBUG
@@ -68,8 +73,11 @@ final class Library {
                     if change.active {
                         if change.captions != listening(liveID)?.captions.count { updateCaptions(session) }
                     } else {
-                        onEvent(.finished(finish(session)))
+                        onEvent(.finished(await finish(session)))
                     }
+                } else if !change.active {
+                    // A continuation that didn't get going.
+                    continuing = nil
                 }
             }
         }
@@ -108,7 +116,27 @@ final class Library {
         var captions: Int
     }
 
+    /// Listens on, after what `id` heard: its captions stay, the new ones follow, and the new
+    /// recording is joined to its recording when it stops.
+    func continueListening(_ id: SavedListening.ID, with session: LiveSession, audioSource: AudioSource? = nil) async {
+        guard let listening = listening(id), !session.status.isActive, joiningID == nil else { return }
+        let earlier = listening.captions.enumerated().map { index, caption in
+            Line(id: index, source: caption.source, translation: caption.translation, start: caption.start, end: caption.end)
+        }
+        if let source = listening.source { session.setSourceLocale(Locale(identifier: source)) }
+        continuing = id
+        // Timed on from the end of its recording, which the new one is joined to.
+        await session.start(audioSource: audioSource, continuing: earlier, after: listening.duration)
+    }
+
     private func begin(_ session: LiveSession) {
+        if let id = continuing, listening(id) != nil {
+            continuing = nil
+            liveID = id
+            currentID = id
+            return
+        }
+        continuing = nil
         let started = session.startedAt ?? .now
         let title = String(localized: "\(started.formatted(date: .omitted, time: .shortened)) 的聆聽")
         let listening = SavedListening(title: title, date: started, input: session.sourceDescription,
@@ -132,34 +160,86 @@ final class Library {
     }
 
     /// Done listening: the recording goes in with the captions. Nothing heard, nothing kept.
-    private func finish(_ session: LiveSession) -> SavedListening.ID? {
-        defer { liveID = nil }
-        guard let liveID, let index = listenings.firstIndex(where: { $0.id == liveID }) else { return nil }
+    /// A continued listening's new recording is joined to the end of its own.
+    private func finish(_ session: LiveSession) async -> SavedListening.ID? {
+        guard let liveID, let index = listenings.firstIndex(where: { $0.id == liveID }) else {
+            self.liveID = nil
+            return nil
+        }
         pendingWrite?.cancel()
         var listening = listenings[index]
         listening.captions = session.captions.map(Self.caption)
         guard !listening.captions.isEmpty else {
+            self.liveID = nil
             delete(liveID)
             return nil
         }
+        let offset = session.timeOffset
         let recording = session.recording
-        listening.duration = recording?.duration ?? listening.captions.last?.end ?? 0
+        listening.duration = recording.map { offset + $0.duration } ?? max(listening.duration, listening.captions.last?.end ?? 0)
         if listening.title == placeholderTitle, let title = SavedListening.title(from: listening.captions) {
             listening.title = title
         }
         placeholderTitle = nil
         if let recording {
-            do {
-                // A clone on APFS: instant, and the session keeps playing its own copy.
-                try FileManager.default.copyItem(at: recording.url, to: audioURL(listening))
-                listening.hasAudio = true
-            } catch {
-                Trace.shared.event("library.error", ["stage": "audio", "error": "\(error)"])
+            let audio = audioURL(listening)
+            if offset > 0, listening.hasAudio {
+                joiningID = liveID
+                listenings[index] = listening
+                do {
+                    try await Self.join(recording.url, to: audio)
+                } catch {
+                    // The earlier recording stays as it was; the new one is kept beside it.
+                    Trace.shared.event("library.error", ["stage": "join", "error": "\(error)"])
+                    try? FileManager.default.copyItem(at: recording.url, to: audio.deletingLastPathComponent().appending(path: "audio-\(Int(offset)).m4a"))
+                    listening.duration = offset
+                }
+                joiningID = nil
+            } else if offset == 0 {
+                do {
+                    // A clone on APFS: instant, and the session keeps playing its own copy.
+                    try FileManager.default.copyItem(at: recording.url, to: audio)
+                    listening.hasAudio = true
+                } catch {
+                    Trace.shared.event("library.error", ["stage": "audio", "error": "\(error)"])
+                }
             }
         }
-        listenings[index] = listening
+        if let index = listenings.firstIndex(where: { $0.id == liveID }) { listenings[index] = listening }
         try? write(listening)
+        self.liveID = nil
         return liveID
+    }
+
+    /// Appends `added` to the recording at `audio`, in place. Both are the recorder's AAC, so the
+    /// audio is copied across as it is, not encoded again.
+    private static func join(_ added: URL, to audio: URL) async throws {
+        let composition = AVMutableComposition()
+        guard let track = composition.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        var end = CMTime.zero
+        for url in [audio, added] {
+            let asset = AVURLAsset(url: url)
+            guard let source = try await asset.loadTracks(withMediaType: .audio).first else { continue }
+            let duration = try await asset.load(.duration)
+            try track.insertTimeRange(CMTimeRange(start: .zero, duration: duration), of: source, at: end)
+            end = end + duration
+        }
+        let joined = audio.deletingLastPathComponent().appending(path: "audio-joined.m4a")
+        try? FileManager.default.removeItem(at: joined)
+        for preset in [AVAssetExportPresetPassthrough, AVAssetExportPresetAppleM4A] {
+            guard let export = AVAssetExportSession(asset: composition, presetName: preset) else { continue }
+            do {
+                try await export.export(to: joined, as: .m4a)
+                _ = try FileManager.default.replaceItemAt(audio, withItemAt: joined)
+                return
+            } catch {
+                try? FileManager.default.removeItem(at: joined)
+                Trace.shared.event("library.error", ["stage": "join-export", "preset": preset, "error": "\(error)"])
+            }
+        }
+        throw CocoaError(.fileWriteUnknown)
     }
 
     private static func caption(_ line: Line) -> SavedListening.Caption {

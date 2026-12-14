@@ -40,6 +40,13 @@ struct InstantApp: App {
                 ui.selection = .now
             case .finished(let id):
                 // Still watching the session: it now shows what was just heard, as that listening.
+                #if os(iOS)
+                // A continued listening plays its whole recording, joined, not just the new part.
+                if session.timeOffset > 0, let id, let listening = library.listening(id), listening.hasAudio {
+                    ui.player?.stop()
+                    ui.player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) })
+                }
+                #endif
                 // Fading over: the captions stay where they were, only the controls change.
                 if ui.selection == .now, let id { withAnimation(.smooth(duration: 0.3)) { ui.selection = .listening(id) } }
             }
@@ -76,7 +83,7 @@ struct InstantApp: App {
         .defaultSize(width: 860, height: 720)
         .defaultLaunchBehavior(.presented)
         .commands {
-            InstantCommands(session: session, ui: ui)
+            InstantCommands(session: session, ui: ui, library: library)
             UpdateCommands(updater: .shared, session: session)
         }
 

@@ -165,7 +165,7 @@ private struct SidebarRow: View {
                 .lineLimit(1)
             Spacer(minLength: 4)
             Group {
-                if live, let started = session.startedAt {
+                if live, let started = session.startedAt?.addingTimeInterval(-session.timeOffset) {
                     Text(started, style: .timer)
                 } else if !live {
                     Text(PlaybackBar.format(listening.duration))

@@ -11,16 +11,10 @@ struct ListeningDetail: View {
 
     var body: some View {
         CaptionsView(captions: listening.captions.map(CaptionsView.Item.init), live: false, player: player,
-                     languageCode: listening.languageCode)
+                     languageCode: listening.languageCode, floatingInset: ListeningCapsule.inset)
             .navigationTitle(listening.title)
             .navigationBarTitleDisplayMode(.inline)
-            .safeAreaBar(edge: .bottom) {
-                if let player {
-                    PlaybackBar(player: player)
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 12)
-                }
-            }
+            .overlay(alignment: .bottom) { ListeningCapsule(subject: .saved(listening, player)) }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {

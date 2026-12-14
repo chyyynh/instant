@@ -68,6 +68,11 @@ public final class LiveSession {
 
     /// When the running session started listening; nil when not running.
     public private(set) var startedAt: Date?
+    /// Where this session's audio begins in the listening it continues: the earlier recording's
+    /// length, which its captions' times are counted on from. 0 for a new listening.
+    public private(set) var timeOffset: TimeInterval = 0
+    /// The captions of the listening this session continues, shown before its own.
+    private var earlier: [Line] = []
 
     /// Keep the audio, so it can be played back with the captions after stopping.
     public var recordingEnabled = true
@@ -139,10 +144,17 @@ public final class LiveSession {
     }
 
     /// Starts a session. `audioSource` overrides `input` (used for file playback in the lab).
-    public func start(audioSource override: AudioSource? = nil) async {
+    /// `earlier` and `offset` continue a listening: its captions show first, and this session's
+    /// are timed from `offset` on, the end of its recording, to which this one is joined.
+    public func start(audioSource override: AudioSource? = nil, continuing earlier: [Line] = [], after offset: TimeInterval = 0) async {
         guard !status.isActive else { return }
         // A recorded session's captions belong to its recording: start afresh.
-        if recording != nil { clear() }
+        if recording != nil || !earlier.isEmpty { clear() }
+        if !earlier.isEmpty {
+            self.earlier = earlier
+            timeOffset = offset
+            captions = earlier
+        }
         startCancelled = false
         // Say so at once rather than show "preparing" for a moment and take it back.
         if override == nil, input == .microphone, let problem = MicrophoneSource.unavailable {
@@ -252,6 +264,8 @@ public final class LiveSession {
     public func clear() {
         guard !status.isActive else { return }
         discardRecording()
+        earlier = []
+        timeOffset = 0
         transcript = Transcript()
         captions = []
         pendingTranslation = ""
@@ -289,8 +303,14 @@ public final class LiveSession {
     /// Copies what views show out of `transcript`, assigning only what changed so observers of
     /// one property aren't invalidated by changes to another.
     private func publish() {
-        if captions.count < transcript.shownCount {
-            captions.append(contentsOf: transcript.lines[captions.count..<transcript.shownCount])
+        let shown = captions.count - earlier.count
+        if shown < transcript.shownCount {
+            captions.append(contentsOf: transcript.lines[shown..<transcript.shownCount].map { line in
+                var line = line
+                line.start += timeOffset
+                line.end += timeOffset
+                return line
+            })
         }
         let pending = transcript.pendingText
         if pending != pendingText {
@@ -459,7 +479,7 @@ public final class LiveSession {
         let context = transcript.context(before: lineID, limit: contextLimit)
         Trace.shared.event("mt.request", ["id": lineID, "source": line.source, "context": context.count])
         let requested = Trace.shared.elapsed
-        Task {
+        translations.append(Task {
             do {
                 let translation = try await translator.translate(line.source, context: context)
                 transcript.setTranslation(translation, forSource: line.source)
@@ -487,6 +507,23 @@ public final class LiveSession {
                     transcript.translationFailed(forSource: line.source)
                 }
             }
+        })
+    }
+
+    /// This session's translations, for those still on their way when listening stops: the last
+    /// sentence said is usually one, and it becomes a caption only once translated.
+    private var translations: [Task<Void, Never>] = []
+
+    /// Waits for the translations in flight, for up to `limit`.
+    private func finishTranslations(within limit: Duration = .seconds(3)) async {
+        let pending = translations
+        translations = []
+        guard !pending.isEmpty else { return }
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { for task in pending { await task.value } }
+            group.addTask { try? await Task.sleep(for: limit) }
+            await group.next()
+            group.cancelAll()
         }
     }
 
@@ -563,6 +600,8 @@ public final class LiveSession {
         draftTask = nil
         stableTimers.values.forEach { $0.cancel() }
         stableTimers = [:]
+        // The last words heard stay: they're a caption before listening is over.
+        await finishTranslations()
         stallProbe?.cancel()
         stallProbe = nil
         audioTasks.forEach { $0.cancel() }
