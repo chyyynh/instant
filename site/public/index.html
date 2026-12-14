@@ -475,6 +475,31 @@
         }
       }
     }
+
+    /* ---------- Doodles: drawn by hand, stuck on with the stickers ---------- */
+    .doodle { position: absolute; display: block; pointer-events: none; }
+    .doodle svg { display: block; inline-size: 100%; block-size: auto; }
+    .spark { fill: var(--c, var(--yellow)); filter: var(--die); inline-size: var(--s, 2.2rem); }
+    .spark.s1 { --c: var(--yellow); --s: 2.6rem; inset-block-start: 10.5rem; inset-inline-start: calc(50% + 17rem); rotate: 12deg; }
+    .spark.s2 { --c: var(--pink); --s: 1.6rem; inset-block-start: 23rem; inset-inline-start: calc(50% - 21rem); }
+    .spark.s3 { --c: var(--sky); --s: 1.9rem; inset-block-start: 34rem; inset-inline-start: calc(50% - 15rem); rotate: -10deg; }
+    .waves { inline-size: 2.4rem; color: var(--ink); inset-block-start: 29.6rem; inset-inline-start: calc(13% + 4.4rem); rotate: -8deg; opacity: 0.85; }
+    .arrow { inline-size: 4rem; color: var(--ink); inset-block-start: 32.6rem; inset-inline-start: calc(50% + 7.5rem); opacity: 0.85; }
+    .note { inset-block-start: 32rem; inset-inline-start: calc(50% + 12.8rem); font-weight: 800; font-size: 0.875rem; background: var(--card); padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 8deg; }
+    @media (prefers-reduced-motion: no-preference) {
+      .spark { animation: twinkle 2.4s ease-in-out infinite; }
+      .spark.s2, .spark.d2 { animation-delay: -0.8s; } .spark.s3, .spark.d3 { animation-delay: -1.6s; }
+    }
+    @keyframes twinkle { 50% { scale: 0.75; rotate: 20deg; } }
+    @media (width < 62em) { .doodle { display: none; } }
+    /* A wavy line under a few words, as if underlined by hand. */
+    .squig { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 6'%3E%3Cpath d='M0 3c2.5-3 5-3 7.5 0s5 3 7.5 0 5-3 5 0' fill='none' stroke='%23ff4b3e' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 1.15em 0.36em repeat-x; padding-block-end: 0.22em; color: var(--ink); }
+    .closing-doodles { position: relative; block-size: 0; max-inline-size: 40rem; margin-inline: auto; }
+    .spark.d1 { --c: var(--yellow); --s: 2.8rem; inset-block-start: 0.5rem; inset-inline-start: -1rem; rotate: -8deg; }
+    .spark.d2 { --c: var(--lime); --s: 1.8rem; inset-block-start: 6rem; inset-inline-end: -2rem; }
+    .spark.d3 { --c: var(--pink); --s: 1.5rem; inset-block-start: -1rem; inset-inline-end: 4rem; }
+    .emo.d4 { inset-block-start: 5.5rem; inset-inline-start: -3rem; }
+    @media (width < 62em) { .emo.d4 { display: none; } }
   </style>
 </head>
 <body>
@@ -503,11 +528,17 @@
         <span class="emo e1">🎧</span>
         <span class="emo e2">🌏</span>
         <span class="badge">免費<br>開源</span>
+        <span class="doodle spark s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle spark s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle spark s3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+        <span class="doodle waves"><svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 17c4 4 4 10 0 14"/><path d="M15 10c8 7 8 21 0 28"/><path d="M24 3c12 10 12 32 0 42"/></svg></span>
+        <span class="doodle arrow"><svg viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 6C40 4 18 22 30 40c10 15 34 4 26-10C48 16 18 34 20 62c2 24 10 38 20 48"/><path d="M26 104l14 8 4-16"/></svg></span>
+        <span class="doodle note">聽到就翻</span>
       </div>
       <div class="wrap hero-text">
         <ul class="kicker"><li>Mac</li><li>iPhone</li><li>免費開源</li><li>裝置上處理</li></ul>
         <h1>聽見<span class="mark-y">外語</span>，<br>讀成<span class="mark-p">中文</span>。</h1>
-        <p class="lede">直播、上課、開會、身邊的對話，一邊說，一邊變成雙語字幕。聽完還能一句一句重聽。</p>
+        <p class="lede">直播、上課、開會、身邊的對話，一邊說，一邊變成<span class="squig">雙語字幕</span>。聽完還能一句一句重聽。</p>
         <div class="actions">
           <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>下載 Mac 版</a>
           <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone 版</a>
@@ -564,7 +595,7 @@
         <div class="intro reveal">
           <p class="eyebrow">誰在用</p>
           <h2 id="who-title">沒有字幕的地方，<br>都<span class="mark-l">用得上</span></h2>
-          <p>韓文、英文、日文、法文、西班牙文……聽到的是哪種語言都行，翻成你讀得懂的那一種。</p>
+          <p>韓文、英文、日文、法文、西班牙文……聽到的是<span class="squig">哪種語言都行</span>，翻成你讀得懂的那一種。</p>
         </div>
         <ul class="bento">
           <li class="who-card idol reveal">
@@ -866,6 +897,7 @@
 
     <section class="section download" id="download" aria-labelledby="download-title">
       <div class="wrap">
+        <div class="closing-doodles" aria-hidden="true"><span class="doodle spark d1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="doodle spark d2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="doodle spark d3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span><span class="emo d4" style="--r:-12deg">🎉</span></div>
         <h2 id="download-title" class="reveal">下次聽不懂的時候，<br>打開 Instant。</h2>
         <div class="platforms">
           <div class="platform reveal">
