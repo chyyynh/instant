@@ -54,4 +54,4 @@ xcodebuild -exportArchive -archivePath $work/Instant.xcarchive -exportOptionsPli
   -exportPath $work/export -allowProvisioningUpdates
 
 step "Uploaded $version ($build). It shows in App Store Connect › TestFlight once processed."
-$bump && echo "Commit the build number: git commit -am 'Build $build'"
+if $bump; then echo "Commit the build number: git commit -am 'Build $build'"; fi
