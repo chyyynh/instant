@@ -22,6 +22,10 @@ struct APIKey {
 
     func load() -> String? {
         guard !account.isEmpty else { return nil }
+        #if DEBUG
+        // A second copy for screenshots (DevAutomation) would ask for the keychain.
+        if ProcessInfo.processInfo.environment["INSTANT_NO_KEYCHAIN"] == "1" { return nil }
+        #endif
         var query = query
         query[kSecReturnData as String] = true
         var item: CFTypeRef?
