@@ -470,6 +470,17 @@
     .agent-win.term { background: rgb(14 14 16 / 0.94); }
     .agent-win.term .win-body { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.92em; }
     .agent-win.term .ps { color: #30d158; }
+    /* Claude Code, as it looks: the prompt on a band, "Called instant", a dot before the answer. */
+    .agent-win.cc .ps { color: #a1a1a8; }
+    .agent-win.cc .win-body > .q, .agent-win.cc .earlier .q { background: rgb(255 255 255 / 0.07); margin-inline: -1.4rem; padding: 0.15rem 1.4rem; }
+    .called { color: #8e8e95; padding-inline-start: 1.1em; }
+    .dot { display: inline-block; inline-size: 1.1em; color: #f5f5f7; }
+    .agent-win.cc .a p:has(.dot) { padding-inline-start: 1.1em; text-indent: -1.1em; }
+    .agent-win.cc .a ul { margin: 0.4rem 0 0; padding-inline-start: 1.1em; list-style: none; display: grid; gap: 0.2rem; }
+    .agent-win.cc .a li { padding-inline-start: 1.1em; text-indent: -1.1em; }
+    .agent-win.cc .a li::before { content: "- "; color: #8e8e95; }
+    .agent-win.cc .a b { font-weight: 600; }
+    .took { color: #8e8e95; margin-top: 0.7rem !important; }
     /* An editor: a column of code beside the chat. */
     .win-body.split { flex-direction: row; gap: 1.1rem; padding-inline-start: 1.1rem; }
     .win-body.split .code { flex: 0 0 5.5rem; }
@@ -806,14 +817,23 @@
             </picture>
           </div>
           <div class="agent-wins" aria-live="off">
-            <div class="agent-win chat" id="agent-claude" role="tabpanel" aria-label="Claude">
-              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Claude</strong><span>對話</span></div>
+            <div class="agent-win term cc" id="agent-claude" role="tabpanel" aria-label="Claude Code">
+              <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><strong>Claude Code</strong><span>終端機</span></div>
               <div class="win-body">
-                <div class="earlier"><div class="q">這場會議在講什麼？</div><div class="a"><p>週會，在確認下週發布的進度和待辦。</p></div></div>
-                <div class="q">佐藤答應了嗎？</div>
-                <div class="call"><code>instant · get_live</code></div>
-                <div class="a"><p>還沒。他說最近很忙，被問能不能今天之內處理，回的是「老實說有點難」。</p></div>
-                <div class="composer" aria-hidden="true">問點什麼…</div>
+                <div class="earlier"><div class="q"><span class="ps">›</span> 現在呢</div><div class="a"><p><span class="dot">●</span> 在問佐藤昨天那件事，他還沒聯絡對方，說最近有點手忙腳亂。</p></div></div>
+                <div class="q"><span class="ps">›</span> 現在呢</div>
+                <div class="call"><span class="called">Called instant</span></div>
+                <div class="a">
+                  <p><span class="dot">●</span> 換到下週的發布了：</p>
+                  <ul>
+                    <li><b>[0:08]</b> 問發布趕不趕得上下週。</li>
+                    <li><b>[0:11]</b> 佐藤說老實說有點難，測試只做完一半。</li>
+                    <li><b>[0:14]</b> 約好下週一再確認一次。</li>
+                    <li><b>最新一句還在辨識中：</b>「資料は今日中に…」，應該是說資料今天之內會寄。</li>
+                  </ul>
+                  <p class="took">✻ Worked for 8s</p>
+                </div>
+                <div class="composer" aria-hidden="true"><span class="ps">›</span><i class="caret"></i></div>
               </div>
             </div>
             <div class="agent-win term" id="agent-codex" role="tabpanel" aria-label="Codex" hidden>
@@ -862,13 +882,13 @@
           </div>
         </div>
         <div class="agent-tabs" role="tablist" aria-label="同一場會議，換個 AI 問" hidden>
-            <button type="button" role="tab" aria-controls="agent-claude" aria-selected="true">Claude</button>
+            <button type="button" role="tab" aria-controls="agent-claude" aria-selected="true">Claude Code</button>
             <button type="button" role="tab" aria-controls="agent-codex" aria-selected="false">Codex</button>
             <button type="button" role="tab" aria-controls="agent-cursor" aria-selected="false">Cursor</button>
             <button type="button" role="tab" aria-controls="agent-gemini" aria-selected="false">Gemini CLI</button>
             <button type="button" role="tab" aria-controls="agent-lmstudio" aria-selected="false">LM Studio</button>
         </div>
-        <p class="hub-note reveal">同一場會議，Claude、Codex、Cursor、Gemini CLI、LM Studio 都問得到，同時開著也可以：每個 AI app 各自向 Instant 拿字幕，互不干擾，全部在這台 Mac 上。</p>
+        <p class="hub-note reveal">同一場會議，Claude Code、Codex、Cursor、Gemini CLI、LM Studio 都問得到，同時開著也可以：每個 AI app 各自向 Instant 拿字幕，互不干擾，全部在這台 Mac 上。</p>
 
         <div class="uses">
           <div class="use reveal">
