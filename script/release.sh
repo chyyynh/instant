@@ -79,8 +79,10 @@ xcodebuild -exportArchive -archivePath $work/Instant.xcarchive -exportPath $work
 app=$work/export/Instant.app
 codesign --verify --deep --strict "$app"
 # Every framework it links from @rpath must be found inside the app, or it won't launch.
+# (Whole outputs, not piped to grep -q, which under pipefail would fail otool when it stops reading.)
+load_commands=$(otool -l "$app/Contents/MacOS/Instant")
 for lib in $(otool -L "$app/Contents/MacOS/Instant" | awk '/@rpath\// { print $1 }'); do
-  [[ -e $app/Contents/Frameworks/${lib#@rpath/} ]] && otool -l "$app/Contents/MacOS/Instant" | grep -q '@executable_path/../Frameworks' \
+  [[ -e $app/Contents/Frameworks/${lib#@rpath/} && $load_commands == *'@executable_path/../Frameworks'* ]] \
     || fail "the app links $lib but wouldn't find it at launch."
 done
 codesign -d --entitlements - "$app" 2>/dev/null | grep -q device.audio-input \
