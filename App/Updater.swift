@@ -29,6 +29,16 @@ final class Updater: NSObject {
 
     var isAvailable: Bool { controller != nil }
 
+    /// For trying an update end to end without publishing it: launched with
+    /// INSTANT_UPDATE_FEED=http://127.0.0.1:<port>/appcast.xml (open --env …), Instant reads that
+    /// appcast and checks it at once, as the daily check would. Only on this Mac; the update must
+    /// still be signed with Instant's key.
+    private static let testFeed: URL? = {
+        guard let string = ProcessInfo.processInfo.environment["INSTANT_UPDATE_FEED"],
+              let url = URL(string: string), ["127.0.0.1", "localhost"].contains(url.host()) else { return nil }
+        return url
+    }()
+
     /// Checking once a day on its own, as Sparkle schedules it; remembered by Sparkle.
     var checksAutomatically: Bool {
         get {
@@ -65,6 +75,9 @@ final class Updater: NSObject {
             Task { @MainActor in self?.canCheck = canCheck }
         }
         controller.startUpdater()
+        if Self.testFeed != nil {
+            controller.updater.checkForUpdatesInBackground()
+        }
         #endif
     }
 
@@ -91,6 +104,10 @@ final class Updater: NSObject {
 }
 
 extension Updater: SPUUpdaterDelegate {
+    func feedURLString(for updater: SPUUpdater) -> String? {
+        Self.testFeed?.absoluteString
+    }
+
     /// Downloaded on its own: offered in the sidebar, installed on relaunch or on quit.
     func updater(_ updater: SPUUpdater, willInstallUpdateOnQuit item: SUAppcastItem,
                  immediateInstallationBlock immediateInstallHandler: @escaping () -> Void) -> Bool {
