@@ -14,6 +14,8 @@ saved data.
   the live card fading into the player. The window's captions show when each was said while
   listening too, so they don't shift sideways when it stops; on the Mac the window no longer
   starts the saved listening over from its first line.
+- Mac: no ▶ beside a caption's time under the pointer, nor a speaker beside the one playing; the
+  time turns to the tint, and the caption's ground already shows it can be played, or is.
 
 ### Fixed
 
