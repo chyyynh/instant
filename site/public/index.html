@@ -24,6 +24,8 @@
       --text-light: #1d1d1f;     --text-dark: #f5f5f7;
       --muted-light: #5f5f66;    --muted-dark: #a1a1a8;
       --line-light: #e3e3e8;     --line-dark: #26262b;
+      /* Lines that draw something, like the AI section's connections. */
+      --line-strong-light: #c7c7cf; --line-strong-dark: #3d3d45;
       /* The app's start button red; darker in light mode so white text on it stays readable. */
       --red-light: #d62d20;      --red-dark: #ff453a;
       /* The listening waveform's green. */
@@ -34,6 +36,7 @@
       --text: var(--text-light);
       --muted: var(--muted-light);
       --line: var(--line-light);
+      --line-strong: var(--line-strong-light);
       --red: var(--red-light);
       --green: var(--green-light);
 
@@ -43,6 +46,7 @@
         --text: var(--text-dark);
         --muted: var(--muted-dark);
         --line: var(--line-dark);
+        --line-strong: var(--line-strong-dark);
         --red: var(--red-dark);
         --green: var(--green-dark);
       }
@@ -53,6 +57,7 @@
         --text: light-dark(var(--text-light), var(--text-dark));
         --muted: light-dark(var(--muted-light), var(--muted-dark));
         --line: light-dark(var(--line-light), var(--line-dark));
+        --line-strong: light-dark(var(--line-strong-light), var(--line-strong-dark));
         --red: light-dark(var(--red-light), var(--red-dark));
         --green: light-dark(var(--green-light), var(--green-dark));
       }
@@ -302,13 +307,6 @@
 
     /* ---------- AI: an AI app asking Instant while it listens ---------- */
 
-    .ai-demo {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-      gap: 1rem;
-      align-items: stretch;
-      margin-bottom: clamp(2rem, 1.5rem + 2vw, 3rem);
-    }
     .pane {
       background: var(--surface);
       border-radius: 1.5rem;
@@ -381,6 +379,65 @@
       padding: 0.25rem 0.7rem;
     }
     .tool code { font-size: 0.8125rem; }
+    /* Instant on the left, listening; a line from it to each AI app on the right, every one
+       reading the same moment. The lines meet each app at its title row. */
+    .ai-hub {
+      --branch: 1.75rem;   /* each half of the gap the lines cross */
+      --row: 1.85rem;      /* from a pane's top to the middle of its title row */
+      --stack: 0.75rem;    /* between the apps */
+      display: grid;
+      gap: var(--stack);
+      margin-bottom: 1rem;
+    }
+    .agents { display: grid; gap: var(--stack); align-content: start; }
+    .agent { gap: 0.6rem; padding-block: 1.1rem 1.2rem; }
+    .agent .ask { font-size: 0.9375rem; padding: 0.45rem 0.85rem; }
+    .agent-answer { font-size: 0.9375rem; line-height: 1.5; }
+    .agent-answer .tool { margin-inline-end: 0.5rem; padding-block: 0.05rem; vertical-align: 0.05em; }
+    .term .prompt, .term .agent-answer { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.8438rem; }
+    .term .prompt { color: var(--text); }
+    .hub-note { color: var(--muted); font-size: 0.875rem; margin: 0 0 clamp(2rem, 1.5rem + 2vw, 3rem); }
+
+    @media (width >= 52em) {
+      .ai-hub { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: calc(2 * var(--branch)); }
+      .hub-source, .agent { position: relative; }
+      /* Out of Instant, at its title row… */
+      .hub-source::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: 100%;
+        inset-block-start: var(--row);
+        inline-size: var(--branch);
+        border-block-start: 1px solid var(--line-strong);
+      }
+      /* …down the spine, from each app's title row to the next one's… */
+      .agent:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        inset-inline-start: calc(-1 * var(--branch));
+        inset-block: var(--row) calc(-1 * (var(--stack) + var(--row)));
+        border-inline-start: 1px solid var(--line-strong);
+      }
+      /* …and into each app, a light running along it. */
+      .agent::before {
+        content: "";
+        position: absolute;
+        inset-inline-end: 100%;
+        inset-block-start: calc(var(--row) - 1px);
+        inline-size: var(--branch);
+        block-size: 3px;
+        background:
+          linear-gradient(90deg, transparent 0 35%, var(--green) 50%, transparent 65%) 0 0 / 300% 100% no-repeat,
+          linear-gradient(var(--line-strong), var(--line-strong)) 0 1px / 100% 1px no-repeat;
+        @media (prefers-reduced-motion: no-preference) {
+          animation: flow 2.4s linear infinite;
+        }
+      }
+      .agent:nth-child(2)::before { animation-delay: -0.8s; }
+      .agent:nth-child(3)::before { animation-delay: -1.6s; }
+    }
+    @keyframes flow { from { background-position: 100% 0, 0 1px; } to { background-position: 0% 0, 0 1px; } }
+
     .answer { margin: 0; }
     .answer ul { margin: 0.4rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: 0.3rem; }
     .answer li::marker { color: var(--muted); }
@@ -656,31 +713,33 @@
           <p>剛剛他說了什麼？我有沒有聽錯？該怎麼回？在你平常用的 AI app 裡直接問。它會向 Instant 拿字幕，連還在聽的這一場也是即時的，問完繼續聽。</p>
         </div>
 
-        <div class="ai-demo reveal" role="group" aria-label="示範：在 AI app 裡問正在聽的會議">
-          <div class="pane">
+        <div class="ai-hub reveal" role="group" aria-label="示範：三個 AI app 同時向 Instant 拿正在聽的字幕">
+          <div class="pane hub-source">
             <div class="pane-head"><strong>Instant</strong><span>日本語 → 中文</span><span class="live">聆聽中</span></div>
             <div class="cap old"><div class="tr">佐藤，昨天的事你最後有聯絡對方嗎？</div><div class="src">佐藤さん、昨日の件、結局先方には連絡したんですか。</div></div>
             <div class="cap old"><div class="tr">不，還沒有。最近有點手忙腳亂。</div><div class="src">いや、まだです。ちょっとバタバタしてて。</div></div>
             <div class="cap"><div class="tr">那今天之內可以拜託你嗎？</div><div class="src">じゃあ今日中にお願いできますか。</div></div>
             <div class="heard" aria-hidden="true"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span>正直厳しいですね…</div>
           </div>
-          <div class="pane">
-            <div class="pane-head"><strong>你的 AI app</strong></div>
-            <div class="ask">他們剛剛在講什麼？佐藤答應了嗎？</div>
-            <div class="tool">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
-              讀取 Instant 正在聽的字幕
+          <div class="agents">
+            <div class="pane agent">
+              <div class="pane-head"><strong>Claude Desktop</strong><span>對話</span></div>
+              <div class="ask">佐藤答應了嗎？</div>
+              <div class="agent-answer"><span class="tool"><code>get_live</code></span>還沒。他說最近很忙，現在正回「老實說有點難」。</div>
             </div>
-            <div class="answer">
-              <p>在追一件「昨天的事」：</p>
-              <ul>
-                <li>佐藤<strong>還沒聯絡</strong>對方，說最近很忙。</li>
-                <li>對方要他<strong>今天之內</strong>處理。</li>
-                <li>佐藤正在回答「老實說有點難」，看起來<strong>還沒答應</strong>。</li>
-              </ul>
+            <div class="pane agent term">
+              <div class="pane-head"><strong>Codex</strong><span>終端機</span></div>
+              <div class="prompt">› 把這場會議的待辦列出來</div>
+              <div class="agent-answer"><span class="tool"><code>get_live</code></span>- [ ] 佐藤今天之內聯絡對方（還沒答應）</div>
+            </div>
+            <div class="pane agent">
+              <div class="pane-head"><strong>Cursor</strong><span>編輯器</span></div>
+              <div class="ask">「バタバタしてて」是什麼意思？</div>
+              <div class="agent-answer"><span class="tool"><code>get_live</code></span>「手忙腳亂」。很口語，常用來說最近事情多、很忙。</div>
             </div>
           </div>
         </div>
+        <p class="hub-note reveal">每個 AI app 各自向 Instant 拿字幕，同時問也不會互相干擾；全部在這台 Mac 上。</p>
 
         <div class="uses">
           <div class="use reveal">
