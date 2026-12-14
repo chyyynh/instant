@@ -28,8 +28,8 @@ struct LanguagePickers: View {
         }
         .disabled(session.status.isActive)
         .task(id: session.engine) {
-            spoken = await session.engine.supportedLocales().sorted { Self.name($0.bcp47) < Self.name($1.bcp47) }
-            targets = await AppleTranslator.supportedLanguages().sorted { Self.name($0.minimalIdentifier) < Self.name($1.minimalIdentifier) }
+            spoken = await session.engine.supportedLocales().sorted { Self.name($0.bcp47).localizedStandardCompare(Self.name($1.bcp47)) == .orderedAscending }
+            targets = await AppleTranslator.supportedLanguages().sorted { Self.name($0.minimalIdentifier).localizedStandardCompare(Self.name($1.minimalIdentifier)) == .orderedAscending }
         }
     }
 
@@ -81,6 +81,6 @@ struct LanguagePickers: View {
     }
 }
 
-private extension Locale {
+extension Locale {
     var bcp47: String { identifier(.bcp47) }
 }

@@ -223,31 +223,56 @@ private struct SourceIcon: View {
     }
 }
 
-/// The language being learned, as the sidebar's heading: a menu of the languages heard so far,
-/// how much of each, and any other.
+/// The languages as the sidebar's heading: what's heard and what it's translated into, each with
+/// the few likely ones at hand and every other one under 更多語言.
 private struct LanguageMenu: View {
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
     @Environment(Library.self) private var library
-    @State private var choosing = false
+    @State private var spoken: [Locale] = []
+    @State private var targets: [Locale.Language] = []
 
     var body: some View {
         Menu {
-            Picker("語言", selection: language) {
+            Section("聽") {
                 ForEach(languages, id: \.self) { code in
-                    Text(verbatim: "\(Locale.ownName(code))\(heard(code).map { "　\($0)" } ?? "")").tag(code)
+                    Toggle(isOn: choosing(code, in: language)) {
+                        // The time heard shows under the name.
+                        Text(Locale.languageName(code))
+                        if let heard = heard(code) { Text(heard) }
+                    }
+                }
+                Menu("更多語言") {
+                    Picker("聽", selection: sourceID) {
+                        ForEach(spoken, id: \.bcp47) { locale in
+                            Text(LanguagePickers.shortName(locale.bcp47, among: spoken.map(\.bcp47))).tag(locale.bcp47)
+                        }
+                    }
+                    .labelsHidden()
                 }
             }
             .pickerStyle(.inline)
-            Divider()
-            Button("其他語言…") { choosing = true }
+            Section("翻譯成") {
+                ForEach(likelyTargets, id: \.maximalIdentifier) { language in
+                    Toggle(targetName(language), isOn: choosing(language.maximalIdentifier, in: targetID))
+                }
+                Menu("更多語言") {
+                    Picker("翻譯成", selection: targetID) {
+                        ForEach(targets, id: \.maximalIdentifier) { language in
+                            Text(targetName(language)).tag(language.maximalIdentifier)
+                        }
+                    }
+                    .labelsHidden()
+                }
+            }
+            .pickerStyle(.inline)
         } label: {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(Locale.ownName(session.sourceLanguageCode))
+                    Text(Locale.languageName(session.sourceLanguageCode))
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(.primary)
-                    Text("翻成\(target)")
+                    Text("翻成\(targetName(session.targetLanguage))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -264,13 +289,16 @@ private struct LanguageMenu: View {
         .fixedSize()
         .disabled(session.status.isActive)
         .help(session.status.isActive ? "停止後才能換語言" : "換語言")
-        .popover(isPresented: $choosing) {
-            Form { LanguagePickers(session: session) }
-                .formStyle(.grouped)
-                .frame(minWidth: 280)
-                .presentationCompactAdaptation(.popover)
-        }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: session.engine) {
+            spoken = await session.engine.supportedLocales().sorted { LanguagePickers.name($0.bcp47).localizedStandardCompare(LanguagePickers.name($1.bcp47)) == .orderedAscending }
+            targets = await AppleTranslator.supportedLanguages().sorted { LanguagePickers.name($0.minimalIdentifier).localizedStandardCompare(LanguagePickers.name($1.minimalIdentifier)) == .orderedAscending }
+        }
+    }
+
+    /// "英文", or "中文（台灣）" where the region tells two apart.
+    private func targetName(_ language: Locale.Language) -> String {
+        LanguagePickers.shortName(language.minimalIdentifier, among: targets.map(\.minimalIdentifier))
     }
 
     /// Languages with listenings, in the order they were first heard, and the one chosen now.
@@ -283,19 +311,55 @@ private struct LanguageMenu: View {
         return codes
     }
 
+    /// The one translated into now, then the languages this Mac or iPhone is set to read.
+    private var likelyTargets: [Locale.Language] {
+        var likely = [session.targetLanguage]
+        for preferred in Locale.preferredLanguages.map(Locale.Language.init(identifier:)) {
+            let match = targets.first { $0.maximalIdentifier == preferred.maximalIdentifier }
+                ?? targets.first { $0.languageCode == preferred.languageCode && $0.script == preferred.script }
+            if let match, !likely.contains(where: { $0.maximalIdentifier == match.maximalIdentifier }) { likely.append(match) }
+        }
+        return likely
+    }
+
     private var language: Binding<String> {
         Binding(get: { session.sourceLanguageCode }, set: { code in
             guard !session.status.isActive, code != session.sourceLanguageCode else { return }
             // The variety last heard in that language ("en-GB"), or the language itself.
             let source = library.listenings.first { $0.languageCode == code }?.source
             session.setSourceLocale(Locale(identifier: source ?? code))
-            // Off a listening of the other language; on iPhone, stays on the list.
-            if ui.selection != nil { ui.selection = .now }
+            leaveListening()
         })
     }
 
-    private var target: String {
-        Locale.current.localizedString(forLanguageCode: session.targetLanguage.languageCode?.identifier ?? "") ?? ""
+    /// The spoken language as one of `spoken`: a cloud engine lists "ja" where Apple lists "ja-JP".
+    private var sourceID: Binding<String> {
+        Binding(get: {
+                    let current = session.sourceLocale
+                    if spoken.contains(where: { $0.bcp47 == current.bcp47 }) { return current.bcp47 }
+                    return spoken.first { $0.language.languageCode == current.language.languageCode }?.bcp47 ?? current.bcp47
+                },
+                set: { id in
+                    guard !session.status.isActive else { return }
+                    let changed = Locale(identifier: id).language.languageCode?.identifier != session.sourceLanguageCode
+                    session.setSourceLocale(Locale(identifier: id))
+                    if changed { leaveListening() }
+                })
+    }
+
+    private var targetID: Binding<String> {
+        Binding(get: { session.targetLanguage.maximalIdentifier },
+                set: { session.setTargetLanguage(Locale.Language(identifier: $0)) })
+    }
+
+    /// On when `value` is chosen; turning it on chooses it. A checked item in the menu.
+    private func choosing(_ value: String, in selection: Binding<String>) -> Binding<Bool> {
+        Binding(get: { selection.wrappedValue == value }, set: { if $0 { selection.wrappedValue = value } })
+    }
+
+    /// Off a listening of the other language; on iPhone, stays on the list.
+    private func leaveListening() {
+        if ui.selection != nil { ui.selection = .now }
     }
 
     /// "3 小時 20 分鐘" heard in a language, or nil under a minute.
@@ -307,9 +371,9 @@ private struct LanguageMenu: View {
 }
 
 extension Locale {
-    /// A language's name in itself: 日本語, English, 한국어.
-    static func ownName(_ code: String) -> String {
-        Locale(identifier: code).localizedString(forLanguageCode: code)?.capitalized(with: Locale(identifier: code)) ?? code
+    /// A language's name in the app's language: 日文, Japanese, 일본어.
+    static func languageName(_ code: String) -> String {
+        Locale.current.localizedString(forLanguageCode: code) ?? code
     }
 }
 

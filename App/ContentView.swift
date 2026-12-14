@@ -177,7 +177,7 @@ struct SessionView: View {
 
     /// The listening's name once it has stopped; the languages before.
     private var title: String {
-        showsLast ? library.listening(library.currentID)?.title ?? session.languageTitle : session.languageTitle
+        showsLast ? library.listening(library.currentID)?.title ?? session.languagesShown : session.languagesShown
     }
 
     /// "聆聽中 · Mac 聲音 · 04:12", the step while preparing, or the input when idle.

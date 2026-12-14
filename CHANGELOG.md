@@ -20,6 +20,10 @@ saved data.
 
 ### Changed
 
+- The languages menu atop the sidebar picks both languages in one place: what's heard, with the
+  ones heard before, and what it's translated into, with the ones the device reads, each with
+  every other language under More Languages. The popover behind Other Languages… is gone, and
+  languages are named in the app's language throughout (日文 → 中文 rather than 日本語 → 中文).
 - Captions come sooner: a sentence is done as soon as the speaker has been quiet for half a
   second, rather than after a second and a half without new words. On recorded meetings, a
   line's translation now shows 0.1–0.6s after its last word was recognized, down from 0.5–2.4s.

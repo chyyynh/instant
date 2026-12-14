@@ -205,7 +205,7 @@ private struct OverlayView: View {
     /// Over the card's top right, on its own pill, as a video's picture-in-picture controls are.
     private var controls: some View {
         HStack(spacing: 10) {
-            Text(session.languageTitle)
+            Text(session.languagesShown)
                 .lineLimit(1)
             if session.status == .running {
                 Image(systemName: "waveform")

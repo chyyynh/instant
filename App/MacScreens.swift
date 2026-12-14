@@ -99,7 +99,7 @@ private struct ReadyView: View {
     var body: some View {
         @Bindable var session = session
         VStack(spacing: 14) {
-            Text("開始聆聽\(Locale.ownName(session.sourceLanguageCode))")
+            Text("開始聆聽\(Locale.languageName(session.sourceLanguageCode))")
                 .font(.title2.weight(.semibold))
             Text(description)
                 .font(.body)

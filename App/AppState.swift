@@ -128,6 +128,14 @@ extension LiveSession {
         return "\(sourceName) → \(targetName)"
     }
 
+    /// The same, as shown: both languages in the reader's ("日文 → 中文"). `languageTitle` is what's
+    /// stored, which older listenings and furigana read.
+    var languagesShown: String {
+        let source = sourceLocale.language.languageCode?.identifier ?? sourceLocale.identifier
+        let target = targetLanguage.languageCode?.identifier ?? targetLanguage.minimalIdentifier
+        return "\(Locale.languageName(source)) → \(Locale.languageName(target))"
+    }
+
     /// The input's stored name ("麥克風"), the same in every language; `inputDisplay` to show it.
     var inputName: String { input == .microphone ? "麥克風" : "Mac 聲音" }
     var inputDisplay: String { SavedListening.displayInput(inputName) }
