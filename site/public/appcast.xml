@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.3</title>
-      <pubDate>Tue, 15 Dec 2026 02:46:39 GMT</pubDate>
-      <sparkle:version>15</sparkle:version>
-      <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
+      <title>Instant 0.2.4</title>
+      <pubDate>Tue, 15 Dec 2026 03:16:50 GMT</pubDate>
+      <sparkle:version>17</sparkle:version>
+      <sparkle:shortVersionString>0.2.4</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Added</h3><ul><li>接著錄 (Continue, ⌘R on the Mac): a saved listening can be listened on into. Its captions stay, the new ones follow with their times counted on, and the new recording is joined to the end of its recording, so it plays through as one.</li></ul><h3>Changed</h3><ul><li>A listening's controls are one floating capsule at the bottom, the same size whether listening or stopped, so nothing moves when listening stops: the time, the level and 停止 while listening; playback and 接著錄 after. The sentence still being heard is the captions' last row, set like them but faint, with no card of its own, and it turns into its caption where it is. On iPhone, 大小 and Share are at the top.</li><li>On the Mac, Space plays and pauses a saved listening's recording.</li></ul><h3>Fixed</h3><ul><li>The last sentence said before stopping is kept, even when its translation was still on its way.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.3/Instant-0.2.3.dmg" type="application/octet-stream" sparkle:edSignature="WJFl4rf+MiVcZruR/v+CMu7t5EGdpqryWiwAVGrzC9t2vM/o+wPY24ZKdV+/zV5r4TpRPQ/74yO/5kqF79t+Bg==" length="12413223" />
+      <description><![CDATA[<h3>Fixed</h3><ul><li>Stopping no longer flickers: the sentence being heard turns into its caption in the same row (it was one row leaving and another arriving, which moved the list), and on the Mac the listening opens at once instead of fading over from the session, which showed both copies.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.4/Instant-0.2.4.dmg" type="application/octet-stream" sparkle:edSignature="+4ywNYj71x0JKTEdivZBTJMG9jmBV5cah8fBGryxQWi91+9sZlfJ1HZh/LBhMGSnZ9RYmio0QuADrh+wobi8BA==" length="12412411" />
     </item>
   </channel>
 </rss>
