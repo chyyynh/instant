@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-12-16
+
 ### Added
 
 - Playback lights up the words as they're said: in the sentence being played, the original
@@ -284,7 +286,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.11...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.12...HEAD
+[0.2.12]: https://github.com/chyyynh/instant/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/chyyynh/instant/compare/v0.2.10...v0.2.11
 [0.2.10]: https://github.com/chyyynh/instant/compare/v0.2.9...v0.2.10
 [0.2.9]: https://github.com/chyyynh/instant/compare/v0.2.8...v0.2.9
