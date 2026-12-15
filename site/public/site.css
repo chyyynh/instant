@@ -63,7 +63,8 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 /* ---------- Hero ----------
    The product on the first screen: the words on the left, the Mac and the iPhone on the right,
    with speech bubbles in many languages stuck around them. One column below 62em. */
-.hero { position: relative; overflow: clip; padding-block: clamp(2rem, 1rem + 2.5vw, 3.5rem) clamp(2rem, 1rem + 3vw, 4rem);
+/* The first screen under the header, its content in the middle; room above for the bubbles. */
+.hero { position: relative; overflow: clip; display: grid; align-content: center; min-block-size: min(calc(100svh - 3.75rem), 60rem); padding-block: 4.5rem 3rem;
   background: radial-gradient(circle at 1px 1px, rgb(30 20 10 / 0.09) 1px, transparent 0) 0 0 / 24px 24px, var(--paper); }
 .hero-grid { position: relative; width: min(100% - 3rem, 72rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
 .hero-text { position: relative; z-index: 1; }
@@ -96,7 +97,7 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 .pair { display: inline-block; margin: 0; font-size: 0.75rem; font-weight: 800; border-radius: 999px; padding: 0.1rem 0.65rem; background: var(--yellow); filter: var(--die); rotate: -3deg; }
 
 @media (width < 62em) {
-  .hero { text-align: center; padding-block-start: 3.5rem; }
+  .hero { text-align: center; min-block-size: 0; padding-block-start: 3.5rem; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
   .kicker, .actions { justify-content: center; }
   .lede { margin-inline: auto; }
