@@ -183,6 +183,7 @@ struct SettingsSheet: View {
             Form {
                 Section("語言") { LanguagePickers(session: session) }
                 Section { RecordingToggle() }
+                RelistenSettings()
                 CaptionSettings()
                 CloudSettings()
             }

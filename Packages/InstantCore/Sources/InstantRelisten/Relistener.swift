@@ -46,8 +46,8 @@ public enum RelistenModel {
     public enum Stage: Sendable, Equatable {
         /// From Hugging Face, this far (0…1).
         case downloading(Double)
-        /// The first load compiles it for this Mac's Neural Engine, which takes about a minute;
-        /// after that it loads at once.
+        /// The first load compiles it for this device's Neural Engine, which takes about a minute
+        /// on a Mac; after that it loads at once.
         case preparing
     }
 
@@ -75,8 +75,15 @@ public enum RelistenModel {
 
     static func load(from folder: URL) async throws -> CoherePipeline.LoadedModels {
         let directory = directory(in: folder)
+        #if os(iOS)
+        // An iPhone app may not use the GPU once it's in the background, where a long
+        // recording is finished; the heads that time the words are small enough for the CPU.
+        let heads = MLComputeUnits.cpuOnly
+        #else
+        let heads = MLComputeUnits.cpuAndGPU
+        #endif
         return try await CoherePipeline.loadModels(encoderDir: directory, decoderDir: directory, vocabDir: directory,
-                                                   model: .transcribe2Nano)
+                                                   model: .transcribe2Nano, alignmentComputeUnits: heads)
     }
 }
 

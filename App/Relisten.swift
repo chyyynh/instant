@@ -1,4 +1,3 @@
-#if os(macOS)
 import AVFoundation
 import InstantCore
 import InstantRelisten
@@ -6,10 +5,10 @@ import SwiftUI
 
 /// Hearing a listening's recording again once it's done, with a model more accurate than the
 /// live one (`RelistenModel`): its captions take the live ones' place, translated again, with
-/// when each word was said. On this Mac; the model is downloaded when it's first asked for.
+/// when each word was said. On this device; the model is downloaded when it's first asked for.
 ///
-/// Mac only for now: the model takes 570 MB of disk and a few hundred of memory while it runs,
-/// and hasn't been tried on an iPhone.
+/// It takes 570 MB of disk and a few hundred of memory while it runs. On an iPhone the work is
+/// given a little time to finish if the app is left, and goes on when the app is back.
 @MainActor
 @Observable
 final class Relisten {
@@ -17,7 +16,7 @@ final class Relisten {
         case missing
         /// This far (0…1).
         case downloading(Double)
-        /// Compiling for this Mac, about a minute.
+        /// Compiling for this device, about a minute on a Mac.
         case preparing
         case installed
         case failed(String)
@@ -121,6 +120,10 @@ final class Relisten {
         phase = .recognizing
         if failure?.id == id { failure = nil }
         defer { workingID = nil }
+        #if os(iOS)
+        let awake = Awake()
+        defer { awake.end() }
+        #endif
         let started = ContinuousClock.now
         do {
             let recording = library.audioURL(listening)
@@ -129,14 +132,21 @@ final class Relisten {
             let length = try await AVURLAsset(url: recording).load(.duration).seconds
             guard (listening.captions.last?.end ?? 0) <= length + 5 else { throw Failure.partialRecording }
             let source = Locale(identifier: spoken)
-            guard await AppleTranslator.status(from: source.language, to: target) == .installed else { throw Failure.noTranslation }
+            var untranslated = false
+            #if DEBUG
+            // The Simulator has no translation: INSTANT_RELISTEN_UNTRANSLATED=1 tries the rest there.
+            untranslated = ProcessInfo.processInfo.environment["INSTANT_RELISTEN_UNTRANSLATED"] == "1"
+            #endif
+            if !untranslated {
+                guard await AppleTranslator.status(from: source.language, to: target) == .installed else { throw Failure.noTranslation }
+            }
             let lines = try await Relistener.lines(of: recording, source: source, modelFolder: folder)
             let recognized = ContinuousClock.now
             phase = .translating(0)
             let translator = AppleTranslator(source: source.language, target: target)
             var captions: [SavedListening.Caption] = []
             for (index, line) in lines.enumerated() {
-                let translation = try await translator.translate(line.source, context: [])
+                let translation = untranslated ? line.source : try await translator.translate(line.source, context: [])
                 captions.append(SavedListening.Caption(start: line.start, end: line.end, source: line.source, translation: translation))
                 phase = .translating(Double(index + 1) / Double(lines.count))
             }
@@ -155,6 +165,32 @@ final class Relisten {
             failure = (id, (error as? Failure)?.reason ?? error.localizedDescription)
         }
     }
+
+    #if os(iOS)
+    /// While a recording is heard again: the screen doesn't lock by itself, and if the app is
+    /// left for another or the phone locked, it gets about half a minute more, enough for a
+    /// short listening. A longer one waits, suspended, for the app to come back.
+    @MainActor private final class Awake {
+        private var task = UIBackgroundTaskIdentifier.invalid
+
+        init() {
+            UIApplication.shared.isIdleTimerDisabled = true
+            // The time ran out: said so, or the app is ended, not just suspended.
+            task = UIApplication.shared.beginBackgroundTask(withName: "relisten") { [weak self] in self?.release() }
+        }
+
+        func end() {
+            UIApplication.shared.isIdleTimerDisabled = false
+            release()
+        }
+
+        private func release() {
+            guard task != .invalid else { return }
+            UIApplication.shared.endBackgroundTask(task)
+            task = .invalid
+        }
+    }
+    #endif
 
     private enum Failure: Error {
         case partialRecording, noTranslation
@@ -192,7 +228,7 @@ struct RelistenSettings: View {
         Section {
             Toggle(isOn: $relisten.enabled) {
                 Text("聽完再辨識一次")
-                Text("停止聆聽後，用更準確的模型把整段錄音重新辨識，換掉即時字幕並重新翻譯，每個詞的時間也更準。全部在這台 Mac 上處理")
+                Text("停止聆聽後，用更準確的模型把整段錄音重新辨識，換掉即時字幕並重新翻譯，每個詞的時間也更準。全部在這台裝置上處理")
             }
             .disabled(relisten.model != .installed)
             switch relisten.model {
@@ -212,7 +248,7 @@ struct RelistenSettings: View {
                     ProgressView().controlSize(.small)
                 } label: {
                     Text("正在準備模型…")
-                    Text("第一次要為這台 Mac 編譯，大約一分鐘")
+                    Text("第一次要為這台裝置編譯，需要一兩分鐘")
                 }
             case .installed:
                 LabeledContent {
@@ -231,8 +267,32 @@ struct RelistenSettings: View {
                 }
             }
         } footer: {
+            #if os(iOS)
+            Text("需要開著「錄音」。支援日文、中文、韓文、英文等 14 種語言；雲端辨識的聆聽不會重新辨識。原本的即時字幕會留著，可以從聆聽的「⋯」選單還原。模型從 Hugging Face 下載一次，建議用 Wi-Fi。重新辨識時請讓 Instant 留在畫面上，長的錄音要一兩分鐘。")
+            #else
             Text("需要開著「錄音」。支援日文、中文、韓文、英文等 14 種語言；雲端辨識的聆聽不會重新辨識。原本的即時字幕會留著，可以從聆聽的「⋯」選單還原。模型從 Hugging Face 下載一次。")
+            #endif
         }
     }
 }
-#endif
+
+/// A listening's menu: hear it again, or go back to the captions heard live.
+struct RelistenMenuItems: View {
+    @Environment(Relisten.self) private var relisten
+    @Environment(Library.self) private var library
+    @Environment(LiveSession.self) private var session
+    let listening: SavedListening
+
+    var body: some View {
+        if listening.relistened != nil {
+            Divider()
+            Button("還原即時字幕", systemImage: "arrow.uturn.backward") { library.restoreLive(listening.id) }
+                .disabled(relisten.workingID == listening.id)
+        } else if relisten.canHear(listening) {
+            Divider()
+            Button("重新辨識", systemImage: "waveform.badge.magnifyingglass") {
+                relisten.hear(listening.id, in: library, target: session.targetLanguage)
+            }
+        }
+    }
+}

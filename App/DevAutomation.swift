@@ -38,11 +38,12 @@ import ScreenCaptureKit
 ///   INSTANT_LIBRARY_DIR=<dir> keeps listenings somewhere else than Application Support.
 ///   iPhone: INSTANT_SIDEBAR=1 opens with the drawer of listenings out.
 ///   Mac: INSTANT_SIDEBAR=0 opens with the sidebar hidden.
-/// - Mac, hearing a recording again: INSTANT_MODELS_DIR=<dir> keeps the model somewhere else than
+/// - Hearing a recording again: INSTANT_MODELS_DIR=<dir> keeps the model somewhere else than
 ///   Application Support, and INSTANT_RELISTEN=1 turns "聽完再辨識一次" on for this run without
 ///   saving that. INSTANT_RELISTEN_INSTALL=1 downloads the model as the button in Settings does.
 ///   With INSTANT_LIBRARY: INSTANT_RELISTEN_AT=<s> hears that listening again, as its menu does,
-///   and INSTANT_RESTORE_AT=<s> puts its live captions back.
+///   and INSTANT_RESTORE_AT=<s> puts its live captions back. INSTANT_RELISTEN_UNTRANSLATED=1
+///   leaves the translating out, for the Simulator, which has none.
 /// - The cloud: INSTANT_CLOUD_URL=<url> is another one (`npm run dev` in cloud/), and
 ///   INSTANT_CLOUD_TOKEN_FILE=<file> keeps the account's token there, not in the keychain, and
 ///   what the account has out of the settings (which a second copy shares with the installed
@@ -56,7 +57,6 @@ private struct DemoMeeting: Decodable {
 }
 
 enum DevAutomation {
-    #if os(macOS)
     @MainActor
     static func run(relisten: Relisten, session: LiveSession, ui: AppUI, library: Library) {
         let env = ProcessInfo.processInfo.environment
@@ -77,7 +77,6 @@ enum DevAutomation {
             }
         }
     }
-    #endif
 
     @MainActor
     static func run(session: LiveSession, ui: AppUI, library: Library, cloud: CloudAccount,

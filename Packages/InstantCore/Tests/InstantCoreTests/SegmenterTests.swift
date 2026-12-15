@@ -1,3 +1,4 @@
+import AVFoundation
 import Foundation
 import Testing
 @testable import InstantCore
@@ -58,6 +59,14 @@ private func contiguous(_ text: String, from start: TimeInterval = 0, step: Time
         for segment in segments.dropLast() {
             #expect(!segment.text.hasSuffix("アメ") && !segment.text.hasSuffix("唐"))
         }
+    }
+
+    /// Apple times the 。 through the silence after the sentence.
+    @Test func aSentenceEndsWithItsLastWord() {
+        let tokens = contiguous("行きます") + [Token("。", start: 0.4, end: 1.1)]
+        let segment = segmenter.split(tokens, isFinal: true).segments[0]
+        #expect(segment.text == "行きます。")
+        #expect(abs(segment.end - 0.4) < 0.001)
     }
 
     @Test func exactTokensComeThroughAsPieces() {
@@ -130,7 +139,8 @@ private func contiguous(_ text: String, from start: TimeInterval = 0, step: Time
         // As shown, with the final result's times for it.
         #expect(transcript.lines[0].translation == "要去嗎？")
         #expect(transcript.lines[0].words?.map(\.text).joined() == "行きますか。")
-        #expect(abs(transcript.lines[0].end - 0.6) < 0.001)
+        // Its last word's end: the 。 is no part of when it was said.
+        #expect(abs(transcript.lines[0].end - 0.5) < 0.001)
         #expect(transcript.retimed == [0])
         #expect(transcript.lines[1].pieces != nil)
         #expect(abs(transcript.lines[1].start - 0.6) < 0.001)
@@ -151,8 +161,8 @@ private func contiguous(_ text: String, from start: TimeInterval = 0, step: Time
         // 後悔 isn't in the final: it shares the time before し, which is.
         #expect(abs(pieces[0].start - 10) < 0.001 && abs(pieces[1].end - 10.2) < 0.001)
         #expect(abs(pieces[2].start - 10.2) < 0.001)
-        #expect(abs(transcript.lines[0].end - 10.6) < 0.001)
-        #expect(abs(transcript.lines[1].start - 10.6) < 0.001 && abs(transcript.lines[1].end - 10.9) < 0.001)
+        #expect(abs(transcript.lines[0].end - 10.5) < 0.001)
+        #expect(abs(transcript.lines[1].start - 10.6) < 0.001 && abs(transcript.lines[1].end - 10.8) < 0.001)
         #expect(transcript.retimed == [0, 1])
     }
 
@@ -181,12 +191,32 @@ private func contiguous(_ text: String, from start: TimeInterval = 0, step: Time
         #expect(Segmenter.text(Segmenter.tokens(of: "行きます。", words: words)) == "行きます。")
     }
 
-    /// 栄 was put a frame after the word before, then silence, then 養価: one word, said after it.
+    /// ゆ was left where its stretch of the recording begins, against the sentence before; the
+    /// rest of ゆっくり comes after the silence.
     @Test func aSoundStrandedBeforeASilenceGoesWithWhatFollows() {
-        let words = [Word(text: "思う", start: 1, end: 1.5), Word(text: "栄", start: 1.5, end: 1.5), Word(text: "養", start: 2.3, end: 2.5), Word(text: "価", start: 2.5, end: 2.7)]
-        let segments = Segmenter().split(Segmenter.tokens(of: "思う栄養価", words: words), isFinal: true).segments
-        #expect(segments.map(\.text) == ["思う", "栄養価"])
-        #expect(segments[1].start == 2.3)
+        let words = [Word(text: "ました", start: 1, end: 1.5), Word(text: "ゆ", start: 1.5, end: 1.66), Word(text: "っ", start: 2.9, end: 3), Word(text: "くり", start: 3, end: 3.4)]
+        let segments = Segmenter().split(Segmenter.tokens(of: "ました。ゆっくり", words: words), isFinal: true).segments
+        #expect(segments.map(\.text) == ["ました。", "ゆっくり"])
+        #expect(abs(segments[1].start - 2.74) < 0.001)
+        #expect(segments[0].end == 1.5)
+    }
+
+    /// A word said on its own after a sentence, with a pause after it, stays where it is.
+    @Test func aWordOnItsOwnIsNotStranded() {
+        let words = [Word(text: "です", start: 1, end: 1.5), Word(text: "はい", start: 1.5, end: 1.7), Word(text: "そう", start: 2.4, end: 2.8)]
+        let tokens = Segmenter.tokens(of: "です。はい、そう", words: words)
+        #expect(tokens.first { $0.text == "はい" }?.start == 1.5)
+    }
+
+    /// The recognizer has no times for 窓: it was said just before を, not with the sentence before.
+    @Test func speechWithoutTimesGoesBeforeTheNextWord() throws {
+        let words = [Word(text: "です", start: 42.12, end: 42.44), Word(text: "を", start: 44.2, end: 44.28), Word(text: "開けて", start: 44.28, end: 44.68)]
+        let segments = Segmenter().split(Segmenter.tokens(of: "です。窓を開けて", words: words), isFinal: true).segments
+        #expect(segments.map(\.text) == ["です。", "窓を開けて"])
+        #expect(segments[0].end == 42.44)
+        #expect(abs(segments[1].start - 44.04) < 0.001)
+        let line = Line(id: 0, source: segments[1].text, translation: nil, start: 0, end: 0, pieces: segments[1].pieces)
+        #expect(try #require(line.words).map(\.text).joined() == "窓を開けて")
     }
 
     /// Nothing begins with っ, whatever the times say.
@@ -202,5 +232,35 @@ private func contiguous(_ text: String, from start: TimeInterval = 0, step: Time
         #expect(segments.map(\.text) == ["However,", "due to"])
         let line = Line(id: 0, source: segments[1].text, translation: nil, start: 0, end: 0, pieces: segments[1].pieces)
         #expect(try #require(line.words).map(\.text) == ["due ", "to"])
+    }
+}
+
+@Suite struct SilenceDetectorTests {
+    /// A tone from `from` to `to` seconds in a quiet buffer, at 16 kHz.
+    private func buffer(seconds: Double, voiced: [ClosedRange<Double>]) -> AVAudioPCMBuffer {
+        let format = AVAudioFormat(standardFormatWithSampleRate: 16_000, channels: 1)!
+        let frames = AVAudioFrameCount(seconds * 16_000)
+        let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames)!
+        buffer.frameLength = frames
+        let samples = buffer.floatChannelData![0]
+        for index in 0..<Int(frames) {
+            let time = Double(index) / 16_000
+            let loud = voiced.contains { $0.contains(time) }
+            samples[index] = Float(sin(time * 2 * .pi * 220)) * (loud ? 0.3 : 0.0005)
+        }
+        return buffer
+    }
+
+    /// Apple's word after a pause begins, by its times, when the word before ended: the voice
+    /// says when it really did.
+    @Test func findsWhereTheVoiceCameBack() throws {
+        let detector = SilenceDetector()
+        detector.feed(buffer(seconds: 4, voiced: [0.5...1.5, 2.6...3.4]))
+        let onset = try #require(detector.onset(in: 1.8...3.4, quietFrom: 1.75))
+        #expect(abs(onset - 2.6) < 0.03)
+        // Not the one before, and not when the quiet began after the word did.
+        #expect(detector.onset(in: 2.8...3.4, quietFrom: 2.75) == nil)
+        #expect(detector.onset(in: 1.8...3.4, quietFrom: 1.2) == nil)
+        #expect(abs(detector.state.lastVoice - 3.4) < 0.03)
     }
 }

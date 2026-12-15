@@ -9,6 +9,8 @@ import InstantRelisten
 //   instant-lab report <trace.jsonl>
 //   instant-lab relisten <audio> [--source ja-JP] [--models dir]
 //
+// --json <file>, for `run` and `relisten`, writes the captions with each word's times.
+//
 // `run` writes a trace (default /tmp/instant-trace.jsonl) and prints the report.
 // --engine soniox recognizes in the cloud instead (needs SONIOX_API_KEY).
 // The app writes the same trace when launched with INSTANT_TRACE=<file>.
@@ -26,6 +28,7 @@ func run(_ args: [String]) async -> Int32 {
     let startAt = TimeInterval(option("--start", "0")) ?? 0
     let duration = TimeInterval(option("--duration", "0")) ?? 0
     let tracePath = option("--trace", "/tmp/instant-trace.jsonl")
+    let jsonPath = option("--json", "")
     let settle = Int(option("--settle", ""))
     let stable = Int(option("--stable", ""))
     let silence = option("--silence", "")
@@ -63,6 +66,7 @@ func run(_ args: [String]) async -> Int32 {
     if let sample = timed.dropFirst(timed.count / 2).first, let words = sample.words {
         print("  " + words.map { "\($0.text)[\(String(format: "%.2f", $0.start))–\(String(format: "%.2f", $0.end))]" }.joined(separator: " "))
     }
+    if !jsonPath.isEmpty { dump(session.captions, to: jsonPath) }
     Trace.shared.event("lab.done", [
         "status": "\(session.status)",
         "lines": session.transcript.lines.map { ["id": $0.id, "source": $0.source, "translation": $0.translation ?? "", "final": $0.isFinal] as [String: any Sendable] },
@@ -82,6 +86,7 @@ func relisten(_ args: [String]) async -> Int32 {
         return args[i + 1]
     }
     let source = option("--source", "ja-JP")
+    let jsonPath = option("--json", "")
     let models = URL(fileURLWithPath: option("--models", RelistenModel.standardFolder.path), isDirectory: true)
     guard let path = args.first else { return usage() }
     do {
@@ -92,6 +97,7 @@ func relisten(_ args: [String]) async -> Int32 {
         let started = ContinuousClock.now
         let lines = try await Relistener.lines(of: URL(fileURLWithPath: path), source: Locale(identifier: source), modelFolder: models)
         let took = Trace.seconds(ContinuousClock.now - started)
+        if !jsonPath.isEmpty { dump(lines, to: jsonPath) }
         for line in lines {
             print(String(format: "%7.2f–%7.2f  ", line.start, line.end) + line.source + (line.words == nil ? "  (no word times)" : ""))
         }
@@ -102,6 +108,15 @@ func relisten(_ args: [String]) async -> Int32 {
         print("failed: \(error)")
         return 1
     }
+}
+
+/// Captions with their words' times, as JSON: to check the times against a recording's known ones.
+func dump(_ lines: [Line], to path: String) {
+    let captions = lines.map { line in
+        ["start": line.start, "end": line.end, "source": line.source,
+         "words": (line.words ?? []).map { [$0.text, $0.start, $0.end] as [Any] }] as [String: Any]
+    }
+    try? JSONSerialization.data(withJSONObject: captions, options: [.prettyPrinted]).write(to: URL(fileURLWithPath: path))
 }
 
 func usage() -> Int32 {

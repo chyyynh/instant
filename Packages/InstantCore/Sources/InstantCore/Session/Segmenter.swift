@@ -107,7 +107,10 @@ public struct Segmenter: Sendable, Equatable {
     static func segment(_ tokens: [Token]) -> Segment? {
         let text = text(tokens)
         guard !text.isEmpty, let first = tokens.first, let last = tokens.last else { return nil }
-        return Segment(text: text, start: first.start, end: last.end, pieces: pieces(tokens))
+        // It ends with its last word: a 。 after it is timed, by Apple, through the silence
+        // that follows (half a second and more), which isn't the sentence's.
+        let spoken = tokens.last { $0.text.contains { $0.isLetter || $0.isNumber } } ?? last
+        return Segment(text: text, start: first.start, end: spoken.end, pieces: pieces(tokens))
     }
 
     /// The tokens as timed pieces of a line, if their times are when they were spoken.
@@ -230,43 +233,64 @@ public struct Segmenter: Sendable, Equatable {
 public extension Segmenter {
     /// Tokens for a transcript whose recognizer times its words apart from its text, as one that
     /// transcribes a whole recording does: `words` are the timed ones, in order, and `text` has
-    /// them with whatever stands between (punctuation and spaces, which have no times of their
-    /// own). Those take the moment the word before them ends, so the silence up to the next word
-    /// stays a gap, which is how a pause shows. A word not found in the text soon after the one
-    /// before it is left out.
+    /// them with whatever stands between, which has no times of its own.
+    ///
+    /// Between two words, the marks that close what was said (。、 and spaces) take the moment the
+    /// word before them ends, so the silence up to the next word stays a gap, which is how a
+    /// pause shows. Anything else there is speech the recognizer couldn't time (it has no times
+    /// for some kanji: 窓, 荷), said just before the word after it. A word not found in the text
+    /// soon after the one before it is left out.
     static func tokens(of text: String, words: [Word]) -> [Token] {
-        // Aligning a transcript to its audio can leave a word's first sound on the far side of
-        // the silence before it: a frame long, then nothing for a while (栄 … 養価). It was said
-        // with what follows.
-        var words = words
-        for index in words.indices.dropLast() {
-            let length = words[index].end - words[index].start
-            let after = words[index + 1].start - words[index].end
-            let before = index > 0 ? words[index].start - words[index - 1].end : .infinity
-            if length < 0.09, after >= 0.3, before < after {
-                words[index].start = words[index + 1].start - length
-                words[index].end = words[index + 1].start
-            }
-        }
-        var tokens: [Token] = []
+        // Where each word is in the text.
+        var found: [(range: Range<String.Index>, start: TimeInterval, end: TimeInterval)] = []
         var cursor = text.startIndex
-        var last = words.first?.start ?? 0
         for word in words {
             let wanted = word.text.trimmingCharacters(in: .whitespaces)
             // Not far on: a word the text doesn't have must not be found in a later sentence.
             let limit = text.index(cursor, offsetBy: wanted.count + 24, limitedBy: text.endIndex) ?? text.endIndex
             guard !wanted.isEmpty, let range = text.range(of: wanted, range: cursor..<limit) else { continue }
-            if cursor < range.lowerBound {
-                tokens.append(Token(String(text[cursor..<range.lowerBound]), start: last, end: last, isTimed: false))
-            }
-            // Timed as a whole: how long a word lasts says nothing of a pause before it.
-            tokens.append(Token(wanted, start: word.start, end: max(word.end, word.start), isTimed: false))
+            found.append((range, word.start, max(word.end, word.start)))
             cursor = range.upperBound
-            last = max(word.end, word.start)
         }
-        if cursor < text.endIndex {
-            tokens.append(Token(String(text[cursor...]), start: last, end: last, isTimed: false))
+        // A recording is aligned a stretch at a time, and a stretch's first sound can be left
+        // where the stretch begins, on the far side of the silence before the speech: against
+        // the word before it, then nothing for a while, then the rest of its own word (ゆ … っくり).
+        // It was said with what follows.
+        for index in found.indices.dropLast() where found[index].range.upperBound == found[index + 1].range.lowerBound {
+            let length = found[index].end - found[index].start
+            let after = found[index + 1].start - found[index].end
+            let before = index > 0 ? found[index].start - found[index - 1].end : 0
+            if length <= 0.24, before < 0.05, after >= 0.3 {
+                found[index].start = found[index + 1].start - length
+                found[index].end = found[index + 1].start
+            }
         }
+
+        var tokens: [Token] = []
+        cursor = text.startIndex
+        var last = found.first?.start ?? 0
+        /// What stands before the next word (or the end): closing marks at `last`, then untimed
+        /// speech up against `next`, at about the pace of speech.
+        func fill(to end: String.Index, next: TimeInterval?) {
+            guard cursor < end else { return }
+            let between = text[cursor..<end]
+            let split = between.firstIndex { !$0.isWhitespace && !Self.continues(String($0)) } ?? between.endIndex
+            if between.startIndex < split {
+                tokens.append(Token(String(between[..<split]), start: last, end: last, isTimed: false))
+            }
+            guard split < between.endIndex else { return }
+            let unsaid = String(between[split...])
+            let from = next.map { max(last, $0 - 0.16 * Double(unsaid.count)) } ?? last
+            tokens.append(Token(unsaid, start: from, end: next ?? last, isTimed: false))
+        }
+        for word in found {
+            fill(to: word.range.lowerBound, next: word.start)
+            // Timed as a whole: how long a word lasts says nothing of a pause before it.
+            tokens.append(Token(String(text[word.range]), start: word.start, end: word.end, isTimed: false))
+            cursor = word.range.upperBound
+            last = word.end
+        }
+        fill(to: text.endIndex, next: nil)
         return tokens
     }
 }

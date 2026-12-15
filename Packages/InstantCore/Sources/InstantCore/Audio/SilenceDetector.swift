@@ -1,7 +1,8 @@
 @preconcurrency import AVFoundation
 
-/// Where speech last ended, from loudness alone: 20ms frames well above the running noise floor
-/// count as voice. Times are seconds of audio since the session began, like recognizer tokens'.
+/// Where speech last ended, and where it began again after each silence, from loudness alone:
+/// 20ms frames well above the running noise floor count as voice. Times are seconds of audio
+/// since the session began, like recognizer tokens'.
 ///
 /// The floor drops at once to a quieter frame and rises slowly (over ~10s), so it follows a
 /// room's hum or a video's background but not the speech itself. Continuous loud background
@@ -17,10 +18,20 @@ final class SilenceDetector: @unchecked Sendable {
     private var heard = 0.0
     private var lastVoice = 0.0
     private var floor = -60.0
+    /// Where voice began after at least `quiet` without any, and since when it had been quiet,
+    /// oldest first: the last few minutes'.
+    private var onsets: [(quietFrom: TimeInterval, at: TimeInterval)] = []
+    private let quiet = 0.2
 
     /// Seconds of audio heard, and where the last voiced frame ended (0 before any).
     var state: (heard: TimeInterval, lastVoice: TimeInterval) {
         lock.withLock { (heard, lastVoice) }
+    }
+
+    /// Where voice began again within `range`, after a silence that had lasted since `start` or
+    /// before: nil if there was sound in between, which a word with a stop in it has.
+    func onset(in range: ClosedRange<TimeInterval>, quietFrom start: TimeInterval) -> TimeInterval? {
+        lock.withLock { onsets.last { range.contains($0.at) && $0.quietFrom <= start }?.at }
     }
 
     func feed(_ buffer: AVAudioPCMBuffer) {
@@ -42,8 +53,12 @@ final class SilenceDetector: @unchecked Sendable {
                 let duration = Double(min(step, frames - index * step)) / rate
                 time += duration
                 if level < floor { floor = level } else { floor += (level - floor) * 0.002 }
-                if level > max(floor + margin, minimumVoice) { lastVoice = time }
+                if level > max(floor + margin, minimumVoice) {
+                    if time - duration - lastVoice >= quiet { onsets.append((lastVoice, time - duration)) }
+                    lastVoice = time
+                }
             }
+            if onsets.count > 2048 { onsets.removeFirst(1024) }
             heard = time
         }
     }

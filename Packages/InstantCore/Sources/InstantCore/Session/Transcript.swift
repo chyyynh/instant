@@ -214,7 +214,8 @@ public struct Transcript: Sendable {
             let own = Array(rest.prefix(rest.count - after.count))
             rest = after
             guard locked[index].pieces == nil, let pieces = Self.pieces(of: text, timedBy: own),
-                  let first = pieces.first, let last = pieces.last else { continue }
+                  let first = pieces.first,
+                  let last = pieces.last(where: { $0.text.contains { $0.isLetter || $0.isNumber } }) ?? pieces.last else { continue }
             locked[index] = Segment(text: text, start: first.start, end: last.end, pieces: pieces)
             let line = finalCount + index
             guard lines.indices.contains(line), lines[line].source == text else { continue }

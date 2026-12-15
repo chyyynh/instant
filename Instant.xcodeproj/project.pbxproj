@@ -24,7 +24,7 @@
 		5D788F8C1AF93901689DC719 /* ListeningCapsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B18644C936B5A14886278DE /* ListeningCapsule.swift */; };
 		64F3FE36EA63CA069FA61076 /* ListeningDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6512FFD9E24FFD525CC8B2E /* ListeningDetail.swift */; };
 		6687342FC98F7BBD396A7D0E /* Drawer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80910333689F6A7D60B92493 /* Drawer.swift */; };
-		66B0DF8C545CF2E1DA105698 /* InstantRelisten in Frameworks */ = {isa = PBXBuildFile; platformFilters = (macos, ); productRef = E708BF31ADA0F279415A5AA9 /* InstantRelisten */; };
+		66B0DF8C545CF2E1DA105698 /* InstantRelisten in Frameworks */ = {isa = PBXBuildFile; productRef = E708BF31ADA0F279415A5AA9 /* InstantRelisten */; };
 		74E67AF6AF7756C0A56F1C16 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = CDA2B91D9BFA3066EDDB4BFB /* PrivacyInfo.xcprivacy */; };
 		872E2EED3BF08B178358ED59 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB7C46A192D1E05E17E174E /* main.swift */; };
 		97B7838565B8F86414CCC690 /* Furifont-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 583558AB020536EC44210974 /* Furifont-OFL.txt */; };

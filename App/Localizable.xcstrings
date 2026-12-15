@@ -924,30 +924,30 @@
         }
       }
     },
-    "停止聆聽後，用更準確的模型把整段錄音重新辨識，換掉即時字幕並重新翻譯，每個詞的時間也更準。全部在這台 Mac 上處理": {
+    "停止聆聽後，用更準確的模型把整段錄音重新辨識，換掉即時字幕並重新翻譯，每個詞的時間也更準。全部在這台裝置上處理": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When you stop listening, a more accurate model recognizes the whole recording again. Its captions replace the live ones, translated again, and each word is timed more precisely. All on this Mac"
+            "value": "When you stop listening, a more accurate model recognizes the whole recording again. Its captions replace the live ones, translated again, and each word is timed more precisely. All on this device"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "聞き終えると、より正確なモデルで録音全体をもう一度認識します。リアルタイムの字幕と置き換え、翻訳もやり直し、単語ごとの時間もより正確になります。すべてこの Mac 上で処理します"
+            "value": "聞き終えると、より正確なモデルで録音全体をもう一度認識します。リアルタイムの字幕と置き換え、翻訳もやり直し、単語ごとの時間もより正確になります。すべてこのデバイス上で処理します"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "듣기를 멈추면 더 정확한 모델로 녹음 전체를 다시 인식합니다. 실시간 자막을 바꾸고 다시 번역하며, 단어별 시간도 더 정확해집니다. 모두 이 Mac에서 처리합니다"
+            "value": "듣기를 멈추면 더 정확한 모델로 녹음 전체를 다시 인식합니다. 실시간 자막을 바꾸고 다시 번역하며, 단어별 시간도 더 정확해집니다. 모두 이 기기에서 처리합니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "停止聆听后，用更准确的模型把整段录音重新识别，换掉实时字幕并重新翻译，每个词的时间也更准。全部在这台 Mac 上处理"
+            "value": "停止聆听后，用更准确的模型把整段录音重新识别，换掉实时字幕并重新翻译，每个词的时间也更准。全部在这台设备上处理"
           }
         }
       }
@@ -3724,30 +3724,30 @@
         }
       }
     },
-    "第一次要為這台 Mac 編譯，大約一分鐘": {
+    "第一次要為這台裝置編譯，需要一兩分鐘": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "It's compiled for this Mac the first time, which takes about a minute"
+            "value": "It's compiled for this device the first time, which takes a minute or two"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "初回はこの Mac 向けにコンパイルするため、1 分ほどかかります"
+            "value": "初回はこのデバイス向けにコンパイルするため、1〜2 分かかります"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "처음에는 이 Mac에 맞게 컴파일하느라 1분쯤 걸립니다"
+            "value": "처음에는 이 기기에 맞게 컴파일하느라 1~2분 걸립니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第一次要为这台 Mac 编译，大约一分钟"
+            "value": "第一次要为这台设备编译，需要一两分钟"
           }
         }
       }
@@ -5512,6 +5512,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要开着“录音”。支持日语、中文、韩语、英语等 14 种语言；云端识别的聆听不会重新识别。原本的实时字幕会留着，可以从聆听的“⋯”菜单还原。模型从 Hugging Face 下载一次。"
+          }
+        }
+      }
+    },
+    "需要開著「錄音」。支援日文、中文、韓文、英文等 14 種語言；雲端辨識的聆聽不會重新辨識。原本的即時字幕會留著，可以從聆聽的「⋯」選單還原。模型從 Hugging Face 下載一次，建議用 Wi-Fi。重新辨識時請讓 Instant 留在畫面上，長的錄音要一兩分鐘。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs “Record Audio” on. For 14 languages, among them Japanese, Chinese, Korean and English; listenings recognized in the cloud are left as they are. The live captions are kept, and a listening's “⋯” menu puts them back. The model is downloaded once, from Hugging Face; Wi-Fi is best. Keep Instant on screen while it recognizes again: a long recording takes a minute or two."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「録音」をオンにしておく必要があります。日本語、中国語、韓国語、英語など 14 言語に対応。クラウドで認識した記録は対象外です。元のリアルタイム字幕は残してあり、記録の「⋯」メニューから戻せます。モデルは Hugging Face から一度だけダウンロードします（Wi-Fi 推奨）。もう一度認識している間は Instant を画面に表示したままにしてください。長い録音では 1〜2 分かかります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘녹음’이 켜져 있어야 합니다. 일본어, 중국어, 한국어, 영어 등 14개 언어를 지원하며, 클라우드로 인식한 기록은 다시 인식하지 않습니다. 원래의 실시간 자막은 남겨 두며 기록의 ‘⋯’ 메뉴에서 되돌릴 수 있습니다. 모델은 Hugging Face에서 한 번만 다운로드합니다(Wi-Fi 권장). 다시 인식하는 동안에는 Instant를 화면에 띄워 두세요. 긴 녹음은 1~2분 걸립니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要开着“录音”。支持日语、中文、韩语、英语等 14 种语言；云端识别的聆听不会重新识别。原本的实时字幕会留着，可以从聆听的“⋯”菜单还原。模型从 Hugging Face 下载一次，建议用 Wi-Fi。重新识别时请让 Instant 留在画面上，长的录音要一两分钟。"
           }
         }
       }

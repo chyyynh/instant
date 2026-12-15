@@ -116,7 +116,6 @@ struct SavedScreen: View {
     @Environment(Library.self) private var library
     @Environment(AppUI.self) private var ui
     @Environment(Relisten.self) private var relisten
-    @Environment(LiveSession.self) private var session
     let listening: SavedListening
     /// Only just stopped: shown on as it was while listening.
     var justHeard = false
@@ -138,16 +137,7 @@ struct SavedScreen: View {
                             Label("分享錄音", systemImage: "waveform")
                         }
                     }
-                    if listening.relistened != nil {
-                        Divider()
-                        Button("還原即時字幕", systemImage: "arrow.uturn.backward") { library.restoreLive(listening.id) }
-                            .disabled(relisten.workingID == listening.id)
-                    } else if relisten.canHear(listening) {
-                        Divider()
-                        Button("重新辨識", systemImage: "waveform.badge.magnifyingglass") {
-                            relisten.hear(listening.id, in: library, target: session.targetLanguage)
-                        }
-                    }
+                    RelistenMenuItems(listening: listening)
                     Divider()
                     Button("重新命名…", systemImage: "pencil") { ui.renaming = listening }
                     Button("刪除…", systemImage: "trash", role: .destructive) { ui.deleting = listening }

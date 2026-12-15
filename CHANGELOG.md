@@ -7,6 +7,31 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- iPhone: 聽完再辨識一次 (Settings), as on the Mac: the recording is recognized again on the
+  phone by Cohere Transcribe 2 Nano (570 MB, downloaded when asked for; Wi-Fi is best), with
+  "重新辨識" and "還原即時字幕" in a listening's "⋯" menu and the progress under its title. The
+  screen of the listening just heard shows the new captions when they're ready. If Instant is
+  left while it works, it gets about half a minute more, then goes on when it's back. Tried in
+  the Simulator only, which has no Neural Engine: how long it takes on a phone isn't measured.
+- `instant-lab run` and `instant-lab relisten` take `--json <file>`: the captions with each
+  word's times, to check against a recording whose times are known.
+
+### Fixed
+
+- A word said after a pause lit up, and its sentence began, when the pause began: up to a second
+  and a half early. Apple's times run on through silences, so the word after one "starts" where
+  the word before ended. Where the loudness says the voice came back later, that's when the
+  word begins now. Measured on 20 synthesized sentences with known times: first words were 700 ms
+  early on average (7 of 20 within 100 ms), and are 24 ms early (20 of 20) now.
+- A sentence ends with its last word, not with the 。 after it, which Apple times through the
+  silence that follows: sentence ends were 135 ms late on average, and are 30 ms now.
+- Recognized again: kanji the model gives no times for (窓, 荷) became a caption of their own
+  with no length, before the sentence they began, and a sentence's first sound could be left
+  against the sentence before, on the far side of the pause (ゆ … っくり). Both go with what
+  they were said with.
+
 ## [0.2.13] - 2026-12-16
 
 ### Added

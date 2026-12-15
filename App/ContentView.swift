@@ -12,9 +12,7 @@ struct ContentView: View {
     #if DEBUG
     @Environment(CloudAccount.self) private var cloud
     #endif
-    #if DEBUG && os(macOS)
     @Environment(Relisten.self) private var relisten
-    #endif
     #if os(macOS)
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
@@ -47,6 +45,7 @@ struct ContentView: View {
                 DevAutomation.run(relisten: relisten, session: session, ui: ui, library: library)
                 #else
                 await DevAutomation.run(session: session, ui: ui, library: library, cloud: cloud, openSettings: {})
+                DevAutomation.run(relisten: relisten, session: session, ui: ui, library: library)
                 #endif
             }
             #endif
@@ -72,6 +71,8 @@ struct ContentView: View {
             }
         }
         .sheet(isPresented: $ui.settingsShown) { SettingsSheet() }
+        // The session's recording stops playing when its listening takes over the screen.
+        .onChange(of: library.listening(library.currentID)?.relistened) { ui.player?.stop() }
         #endif
     }
 
@@ -92,7 +93,8 @@ struct ContentView: View {
     private var showsSession: Bool {
         switch ui.selection {
         case .now, nil: true
-        case .listening(let id): id == library.currentID && !session.captions.isEmpty
+        // Until it's heard again: those captions are the listening's, not the session's.
+        case .listening(let id): id == library.currentID && !session.captions.isEmpty && library.listening(id)?.relistened == nil
         }
     }
     #endif
@@ -124,6 +126,7 @@ struct SessionView: View {
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
     @Environment(Library.self) private var library
+    @Environment(Relisten.self) private var relisten
     /// Showing the last listening after it stopped, rather than ready for the next.
     let showsLast: Bool
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
@@ -200,7 +203,8 @@ struct SessionView: View {
             // Stopped with captions still on screen (with or without a recording to play back).
             if showsLast, !session.captions.isEmpty {
                 let duration = session.recording?.duration ?? session.captions.last?.end ?? 0
-                return String(localized: "已停止 · \(SavedListening.displayInput(session.sourceDescription)) · \(PlaybackBar.format(duration))")
+                let stopped = String(localized: "已停止 · \(SavedListening.displayInput(session.sourceDescription)) · \(PlaybackBar.format(duration))")
+                return library.currentID.flatMap { relisten.status(for: $0) }.map { "\(stopped) · \($0)" } ?? stopped
             }
             return "\(session.inputDisplay) · \(session.processingName)"
         }

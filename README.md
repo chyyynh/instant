@@ -10,7 +10,7 @@ Live speech translation for macOS and iOS — hear a language, read it in yours.
 App/                    SwiftUI app (one multiplatform target: macOS + iOS)
 Packages/InstantCore/   Pipeline: Audio → Transcription → Session (segmentation) → Translation
   Sources/instant-lab/  CLI that plays audio files through the pipeline for end-to-end runs
-  Sources/InstantRelisten/  Hears a finished recording again with Cohere Transcribe 2 Nano (FluidAudio, Core ML); the Mac app's "聽完再辨識一次"
+  Sources/InstantRelisten/  Hears a finished recording again with Cohere Transcribe 2 Nano (FluidAudio, Core ML); the app's "聽完再辨識一次"
   Tests/                Unit tests for cutting speech into sentences and the transcript: swift test --package-path Packages/InstantCore
 project.yml             XcodeGen spec for Instant.xcodeproj
 site/                   The website (instantcaptions.app) on Cloudflare Workers: script/deploy-site.sh

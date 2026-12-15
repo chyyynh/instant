@@ -412,6 +412,7 @@ public final class LiveSession {
                 handleTimes.removeAll(keepingCapacity: true)
             }
         }
+        let event = timedBySound(event)
         let start = transcript.mutableStart
         let before = Array(transcript.lines[start...])
         transcript.apply(event)
@@ -438,6 +439,21 @@ public final class LiveSession {
             guard !Task.isCancelled, let self else { return }
             settle(cause: "settle")
         }
+    }
+
+    /// Apple's times run on through silences: by them, the word after a pause begins when the
+    /// word before it ended, a second or more before it's said, and a caption shown on those
+    /// times lights that word, and starts its sentence, as early. Where the loudness says the
+    /// voice came back later inside a word's time, that's when the word begins. The pause is
+    /// then the gap before it, which cuts sentences as its length did.
+    private func timedBySound(_ event: TranscriptEvent) -> TranscriptEvent {
+        guard case .final(let tokens, let translation) = event else { return event }
+        return .final(tokens.map { token in
+            guard token.isExact, token.end - token.start >= 0.3,
+                  let onset = silence.onset(in: token.start + 0.2...token.end - 0.04, quietFrom: token.start + 0.15) else { return token }
+            // A little before: the first of a sound is quieter than what counts as voice.
+            return Token(token.text, start: onset - 0.03, end: token.end, isTimed: token.isTimed)
+        }, translation: translation)
     }
 
     /// The speaker has been quiet for `quiet`, and the latest result covers the speech up to then,

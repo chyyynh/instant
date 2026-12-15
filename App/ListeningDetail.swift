@@ -6,6 +6,7 @@ import SwiftUI
 struct ListeningDetail: View {
     @Environment(Library.self) private var library
     @Environment(AppUI.self) private var ui
+    @Environment(Relisten.self) private var relisten
     let listening: SavedListening
     @State private var player: Player?
 
@@ -13,6 +14,7 @@ struct ListeningDetail: View {
         CaptionsView(captions: listening.captions.map(CaptionsView.Item.init), live: false, player: player,
                      languageCode: listening.languageCode, floatingInset: ListeningCapsule.inset)
             .navigationTitle(listening.title)
+            .navigationSubtitle(relisten.status(for: listening.id) ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .overlay(alignment: .bottom) { ListeningCapsule(subject: .saved(listening, player)) }
             .toolbar {
@@ -26,6 +28,7 @@ struct ListeningDetail: View {
                                 Label("分享錄音", systemImage: "waveform")
                             }
                         }
+                        RelistenMenuItems(listening: listening)
                         Divider()
                         Button("重新命名…", systemImage: "pencil") { ui.renaming = listening }
                         Button("刪除…", systemImage: "trash", role: .destructive) { ui.deleting = listening }
@@ -34,8 +37,10 @@ struct ListeningDetail: View {
                     }
                 }
             }
-            .onAppear {
-                if listening.hasAudio { player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }, words: library.words(for: listening)) }
+            // Again when its captions are replaced or put back: the sentences to play are others.
+            .onChange(of: listening.relistened, initial: true) {
+                player?.stop()
+                player = listening.hasAudio ? Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }, words: library.words(for: listening)) : nil
             }
             .onDisappear { player?.stop() }
     }
