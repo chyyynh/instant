@@ -1,4 +1,5 @@
 import InstantCore
+import AuthenticationServices
 import SwiftUI
 
 #if os(macOS)
@@ -208,12 +209,15 @@ private struct RecordingToggle: View {
     }
 }
 
-/// Cloud recognition: a code turns it on for this device, and then it's a switch. Off, and
-/// without a plan, everything stays on the device.
+/// Cloud recognition: a code turns it on, and then it's a switch. Off, and without a plan,
+/// everything stays on the device. Signing in with Apple makes the plan the person's, on each
+/// of their devices.
 private struct CloudSettings: View {
     @Environment(LiveSession.self) private var session
     @Environment(CloudAccount.self) private var cloud
+    @Environment(\.colorScheme) private var colorScheme
     @State private var code = ""
+    @State private var confirmingDelete = false
 
     var body: some View {
         Group {
@@ -250,15 +254,54 @@ private struct CloudSettings: View {
                 } header: {
                     Text("雲端辨識")
                 } footer: {
-                    if let problem = cloud.problem {
-                        Text(problem).foregroundStyle(.red)
-                    } else {
-                        Text("雲端辨識比裝置上辨識更準，目前在測試，需要兌換碼。開啟以後聲音才會上傳；沒有開，全部在這台裝置上處理。")
-                    }
+                    Text("雲端辨識比裝置上辨識更準，目前在測試，需要兌換碼。開啟以後聲音才會上傳；沒有開，全部在這台裝置上處理。")
                 }
             }
+            if CloudAccount.signsInWithApple { account }
         }
         .task { await cloud.refresh(for: session) }
+    }
+
+    @ViewBuilder private var account: some View {
+        Section {
+            if cloud.isSignedIn {
+                LabeledContent("帳號", value: String(localized: "已用 Apple 登入"))
+                Button("登出") {
+                    Task {
+                        await cloud.signOut()
+                        onDevice()
+                    }
+                }
+                Button("刪除帳號…", role: .destructive) { confirmingDelete = true }
+                    .disabled(cloud.busy)
+                    .confirmationDialog("刪除帳號？", isPresented: $confirmingDelete) {
+                        Button("刪除帳號", role: .destructive) {
+                            Task {
+                                await cloud.delete()
+                                onDevice()
+                            }
+                        }
+                    } message: {
+                        Text("帳號和它的方案會從你所有的裝置刪除，無法復原。")
+                    }
+            } else {
+                SignInWithAppleButton(.signIn, onRequest: cloud.prepare) { result in
+                    Task { await cloud.signIn(result) }
+                }
+                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                .frame(maxWidth: 280, minHeight: 36, maxHeight: 36)
+                .frame(maxWidth: .infinity)
+                .disabled(cloud.busy)
+            }
+        } header: {
+            Text("帳號")
+        } footer: {
+            if let problem = cloud.problem {
+                Text(problem).foregroundStyle(.red)
+            } else if !cloud.isSignedIn {
+                Text("登入以後，你的 Mac 和 iPhone 共用同一個方案和時數。Instant 只會拿到 Apple 給的一組代號，不會拿到你的名字和 email。")
+            }
+        }
     }
 
     /// Recognizing in the cloud or on device, remembered across launches.
@@ -268,6 +311,11 @@ private struct CloudSettings: View {
                     session.engine = $0 ? .soniox : .apple
                     UserDefaults.standard.set(session.engine.rawValue, forKey: Pref.speechEngine)
                 })
+    }
+
+    /// Without an account there's no cloud recognition to go on with.
+    private func onDevice() {
+        if !cloud.offersCloud, session.engine.isCloud, !session.status.isActive { session.engine = .apple }
     }
 
     private func redeem() {

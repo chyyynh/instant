@@ -1,11 +1,14 @@
+import AuthenticationServices
+import CryptoKit
 import Foundation
 import InstantCore
 import Security
 import SwiftUI
 
-/// This device's account with Instant's cloud (cloud/ in this repository), for cloud
-/// recognition. Redeeming a code makes the account, which has no name or email: only a session
-/// token, kept in the keychain. Without one the app never talks to the cloud.
+/// The account with Instant's cloud (cloud/ in this repository), for cloud recognition.
+/// Redeeming a code makes this device one, with no name or email; signing in with Apple makes it
+/// the person's, the same on their Mac and iPhone, with only Apple's id for them. Either way
+/// the app holds a session token, in the keychain, and without one never talks to the cloud.
 @MainActor
 @Observable
 final class CloudAccount {
@@ -16,10 +19,13 @@ final class CloudAccount {
             UserDefaults.standard.set(summary.flatMap { try? JSONEncoder().encode($0) }, forKey: Pref.cloudAccount)
         }
     }
-    /// Redeeming, for the button.
+    /// Redeeming or signing in, for the buttons.
     private(set) var busy = false
-    /// Why the last redeem failed.
+    /// Why the last redeem or sign-in failed.
     private(set) var problem: String?
+    /// The nonce of the sign-in under way: Apple's token carries its hash, and the cloud checks
+    /// the two match.
+    private var nonce = ""
 
     private let api = CloudAPI()
 
@@ -56,11 +62,67 @@ final class CloudAccount {
         } catch {}
     }
 
+    /// Signed in with Apple: the account is the person's, not just this device's.
+    var isSignedIn: Bool { summary?.signedIn == true }
+
+    /// Whether this build can sign in with Apple. The Mac download can't: Apple allows it only
+    /// in apps from the App Store (and in development).
+    static var signsInWithApple: Bool {
+        #if os(iOS) || DEBUG
+        true
+        #else
+        false
+        #endif
+    }
+
     func redeem(_ code: String) async {
+        await change { try await self.api.redeem(code) }
+    }
+
+    /// Asks Apple only who this is: no name, no email.
+    func prepare(_ request: ASAuthorizationAppleIDRequest) {
+        nonce = UUID().uuidString + UUID().uuidString
+        request.requestedScopes = []
+        request.nonce = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    func signIn(_ result: Result<ASAuthorization, any Error>) async {
+        switch result {
+        case .success(let authorization):
+            guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                  let token = credential.identityToken.map({ String(decoding: $0, as: UTF8.self) }) else { return }
+            let nonce = nonce
+            await change { try await self.api.signInWithApple(identityToken: token, nonce: nonce) }
+        case .failure(let error):
+            // Closing Apple's sheet isn't a problem to report.
+            problem = (error as? ASAuthorizationError)?.code == .canceled ? nil : error.localizedDescription
+        }
+    }
+
+    /// This device forgets the account; it's still there to sign in to.
+    func signOut() async {
+        await api.signOut()
+        summary = nil
+    }
+
+    /// Deletes the account, on every device, with its plan.
+    func delete() async {
         busy = true
         defer { busy = false }
         do {
-            summary = try await api.redeem(code)
+            try await api.deleteAccount()
+            summary = nil
+            problem = nil
+        } catch {
+            problem = error.localizedDescription
+        }
+    }
+
+    private func change(_ request: @escaping () async throws -> CloudAPI.Summary) async {
+        busy = true
+        defer { busy = false }
+        do {
+            summary = try await request()
             problem = nil
         } catch {
             problem = error.localizedDescription
@@ -77,6 +139,8 @@ final class CloudAccount {
 /// Instant's cloud, over HTTPS. Errors come as `KeyError`s, worded for the person.
 struct CloudAPI: Sendable {
     struct Summary: Codable, Equatable {
+        /// Signed in with Apple.
+        var signedIn: Bool?
         /// Nil: no plan (or it ended).
         var plan: String?
         /// Cloud recognition a month, and how much of it is used.
@@ -101,14 +165,38 @@ struct CloudAPI: Sendable {
         try await send("GET", "v1/account")
     }
 
+    /// A reply that comes with a session: a new account's, or the one signed in to.
+    private struct Session: Decodable {
+        let token: String?
+        let account: Summary
+    }
+
     func redeem(_ code: String) async throws -> Summary {
-        struct Redeemed: Decodable {
-            let token: String?
-            let account: Summary
-        }
-        let redeemed: Redeemed = try await send("POST", "v1/redeem", body: ["code": code])
-        if let token = redeemed.token { CloudToken.save(token) }
-        return redeemed.account
+        try await begin("v1/redeem", ["code": code])
+    }
+
+    func signInWithApple(identityToken: String, nonce: String) async throws -> Summary {
+        try await begin("v1/signin/apple", ["identityToken": identityToken, "nonce": nonce])
+    }
+
+    private func begin(_ path: String, _ body: [String: String]) async throws -> Summary {
+        let session: Session = try await send("POST", path, body: body)
+        if let token = session.token { CloudToken.save(token) }
+        return session.account
+    }
+
+    func signOut() async {
+        struct Done: Decodable {}
+        let _: Done? = try? await send("POST", "v1/signout")
+        CloudToken.save(nil)
+    }
+
+    func deleteAccount() async throws {
+        struct Done: Decodable {}
+        do {
+            let _: Done = try await send("POST", "v1/account/delete")
+        } catch Failure.signedOut {}
+        CloudToken.save(nil)
     }
 
     /// A key for one connection to Soniox.
@@ -154,6 +242,7 @@ struct CloudAPI: Sendable {
         case "bad_code": String(localized: "兌換碼不正確。")
         case "code_used": String(localized: "這組兌換碼已經用完了。")
         case "too_many": String(localized: "試太多次了，請稍後再試。")
+        case "apple": String(localized: "無法用 Apple 登入，請再試一次。")
         case "no_plan": String(localized: "這台裝置沒有雲端方案。請到設定輸入兌換碼，或關掉雲端辨識。")
         case "quota": String(localized: "這個月的雲端辨識時數用完了。請到設定關掉雲端辨識，改用裝置上辨識。")
         default: String(localized: "雲端辨識暫時無法使用，請稍後再試。")

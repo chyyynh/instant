@@ -7,6 +7,14 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- iPhone: Sign in with Apple, in Settings › 雲端 › 帳號, makes the cloud account yours rather
+  than the device's: a plan from a code moves to it, and it's the same account wherever you sign
+  in. Instant asks Apple for no name or email, only its id for you. Sign out and Delete Account
+  are there too. The Mac download can't sign in yet: Apple allows Sign in with Apple only in
+  apps from the App Store, so there it will go through the browser.
+
 ## [0.2.8] - 2026-12-15
 
 ### Added

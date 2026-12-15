@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev src/dev.ts",
     "deploy": "wrangler deploy",
     "check": "tsc --noEmit"
   },

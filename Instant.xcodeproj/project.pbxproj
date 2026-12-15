@@ -74,6 +74,7 @@
 		179B82C6BB3ECC0A4C7254CB /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		1933F5DC5E293A5AAD3F11A9 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		1F04A0548CB77E05D1AC2B01 /* ListeningEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningEditing.swift; sourceTree = "<group>"; };
+		2E6B902880FFE70FA2AFD519 /* Instant.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Instant.entitlements; sourceTree = "<group>"; };
 		2F93348223F06DBCE261AEBC /* Instant.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Instant.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3199E68728B982ABDD5AAEBD /* MacWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWindow.swift; sourceTree = "<group>"; };
 		384E601EAC6EC423297CD2CA /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -207,6 +208,7 @@
 				E77F61BF109033ADFCA3D716 /* Furigana.swift */,
 				CC6B516380E8F98BC82433B6 /* Info.plist */,
 				43435012040D3927D129F482 /* InfoPlist.xcstrings */,
+				2E6B902880FFE70FA2AFD519 /* Instant.entitlements */,
 				69F40C58569389C616E5EBDF /* InstantApp.swift */,
 				3D3CA0877D75B65B9A930665 /* LanguageMenu.swift */,
 				F770DD89C73E549254120FD7 /* Library.swift */,
@@ -398,6 +400,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = App/Instant.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 25;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
@@ -481,6 +484,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphone*]" = App/Instant.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = App/Instant.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 25;
 				DEBUG_INFORMATION_FORMAT = dwarf;

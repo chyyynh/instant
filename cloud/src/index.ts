@@ -1,14 +1,19 @@
-import { createAuth, type Auth } from "./auth";
+import { createAuth, type Auth, type AuthOptions } from "./auth";
 
 /// Instant's cloud: accounts, what each may use, and keys for cloud speech.
 ///
-///   POST /v1/redeem      { code }  a code turns this device into an account with a plan
-///   GET  /v1/account               the plan and this month's use
-///   POST /v1/speech/key            a short-lived Soniox key; the app streams audio straight to
-///                                  Soniox, so no audio comes through here
+///   POST /v1/redeem        { code }                  a code gives the account a plan; without
+///                                                    an account, this device becomes one
+///   POST /v1/signin/apple  { identityToken, nonce }  the person's account, the same on each of
+///                                                    their devices; a device's account moves into it
+///   POST /v1/signout                                 ends this device's session
+///   GET  /v1/account                                 the plan and this month's use
+///   POST /v1/account/delete                          deletes the account and what it has
+///   POST /v1/speech/key                              a short-lived Soniox key; the app streams
+///                                                    audio straight to Soniox, so none comes through here
 ///
-/// All but the first redeem take the account's session token: Authorization: Bearer <token>.
-/// Errors are { error: <code> } with a 4xx or 5xx status.
+/// A session token goes in Authorization: Bearer <token>; redeeming and signing in also work
+/// without one, and return one. Errors are { error: <code> } with a 4xx or 5xx status.
 export interface Env {
   DB: D1Database;
   REDEEM_LIMIT: RateLimit;
@@ -25,29 +30,37 @@ const MAX_STREAM_SECONDS = 18_000;
 /// The usage logs are read again when they're this old.
 const USAGE_STALE_SECONDS = 60;
 
-export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
-    const url = new URL(request.url);
-    const route = `${request.method} ${url.pathname}`;
-    try {
-      const auth = createAuth(env.DB, env.BETTER_AUTH_SECRET);
-      switch (route) {
-        case "POST /v1/redeem": return await redeem(request, env, auth);
-        case "GET /v1/account": return await account(request, env, auth);
-        case "POST /v1/speech/key": return await speechKey(request, env, auth);
-        default: return json({ error: "not_found" }, 404);
+/// The Worker. `options` are the same everywhere but in development (src/dev.ts).
+export function worker(options: AuthOptions = {}) {
+  return {
+    async fetch(request: Request, env: Env): Promise<Response> {
+      const url = new URL(request.url);
+      const route = `${request.method} ${url.pathname}`;
+      try {
+        const auth = createAuth(env.DB, env.BETTER_AUTH_SECRET, options);
+        switch (route) {
+          case "POST /v1/redeem": return await redeem(request, env, auth);
+          case "POST /v1/signin/apple": return await signInWithApple(request, env, auth);
+          case "POST /v1/signout": return await signOut(request, auth);
+          case "GET /v1/account": return await account(request, env, auth);
+          case "POST /v1/account/delete": return await deleteAccount(request, env, auth);
+          case "POST /v1/speech/key": return await speechKey(request, env, auth);
+          default: return json({ error: "not_found" }, 404);
+        }
+      } catch (error) {
+        if (error instanceof Failure) return json({ error: error.code }, error.status);
+        console.error(route, error);
+        return json({ error: "server" }, 500);
       }
-    } catch (error) {
-      if (error instanceof Failure) return json({ error: error.code }, error.status);
-      console.error(route, error);
-      return json({ error: "server" }, 500);
-    }
-  },
+    },
 
-  async scheduled(_: ScheduledController, env: Env): Promise<void> {
-    await syncUsage(env, true);
-  },
-} satisfies ExportedHandler<Env>;
+    async scheduled(_: ScheduledController, env: Env): Promise<void> {
+      await syncUsage(env, true);
+    },
+  } satisfies ExportedHandler<Env>;
+}
+
+export default worker();
 
 class Failure extends Error {
   constructor(readonly code: string, readonly status: number) {
@@ -105,7 +118,10 @@ async function usedSeconds(env: Env, user: string): Promise<number> {
 
 async function summary(env: Env, user: string) {
   const plan = await entitlement(env, user);
+  const apple = await env.DB.prepare("select 1 from account where userId = ? and providerId = 'apple'").bind(user).first();
   return {
+    // Signed in with Apple: a person's account, not just this device's.
+    signedIn: apple !== null,
     plan: plan?.plan ?? null,
     monthlySeconds: plan?.monthly_seconds ?? 0,
     usedSeconds: plan ? await usedSeconds(env, user) : 0,
@@ -118,6 +134,40 @@ async function account(request: Request, env: Env, auth: Auth): Promise<Response
   const user = await signedIn(request, auth);
   await syncUsage(env, false).catch((error) => console.error("usage", error));
   return json(await summary(env, user));
+}
+
+// MARK: - Signing in
+
+async function signInWithApple(request: Request, env: Env, auth: Auth): Promise<Response> {
+  const body = await request.json<{ identityToken?: unknown; nonce?: unknown }>().catch(() => null);
+  if (typeof body?.identityToken !== "string" || typeof body.nonce !== "string") throw new Failure("bad_request", 400);
+  // With a device's session in the request, what the device had moves to the account (auth.ts).
+  const signedIn = await auth.api.signInSocial({
+    body: { provider: "apple", idToken: { token: body.identityToken, nonce: body.nonce } },
+    headers: request.headers,
+  }).catch((error) => {
+    console.error("apple sign-in", error);
+    throw new Failure("apple", 401);
+  });
+  if (!("token" in signedIn) || !signedIn.token) throw new Failure("apple", 401);
+  // The identity token has done its work; it isn't kept.
+  await env.DB.prepare("update account set idToken = null where userId = ? and providerId = 'apple'").bind(signedIn.user.id).run();
+  return json({ token: signedIn.token, account: await summary(env, signedIn.user.id) });
+}
+
+async function signOut(request: Request, auth: Auth): Promise<Response> {
+  await auth.api.signOut({ headers: request.headers }).catch(() => null);
+  return json({});
+}
+
+/// The account, its sessions on every device, its plan and its use, gone.
+async function deleteAccount(request: Request, env: Env, auth: Auth): Promise<Response> {
+  const user = await signedIn(request, auth);
+  await env.DB.batch([
+    env.DB.prepare("delete from usage_log where user_id = ?").bind(user),
+    env.DB.prepare('delete from "user" where id = ?').bind(user),
+  ]);
+  return json({});
 }
 
 /// Codes are compared without case, spaces or dashes.
