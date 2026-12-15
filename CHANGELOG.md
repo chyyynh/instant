@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-15
+
 ### Added
 
 - Cloud recognition (Settings › 雲端), in testing: a code turns it on for this device, with so many
@@ -230,7 +232,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.7...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.8...HEAD
+[0.2.8]: https://github.com/chyyynh/instant/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/chyyynh/instant/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/chyyynh/instant/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/chyyynh/instant/compare/v0.2.4...v0.2.5
