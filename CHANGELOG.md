@@ -7,6 +7,12 @@ saved data.
 
 ## [Unreleased]
 
+### Changed
+
+- The Mac sidebar is quieter: the listening shown sits on a soft capsule instead of a block of
+  accent color, rows under the pointer lighten, and the source icons are tinted rather than
+  solid tiles, with the day headings and durations stepped back.
+
 ## [0.2.5] - 2026-12-15
 
 ### Fixed

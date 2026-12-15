@@ -56,21 +56,25 @@ struct Sidebar: View {
     /// iPhone draws the drawer's the same way.
     private var list: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 1) {
+            LazyVStack(alignment: .leading, spacing: 2) {
                 if let live = library.listening(library.liveID) {
                     SelectableRow(item: .now) { SidebarRow(listening: live, live: true) }
                 }
                 ForEach(days, id: \.day) { group in
                     Text(group.title)
                         #if os(macOS)
-                        .font(.caption.weight(.semibold))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, 10)
+                        .padding(.top, 12)
+                        .padding(.bottom, 3)
                         #else
                         .font(.subheadline)
-                        #endif
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 8)
                         .padding(.top, 14)
                         .padding(.bottom, 4)
+                        #endif
                     ForEach(group.listenings) { listening in
                         SelectableRow(item: .listening(listening.id)) { SidebarRow(listening: listening, live: false) }
                             .contextMenu {
@@ -113,20 +117,30 @@ private struct SelectableRow<Label: View>: View {
     let item: SidebarItem
     @ViewBuilder let label: Label
     @Environment(AppUI.self) private var ui
+    #if os(macOS)
+    @State private var hovered = false
+    #endif
 
     var body: some View {
         let selected = ui.selection == item
         #if os(macOS)
+        // Selected, on a quiet capsule rather than a block of accent color: the text keeps its own
+        // colors, so the row reads the same, only lifted. A fainter one under the pointer.
         Button { ui.selection = item } label: {
             label
-                .padding(.horizontal, 8)
-                .padding(.vertical, 2)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .foregroundStyle(selected ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
-                .background(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(.clear), in: .rect(cornerRadius: 8))
-                .contentShape(.rect(cornerRadius: 8))
+                .background {
+                    Capsule()
+                        .fill(.primary.opacity(selected ? 0.1 : hovered ? 0.05 : 0))
+                        .stroke(.primary.opacity(selected ? 0.08 : 0), lineWidth: 1)
+                }
+                .contentShape(.capsule)
         }
         .buttonStyle(.plain)
+        .onHover { hovered = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovered)
         .accessibilityAddTraits(selected ? .isSelected : [])
         #else
         // A tap rather than a Button: a Button also fires when a swipe that closes the drawer
@@ -172,10 +186,17 @@ private struct SidebarRow: View {
                 }
             }
             .monospacedDigit()
+            #if os(macOS)
+            .font(.caption)
+            .foregroundStyle(.tertiary)
+            #else
             .font(.callout)
             .foregroundStyle(.secondary)
+            #endif
         }
+        #if os(iOS)
         .padding(.vertical, 3)
+        #endif
         .help(listening.hasAudio || live
               ? String(localized: "\(listening.date.formatted(date: .abbreviated, time: .shortened)) · \(listening.displayInput)")
               : String(localized: "\(listening.date.formatted(date: .abbreviated, time: .shortened)) · \(listening.displayInput) · 只有字幕"))
@@ -189,11 +210,12 @@ private struct SourceIcon: View {
     let recording: Bool
 
     var body: some View {
+        // Tinted, not filled: every row has one, and a column of solid tiles outshouts the titles.
         Image(systemName: symbol)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(.white)
+            .font(.system(size: 10, weight: .semibold))
+            .foregroundStyle(tint)
             .frame(width: 22, height: 22)
-            .background(tint.gradient, in: .rect(cornerRadius: 6))
+            .background(tint.opacity(0.16), in: .rect(cornerRadius: 6))
             .overlay(alignment: .topTrailing) {
                 if recording {
                     Circle()
