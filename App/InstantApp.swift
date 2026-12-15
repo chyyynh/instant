@@ -47,8 +47,9 @@ struct InstantApp: App {
                     ui.player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) })
                 }
                 #endif
-                // Fading over: the captions stay where they were, only the controls change.
-                if ui.selection == .now, let id { withAnimation(.smooth(duration: 0.3)) { ui.selection = .listening(id) } }
+                // At once, not faded over: the listening opens with its captions exactly where they
+                // were, so only the controls change. A crossfade would show both copies of them.
+                if ui.selection == .now, let id { ui.selection = .listening(id) }
             }
         }
         #if os(macOS)

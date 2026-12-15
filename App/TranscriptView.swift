@@ -65,6 +65,23 @@ struct CaptionsView: View {
     private var atEnd: Bool { live || justHeard }
     private var pendingShown: Bool { showsPending && session.status == .running && !session.pendingText.isEmpty }
 
+    /// What's being said now, as the caption it will become, only fainter, with a waveform where
+    /// its time will be.
+    private func pendingRow(furigana: Bool) -> some View {
+        HStack(alignment: .firstLineCenter, spacing: SentenceTime.gap) {
+            if showsTimes {
+                Image(systemName: "waveform")
+                    .symbolEffect(.variableColor.iterative)
+                    .font(.system(size: SentenceTime.size, weight: .medium))
+                    .foregroundStyle(.tertiary)
+                    .frame(width: SentenceTime.width, alignment: .trailing)
+                    .accessibilityLabel("聆聽中")
+            }
+            pendingCaption(furigana: furigana)
+                .opacity(0.5)
+        }
+    }
+
     /// The sentence being heard, set as a caption: with its draft translation when there are drafts
     /// (a blank line holds the translation's place until the first arrives), else the original.
     private func pendingCaption(furigana: Bool) -> some View {
@@ -91,7 +108,13 @@ struct CaptionsView: View {
             LazyVStack(alignment: .leading, spacing: compact ? 10 : 20) {
                 // Captions never change once shown, so equal rows skip re-rendering. Their ids are
                 // their indices (append-only).
-                ForEach(captions.indices, id: \.self) { index in
+                // The sentence being heard is the row after them, under the id its caption will
+                // have: when it's translated, or listening stops, it becomes that caption in the
+                // same row, rather than one row leaving and another arriving.
+                ForEach(0..<(captions.count + (pendingShown ? 1 : 0)), id: \.self) { index in
+                    if index == captions.count {
+                        pendingRow(furigana: furigana)
+                    } else {
                     let line = captions[index]
                     HStack(alignment: .firstLineCenter, spacing: SentenceTime.gap) {
                         if showsTimes {
@@ -131,24 +154,7 @@ struct CaptionsView: View {
                         }
                         Button("拷貝", systemImage: "doc.on.doc") { copy("\(line.translation)\n\(line.source)") }
                     }
-                }
-                // What's being said now, as the caption it will become, only fainter: when it's
-                // translated, or listening stops, it turns into that caption where it is.
-                if pendingShown {
-                    HStack(alignment: .firstLineCenter, spacing: SentenceTime.gap) {
-                        if showsTimes {
-                            Image(systemName: "waveform")
-                                .symbolEffect(.variableColor.iterative)
-                                .font(.system(size: SentenceTime.size, weight: .medium))
-                                .foregroundStyle(.tertiary)
-                                .frame(width: SentenceTime.width, alignment: .trailing)
-                                .accessibilityLabel("聆聽中")
-                        }
-                        pendingCaption(furigana: furigana)
-                            .opacity(0.5)
                     }
-                    .id("pending")
-                    .transition(.opacity)
                 }
             }
             // In the window, one column in the middle, however wide the window is.

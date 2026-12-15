@@ -7,6 +7,12 @@ saved data.
 
 ## [Unreleased]
 
+### Fixed
+
+- Stopping no longer flickers: the sentence being heard turns into its caption in the same row
+  (it was one row leaving and another arriving, which moved the list), and on the Mac the
+  listening opens at once instead of fading over from the session, which showed both copies.
+
 ## [0.2.3] - 2026-12-15
 
 ### Added
