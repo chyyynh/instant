@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-15
+
 ### Changed
 
 - The Mac sidebar is quieter: the listening shown sits on a soft capsule instead of a block of
@@ -209,7 +211,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/chyyynh/instant/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/chyyynh/instant/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/chyyynh/instant/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/chyyynh/instant/compare/v0.2.2...v0.2.3
