@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.7</title>
-      <pubDate>Tue, 15 Dec 2026 13:12:16 GMT</pubDate>
-      <sparkle:version>23</sparkle:version>
-      <sparkle:shortVersionString>0.2.7</sparkle:shortVersionString>
+      <title>Instant 0.2.8</title>
+      <pubDate>Tue, 15 Dec 2026 14:34:56 GMT</pubDate>
+      <sparkle:version>25</sparkle:version>
+      <sparkle:shortVersionString>0.2.8</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Removed</h3><ul><li>Cloud recognition with your own Soniox or ElevenLabs key, and Settings › 服務 with it: Instant recognizes on this device only, and no longer keeps anything in the keychain, so it never asks for the keychain password. A key saved before stays in the keychain, unused; Keychain Access can delete it (it's under io.github.chyyynh.instant). Cloud recognition is to come back as part of a plan of Instant's own.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.7/Instant-0.2.7.dmg" type="application/octet-stream" sparkle:edSignature="XBtUcWLX6P1CRVxoHSneNjwnNa/n81e49feKmCfATtmv64biWRUTXIqUv4OqZSEIp8WNYHgwkV02vnlVqf5uCw==" length="15254613" />
+      <description><![CDATA[<h3>Added</h3><ul><li>Cloud recognition (Settings › 雲端), in testing: a code turns it on for this device, with so many hours a month. It recognizes with Soniox (stt-rt-v6), which is more accurate and translates as it recognizes; while it's on, audio is uploaded to Soniox as you listen. Off, or without a code, everything stays on the device as before. Instant's cloud (cloud/, at api.instantcaptions.app) keeps an account with no name or email and counts its hours; it gives the app short-lived Soniox keys, so no audio passes through it.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.8/Instant-0.2.8.dmg" type="application/octet-stream" sparkle:edSignature="zITHOuOugiA4QOIaELZvG3P0t+LThC7LHHLtutRZ5OpaLKme6BmMJCKKX3YN57xCdIo4MVUlTQThd2nGmeSXDw==" length="15680004" />
     </item>
   </channel>
 </rss>
