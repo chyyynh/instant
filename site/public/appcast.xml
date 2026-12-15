@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.5</title>
-      <pubDate>Tue, 15 Dec 2026 03:36:53 GMT</pubDate>
-      <sparkle:version>19</sparkle:version>
-      <sparkle:shortVersionString>0.2.5</sparkle:shortVersionString>
+      <title>Instant 0.2.6</title>
+      <pubDate>Tue, 15 Dec 2026 03:42:53 GMT</pubDate>
+      <sparkle:version>21</sparkle:version>
+      <sparkle:shortVersionString>0.2.6</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Fixed</h3><ul><li>Opening a Japanese listening the first time no longer holds the window up for most of a second: the furigana font ships unpacked (TTF), where CoreText unpacked it again for each weight.</li><li>Choosing another listening in the sidebar is quicker on the Mac: the screen stays and only what differs is redrawn, and the recording is prepared when it's played, not when it's opened.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.5/Instant-0.2.5.dmg" type="application/octet-stream" sparkle:edSignature="nZVRmH8SyK1mJaErR99zzXE0DAv6fEC0E4jS5CeUDWpumlv61VGsnoAGQZt7gOEOJDiw3V7RQ7p4fatYJvneCA==" length="15638351" />
+      <description><![CDATA[<h3>Changed</h3><ul><li>The Mac sidebar is quieter: the listening shown sits on a soft capsule instead of a block of accent color, rows under the pointer lighten, and the source icons are tinted rather than solid tiles, with the day headings and durations stepped back.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.6/Instant-0.2.6.dmg" type="application/octet-stream" sparkle:edSignature="t2Wn1CVre/ZYTy/z5r+fXsa3W4arifO8hbJnj0jLXK/4HEU2UR261tjviOJCf1SG9HvYX4U2F00DeuYfOgjEBw==" length="15263038" />
     </item>
   </channel>
 </rss>
