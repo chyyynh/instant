@@ -89,7 +89,7 @@ def main(langs):
     simctl("status_bar", SIM, "override", "--time", "9:41", "--batteryState", "charged", "--batteryLevel", "100",
            "--cellularBars", "4", "--wifiBars", "3")
     work = pathlib.Path(tempfile.mkdtemp())
-    # Thirty seconds of silence, for the listening played back.
+    # Silence as long as the listening, for it to play back.
     silence = work / "audio.m4a"
     run("afconvert", "-f", "m4af", "-d", "aac", str(make_silence(work)), str(silence))
     for lang in langs:
@@ -129,9 +129,9 @@ def main(langs):
 
 
 def make_silence(work):
-    """A 30-second silent AIFF, written by hand (16-bit mono, 16 kHz)."""
+    """A 22-second silent AIFF (the listening's length), written by hand (16-bit mono, 16 kHz)."""
     import struct
-    rate, seconds = 16000, 30
+    rate, seconds = 16000, 22
     frames = rate * seconds
     data = b"\0\0" * frames
 
