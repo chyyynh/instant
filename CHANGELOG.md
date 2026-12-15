@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.14] - 2026-12-16
+
 ### Added
 
 - iPhone: 聽完再辨識一次 (Settings), as on the Mac: the recording is recognized again on the
@@ -333,7 +335,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.13...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.14...HEAD
+[0.2.14]: https://github.com/chyyynh/instant/compare/v0.2.13...v0.2.14
 [0.2.13]: https://github.com/chyyynh/instant/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/chyyynh/instant/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/chyyynh/instant/compare/v0.2.10...v0.2.11
