@@ -6,8 +6,9 @@
 #
 # Needs, once:
 #   - The app in App Store Connect with bundle ID app.instantcaptions.instant.
-#   - The team's Apple ID signed in under Xcode › Settings › Accounts. Signing is automatic: Xcode
-#     makes the distribution certificate and App Store profile it needs.
+#   - An App Store Connect API key (see script/asc-key.zsh), or else the team's Apple ID signed in
+#     under Xcode › Settings › Accounts. Signing is automatic: Xcode makes the distribution
+#     certificate and App Store profile it needs.
 # The build shows in App Store Connect › TestFlight after Apple processes it (minutes).
 set -euo pipefail
 cd "${0:A:h}/.."
@@ -16,6 +17,7 @@ bump=true
 [[ ${1:-} == --no-bump ]] && bump=false
 team=$(sed -nE 's/^ *DEVELOPMENT_TEAM: *"?([A-Z0-9]+)"?$/\1/p' project.yml | head -1)
 work=build/testflight.noindex
+source script/asc-key.zsh
 
 step() { print -P "%B==> $1%b" }
 
@@ -32,7 +34,7 @@ mkdir -p $work
 step "Archiving Instant $version ($build) for iOS"
 xcodebuild archive -project Instant.xcodeproj -scheme Instant -configuration Release \
   -destination 'generic/platform=iOS' -archivePath $work/Instant.xcarchive \
-  -derivedDataPath $work/dd -allowProvisioningUpdates -quiet
+  -derivedDataPath $work/dd -allowProvisioningUpdates $asc_auth -quiet
 
 cat > $work/ExportOptions.plist <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -51,7 +53,7 @@ PLIST
 
 step "Uploading to App Store Connect"
 xcodebuild -exportArchive -archivePath $work/Instant.xcarchive -exportOptionsPlist $work/ExportOptions.plist \
-  -exportPath $work/export -allowProvisioningUpdates
+  -exportPath $work/export -allowProvisioningUpdates $asc_auth
 
 step "Uploaded $version ($build). It shows in App Store Connect › TestFlight once processed."
 if $bump; then echo "Commit the build number: git commit -am 'Build $build'"; fi

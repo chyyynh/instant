@@ -14,7 +14,8 @@
 #
 # Needs, once per Mac:
 #   - A "Developer ID Application" certificate: Xcode › Settings › Accounts › Manage Certificates › +
-#   - Notary credentials in the keychain, saved under the profile name "instant":
+#   - An App Store Connect API key (see script/asc-key.zsh), which notarizes without an Apple ID
+#     session to expire. Or else notary credentials in the keychain, under the profile "instant":
 #       xcrun notarytool store-credentials instant --apple-id <Apple ID> --team-id <team>
 #     (it asks for an app-specific password from account.apple.com). NOTARY_PROFILE overrides the name.
 #   - The Sparkle signing key in the keychain, made once with generate_keys (its public half is
@@ -26,6 +27,10 @@ cd "${0:A:h}/.."
 publish=false
 [[ ${1:-} == --publish ]] && publish=true
 profile=${NOTARY_PROFILE:-instant}
+source script/asc-key.zsh
+# How notarytool signs in: the API key, or the keychain profile.
+notary=($asc_notary)
+(( ${#notary} )) || notary=(--keychain-profile "$profile")
 version=$(./script/version.sh | cut -d' ' -f1)
 # The app's team; every target in project.yml uses the same one.
 team=$(sed -nE 's/^ *DEVELOPMENT_TEAM: *"?([A-Z0-9]+)"?$/\1/p' project.yml | head -1)
@@ -75,8 +80,8 @@ fi
 step "Checking Instant $version (team $team)"
 identity=$(security find-identity -v -p codesigning | grep "Developer ID Application" | grep "($team)" | head -1 | awk '{print $2}' || true)
 [[ -n $identity ]] || fail "no Developer ID Application certificate for team $team. Create one in Xcode › Settings › Accounts › Manage Certificates."
-xcrun notarytool history --keychain-profile "$profile" >/dev/null 2>&1 \
-  || fail "no notary credentials under profile '$profile'. Run: xcrun notarytool store-credentials $profile --apple-id <Apple ID> --team-id $team"
+xcrun notarytool history $notary >/dev/null 2>&1 \
+  || fail "notarytool can't sign in. Set up an API key (script/asc-key.zsh), or run: xcrun notarytool store-credentials $profile --apple-id <Apple ID> --team-id $team"
 grep -q "^## \[$version\]" CHANGELOG.md || fail "CHANGELOG.md has no '## [$version]' section."
 [[ -x $sparkle/sign_update ]] || xcodebuild -resolvePackageDependencies -project Instant.xcodeproj -scheme Instant \
   -clonedSourcePackagesDirPath $packages -quiet
@@ -96,7 +101,7 @@ step "Archiving"
 xcodegen generate --quiet >/dev/null
 xcodebuild archive -project Instant.xcodeproj -scheme Instant -configuration Release \
   -destination 'generic/platform=macOS' -archivePath $work/Instant.xcarchive \
-  -clonedSourcePackagesDirPath $packages -allowProvisioningUpdates -quiet
+  -clonedSourcePackagesDirPath $packages -allowProvisioningUpdates $asc_auth -quiet
 
 step "Exporting with Developer ID"
 cat > $work/ExportOptions.plist <<EOF
@@ -106,12 +111,15 @@ cat > $work/ExportOptions.plist <<EOF
 <dict>
 	<key>method</key><string>developer-id</string>
 	<key>teamID</key><string>$team</string>
-	<key>signingStyle</key><string>automatic</string>
+	<!-- With the Developer ID certificate in the keychain, by hand: automatic signing would ask
+	     Apple, as the Apple ID signed in to Xcode, whose session expires. -->
+	<key>signingStyle</key><string>manual</string>
+	<key>signingCertificate</key><string>Developer ID Application</string>
 </dict>
 </plist>
 EOF
 xcodebuild -exportArchive -archivePath $work/Instant.xcarchive -exportPath $work/export \
-  -exportOptionsPlist $work/ExportOptions.plist -allowProvisioningUpdates -quiet
+  -exportOptionsPlist $work/ExportOptions.plist -quiet
 app=$work/export/Instant.app
 codesign --verify --deep --strict "$app"
 # Every framework it links from @rpath must be found inside the app, or it won't launch.
@@ -132,7 +140,7 @@ hdiutil create -quiet -volname "Instant $version" -srcfolder $work/dmg -fs HFS+ 
 codesign --sign "$identity" --timestamp "$dmg"
 
 step "Notarizing (usually a few minutes)"
-xcrun notarytool submit "$dmg" --keychain-profile "$profile" --wait
+xcrun notarytool submit "$dmg" $notary --wait
 xcrun stapler staple -q "$dmg"
 spctl --assess --type open --context context:primary-signature "$dmg" || fail "Gatekeeper rejects the disk image."
 
