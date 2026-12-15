@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.9</title>
-      <pubDate>Tue, 15 Dec 2026 14:58:05 GMT</pubDate>
-      <sparkle:version>27</sparkle:version>
-      <sparkle:shortVersionString>0.2.9</sparkle:shortVersionString>
+      <title>Instant 0.2.10</title>
+      <pubDate>Tue, 15 Dec 2026 15:12:29 GMT</pubDate>
+      <sparkle:version>28</sparkle:version>
+      <sparkle:shortVersionString>0.2.10</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Added</h3><ul><li>iPhone: Sign in with Apple, in Settings › 雲端 › 帳號, makes the cloud account yours rather than the device's: a plan from a code moves to it, and it's the same account wherever you sign in. Instant asks Apple for no name or email, only its id for you. Sign out and Delete Account are there too. The Mac download can't sign in yet: Apple allows Sign in with Apple only in apps from the App Store, so there it will go through the browser.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.9/Instant-0.2.9.dmg" type="application/octet-stream" sparkle:edSignature="bjk+JY0YBuVGnWRcGO4U3l9nkAUM6P7uZGUWCUFpixmk68rWn77UKnrpex7NrhAxYDx7h1kFDr8CCWUFAxFGBA==" length="15657972" />
+      <description><![CDATA[<h3>Added</h3><ul><li>Mac: Sign in with Apple, in Settings › 雲端 › 帳號. It opens Apple's web page in the system's sign-in window (Apple allows the built-in way only in apps from the App Store) and ends up in the same account as on the iPhone: one plan and one month's hours for both. A plan from a code on this Mac moves to the account. As on the iPhone, Instant gets only Apple's id for you.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.10/Instant-0.2.10.dmg" type="application/octet-stream" sparkle:edSignature="kjwsjbiXh3v2b+bDrfPaaXKman8CPsQGzOYRPqDF3gOfEJPLNUgsboRjd7OjgPdu7rxi4HQbpirv9TNK31qRCg==" length="15696819" />
     </item>
   </channel>
 </rss>
