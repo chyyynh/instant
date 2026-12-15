@@ -58,8 +58,9 @@ struct MacWindow: View {
             if let listening = library.listening(id) {
                 // The one just heard opens as it was while listening, so stopping changes only
                 // the controls.
+                // One screen for every listening, not one each: choosing another redraws only
+                // what differs, which keeps the sidebar quick.
                 SavedScreen(listening: listening, justHeard: id == library.currentID && !session.captions.isEmpty)
-                    .id(id)
                     .transition(.opacity)
             } else {
                 ContentUnavailableView("找不到這則紀錄", systemImage: "questionmark.text.page")

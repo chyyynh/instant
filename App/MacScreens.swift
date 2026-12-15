@@ -124,7 +124,7 @@ struct SavedScreen: View {
     var body: some View {
         CaptionsView(captions: listening.captions.map(CaptionsView.Item.init), live: false, player: player,
                      languageCode: listening.languageCode, justHeard: justHeard,
-                     floatingInset: ListeningCapsule.inset)
+                     floatingInset: ListeningCapsule.inset, listeningID: listening.id)
             .overlay(alignment: .bottom) { ListeningCapsule(subject: .saved(listening, player)) }
             .cardHeader(listening.title, subtitle: Text(subtitle)) {
                 Menu {
@@ -146,14 +146,30 @@ struct SavedScreen: View {
                 .menuIndicator(.hidden)
                 WindowButtons()
             }
-            .onAppear {
-                if listening.hasAudio { player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }) }
+            // The screen stays as another listening is chosen, so only what differs is redrawn:
+            // its recording is loaded in place of the last one's.
+            .onChange(of: Recording(listening), initial: true) {
+                player?.stop()
+                player = listening.hasAudio ? Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }) : nil
                 ui.player = player
             }
             .onDisappear {
                 player?.stop()
                 if ui.player === player { ui.player = nil }
             }
+    }
+
+    /// What its player plays: a listening continued has a longer recording.
+    private struct Recording: Equatable {
+        let id: SavedListening.ID
+        let hasAudio: Bool
+        let duration: TimeInterval
+
+        init(_ listening: SavedListening) {
+            id = listening.id
+            hasAudio = listening.hasAudio
+            duration = listening.duration
+        }
     }
 
     /// "12月14日 15:41 · 麥克風 · 0:22"

@@ -354,7 +354,7 @@ final class Player {
         self.sentences = sentences
         audio = try? AVAudioPlayer(contentsOf: url)
         audio?.enableRate = true
-        audio?.prepareToPlay()
+        // Not prepared here (play() does it): opening a listening stays quick.
         duration = audio?.duration ?? 0
     }
 

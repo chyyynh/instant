@@ -28,6 +28,7 @@ import ScreenCaptureKit
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
 ///   would, without moving it. INSTANT_WINDOW_SIZE=<w>x<h> and INSTANT_OVERLAY_SIZE=<w>x<h> size the
 ///   main window and the floating captions, without saving those frames.
+/// - INSTANT_CYCLE_SELECTION=<s> opens the listenings one after another, every <s> seconds.
 /// - INSTANT_CONTINUE_AT=<s> then listens on into that listening (接著錄), playing INSTANT_DEMO_AUDIO
 ///   from INSTANT_CONTINUE_START=<s>, and INSTANT_CONTINUE_STOP_AT=<s> stops again.
 /// - INSTANT_DEMO_STOP_AT=<s> stops listening that long after launch; then INSTANT_PLAY_AT=<s> plays
@@ -147,6 +148,28 @@ enum DevAutomation {
                 await session.stop()
                 while session.status.isActive || ui.player == nil { try? await Task.sleep(for: .milliseconds(100)) }
                 if let playAt = env["INSTANT_PLAY_AT"].flatMap(Double.init) { ui.player?.play(from: playAt) }
+            }
+        }
+        if let interval = env["INSTANT_CYCLE_SELECTION"].flatMap(Double.init) {
+            // Clicks through the listenings, as in the sidebar, to profile opening them; each
+            // switch traces how long the main actor was held up.
+            Task {
+                try? await Task.sleep(for: .seconds(env["INSTANT_CYCLE_AFTER"].flatMap(Double.init) ?? 2))
+                Trace.shared.begin()
+                var index = 0
+                while !Task.isCancelled {
+                    let ids = library.listenings.filter { $0.languageCode == session.sourceLanguageCode }.map(\.id)
+                    guard !ids.isEmpty else { return }
+                    let id = ids[index % ids.count]
+                    let start = ContinuousClock.now
+                    ui.selection = .listening(id)
+                    await Task.yield()
+                    try? await Task.sleep(for: .milliseconds(1))
+                    Trace.shared.event("ui.switch", ["ms": Int((ContinuousClock.now - start) / .milliseconds(1)),
+                                                     "captions": library.listening(id)?.captions.count ?? 0])
+                    index += 1
+                    try? await Task.sleep(for: .seconds(interval))
+                }
             }
         }
         if let continueAt = env["INSTANT_CONTINUE_AT"].flatMap(Double.init), let audio = env["INSTANT_DEMO_AUDIO"] {

@@ -7,6 +7,13 @@ saved data.
 
 ## [Unreleased]
 
+### Fixed
+
+- Opening a Japanese listening the first time no longer holds the window up for most of a
+  second: the furigana font ships unpacked (TTF), where CoreText unpacked it again for each weight.
+- Choosing another listening in the sidebar is quicker on the Mac: the screen stays and only what
+  differs is redrawn, and the recording is prepared when it's played, not when it's opened.
+
 ## [0.2.4] - 2026-12-15
 
 ### Fixed

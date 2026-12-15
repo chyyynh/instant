@@ -34,6 +34,9 @@ struct CaptionsView: View {
     var showsPending = false
     /// Room kept at the bottom for controls floating over the captions, which fade out under them.
     var floatingInset: CGFloat = 0
+    /// Which listening these are. The view stays as another is shown (rebuilding it each time made
+    /// the sidebar slow); a new one opens at its start, or its end if just heard.
+    var listeningID: SavedListening.ID?
     @Environment(LiveSession.self) private var session
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.showOriginal) private var showOriginal = true
@@ -199,6 +202,11 @@ struct CaptionsView: View {
         .scrollEdgeEffectStyle(.soft, for: .vertical)
         .scrollEdgeEffectHidden(compact, for: .vertical)
         #endif
+        .onChange(of: listeningID) {
+            hovered = nil
+            following = true
+            position.scrollTo(edge: atEnd ? .bottom : .top)
+        }
         .onScrollPhaseChange { _, phase in
             readerScrolling = phase == .interacting || phase == .decelerating
         }
