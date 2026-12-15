@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.4</title>
-      <pubDate>Tue, 15 Dec 2026 03:16:50 GMT</pubDate>
-      <sparkle:version>17</sparkle:version>
-      <sparkle:shortVersionString>0.2.4</sparkle:shortVersionString>
+      <title>Instant 0.2.5</title>
+      <pubDate>Tue, 15 Dec 2026 03:36:53 GMT</pubDate>
+      <sparkle:version>19</sparkle:version>
+      <sparkle:shortVersionString>0.2.5</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Fixed</h3><ul><li>Stopping no longer flickers: the sentence being heard turns into its caption in the same row (it was one row leaving and another arriving, which moved the list), and on the Mac the listening opens at once instead of fading over from the session, which showed both copies.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.4/Instant-0.2.4.dmg" type="application/octet-stream" sparkle:edSignature="+4ywNYj71x0JKTEdivZBTJMG9jmBV5cah8fBGryxQWi91+9sZlfJ1HZh/LBhMGSnZ9RYmio0QuADrh+wobi8BA==" length="12412411" />
+      <description><![CDATA[<h3>Fixed</h3><ul><li>Opening a Japanese listening the first time no longer holds the window up for most of a second: the furigana font ships unpacked (TTF), where CoreText unpacked it again for each weight.</li><li>Choosing another listening in the sidebar is quicker on the Mac: the screen stays and only what differs is redrawn, and the recording is prepared when it's played, not when it's opened.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.5/Instant-0.2.5.dmg" type="application/octet-stream" sparkle:edSignature="nZVRmH8SyK1mJaErR99zzXE0DAv6fEC0E4jS5CeUDWpumlv61VGsnoAGQZt7gOEOJDiw3V7RQ7p4fatYJvneCA==" length="15638351" />
     </item>
   </channel>
 </rss>
