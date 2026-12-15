@@ -65,28 +65,29 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
    with speech bubbles in many languages stuck around them. One column below 62em. */
 .hero { position: relative; overflow: clip; padding-block: clamp(2rem, 1rem + 2.5vw, 3.5rem) clamp(2rem, 1rem + 3vw, 4rem);
   background: radial-gradient(circle at 1px 1px, rgb(30 20 10 / 0.09) 1px, transparent 0) 0 0 / 24px 24px, var(--paper); }
-.hero-grid { position: relative; width: min(100% - 3rem, 86rem); display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.5fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+.hero-grid { position: relative; width: min(100% - 3rem, 72rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
 .hero-text { position: relative; z-index: 1; }
-.hero h1 { font-size: clamp(2.8rem, 1rem + 4vw, 4.8rem); line-height: 1.14; margin: 0 0 1.2rem; }
+.hero h1 { font-size: clamp(2.8rem, 1rem + 3.6vw, 4.4rem); line-height: 1.14; margin: 0 0 1.2rem; }
 /* Longer headlines than the Chinese one: a size down. */
-.hero h1:is(:lang(en), :lang(ja)) { font-size: clamp(2.4rem, 0.8rem + 3vw, 3.8rem); }
+.hero h1:is(:lang(en), :lang(ja)) { font-size: clamp(2.2rem, 0.6rem + 2.4vw, 2.9rem); }
 .lede { font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3rem); color: var(--muted); max-inline-size: 28em; margin: 0 0 2rem; font-weight: 500; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
 .kicker { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
 .kicker li { font-size: 0.8125rem; font-weight: 700; border-radius: 999px; padding: 0.2rem 0.8rem; background: var(--card); box-shadow: var(--soft); color: var(--muted); }
 
-.devices { position: relative; padding-inline-end: clamp(2.5rem, 7%, 5rem); padding-block-end: 2rem; }
-.devices .mac img { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 1.75rem 2.5rem rgb(30 20 10 / 0.28)); }
-.devices .iphone { position: absolute; inset-inline-end: 0; inset-block-end: 0; inline-size: clamp(6rem, 25%, 12rem); }
+/* The iPhone in front of the Mac's lower right corner, clear of its player. */
+.devices { position: relative; padding-inline-end: 13%; padding-block-end: 2.5rem; }
+.devices .mac img { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 1rem 2rem rgb(30 20 10 / 0.22)); }
+.devices .iphone { position: absolute; inset-inline-end: 0; inset-block-end: 0; inline-size: 22%; }
 
-/* Speech bubbles and stickers at the product's edges, placed on the hero's grid (the product is its right 63%). */
+/* Speech bubbles and stickers at the product's edges, off its windows' controls; placed on the product. */
 .bubbles { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .bubble { position: absolute; font-weight: 800; font-size: clamp(0.9rem, 0.75rem + 0.45vw, 1.15rem); padding: 0.45em 0.95em; border-radius: 1.2em; filter: var(--die); rotate: var(--r); }
 .bubble::after { content: ""; position: absolute; inset-block-end: -0.42em; inset-inline-start: 1.1em; inline-size: 0.9em; block-size: 0.9em; background: inherit; rotate: 45deg; border-radius: 0 0 0.2em 0; }
-.bubble.b1 { --r: -7deg; inset-block-start: -1%; inset-inline-start: 34%; background: var(--yellow); }
-.bubble.b2 { --r: 6deg; inset-block-start: -4%; inset-inline-end: 14%; background: var(--sky); }
-.bubble.b3 { --r: 5deg; inset-block-end: 3%; inset-inline-start: 33%; background: var(--pink); }
-.emo.e2 { --r: 10deg; inset-block-start: 5%; inset-inline-end: 0; font-size: clamp(2rem, 1.5rem + 1.5vw, 3rem); }
+.bubble.b1 { --r: -7deg; inset-block-start: -13%; inset-inline-start: -3%; background: var(--yellow); }
+.bubble.b2 { --r: 6deg; inset-block-start: -13%; inset-inline-end: 30%; background: var(--sky); }
+.bubble.b3 { --r: 5deg; inset-block-end: 1%; inset-inline-start: -8%; background: var(--pink); }
+.emo.e2 { --r: 10deg; inset-block-start: -6%; inset-inline-end: 3%; font-size: clamp(2rem, 1.5rem + 1.5vw, 3rem); }
 @media (prefers-reduced-motion: no-preference) {
   .bubble, .emo { animation: bob 4s ease-in-out infinite alternate; }
   .b2, .e2 { animation-delay: -1s; } .b3 { animation-delay: -2s; }
@@ -101,8 +102,8 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
   .lede { margin-inline: auto; }
   .devices { max-inline-size: 44rem; margin-inline: auto; inline-size: 100%; }
   .bubble.b3, .emo { display: none; }
-  .bubble.b1 { inset-block-start: -2.4rem; inset-inline-start: 0; }
-  .bubble.b2 { inset-block-start: -2.4rem; inset-inline-end: 0; }
+  .bubble.b1 { inset-block-start: -2.2rem; inset-inline-start: 0; }
+  .bubble.b2 { inset-block-start: -2.2rem; inset-inline-end: 12%; }
 }
 
 /* ---------- Sections ---------- */
@@ -456,10 +457,10 @@ footer a { color: var(--muted); }
 .doodle { position: absolute; display: block; pointer-events: none; }
 .doodle svg { display: block; inline-size: 100%; block-size: auto; }
 .spark { fill: var(--c, var(--yellow)); filter: var(--die); inline-size: var(--s, 2.2rem); }
-.spark.s1 { --c: var(--yellow); --s: 2.2rem; inset-block-start: 2%; inset-inline-start: 29%; rotate: 12deg; }
-.spark.s3 { --c: var(--sky); --s: 1.6rem; inset-block-end: 14%; inset-inline-start: 31%; rotate: -10deg; }
-.arrow { inline-size: 2.8rem; color: var(--ink); inset-block-end: -3%; inset-inline-start: 24.5%; rotate: -100deg; opacity: 0.85; }
-.note { inset-block-end: -1%; inset-inline-start: 14%; font-weight: 800; font-size: 0.875rem; background: var(--card); padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 8deg; }
+.spark.s1 { --c: var(--yellow); --s: 2rem; inset-block-start: -11%; inset-inline-start: 20%; rotate: 12deg; }
+.spark.s3 { --c: var(--sky); --s: 1.5rem; inset-block-end: 16%; inset-inline-start: -5%; rotate: -10deg; }
+/* A label on the iPhone, above its corner. */
+.note { inset-block-start: 18%; inset-inline-end: 3%; font-weight: 800; font-size: 0.875rem; background: var(--card); padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 8deg; }
 @media (prefers-reduced-motion: no-preference) {
   .spark { animation: twinkle 2.4s ease-in-out infinite; }
   .spark.d2 { animation-delay: -0.8s; } .spark.s3, .spark.d3 { animation-delay: -1.6s; }
