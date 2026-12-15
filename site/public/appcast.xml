@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.11</title>
-      <pubDate>Tue, 15 Dec 2026 15:35:54 GMT</pubDate>
-      <sparkle:version>30</sparkle:version>
-      <sparkle:shortVersionString>0.2.11</sparkle:shortVersionString>
+      <title>Instant 0.2.12</title>
+      <pubDate>Tue, 15 Dec 2026 16:39:51 GMT</pubDate>
+      <sparkle:version>32</sparkle:version>
+      <sparkle:shortVersionString>0.2.12</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Added</h3><ul><li>Sign in with Google, on Mac and iPhone, next to Sign in with Apple in Settings › 雲端 › 帳號. It opens Google's page in the system's sign-in window, and Instant asks only for Google's id for you: no name, email or picture. An Apple account and a Google account are two accounts, so sign in the same way on each device to share a plan.</li><li>A privacy policy, at instantcaptions.app/privacy (Chinese) and /en/privacy (English).</li></ul><h3>Changed</h3><ul><li>The cloud no longer keeps which app version and system a session was signed in from.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.11/Instant-0.2.11.dmg" type="application/octet-stream" sparkle:edSignature="SK25CGw7D4nAJju3KiP8LVg2EsF4Zx0MRsWQIRdpoFtqL77g8SopX6MWOfqFPrfNU7djWxfHpuZOvEfvdVXuDg==" length="15731258" />
+      <description><![CDATA[<h3>Added</h3><ul><li>Playback lights up the words as they're said: in the sentence being played, the original text up to the word at the playhead is at full strength and the rest fainter. For listenings heard from this version on; a sentence whose word times aren't known is marked as a whole, as before.</li><li>Listenings keep when each word was said, in <code>words.json</code> beside <code>listening.json</code>: one list a caption, each word as <code>["word", start, end]</code> in seconds.</li></ul><h3>Changed</h3><ul><li>A caption shown before its sentence was final (most are) now takes the exact times once the recognizer's final result arrives, so playing a sentence starts and ends closer to it. Until now it kept the estimate, good to about a second.</li><li>The sentence cutter also takes a silence between two words as a pause, for recognizers that time the sound alone; Apple's, whose times run on through silences, is cut as before.</li><li>Tests for how speech is cut into sentences and for the transcript (<code>swift test</code> in Packages/InstantCore).</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.12/Instant-0.2.12.dmg" type="application/octet-stream" sparkle:edSignature="prxJu1mpcKnU2nn+dtpkyBorYifjeKxmgBOoxKztC2cXdOaujxQjhaKyr3VWD9lKGqwsY0H3PJlTnenzUBV+Dw==" length="15774099" />
     </item>
   </channel>
 </rss>
