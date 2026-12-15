@@ -7,6 +7,18 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- Sign in with Google, on Mac and iPhone, next to Sign in with Apple in Settings › 雲端 › 帳號.
+  It opens Google's page in the system's sign-in window, and Instant asks only for Google's id
+  for you: no name, email or picture. An Apple account and a Google account are two accounts,
+  so sign in the same way on each device to share a plan.
+- A privacy policy, at instantcaptions.app/privacy (Chinese) and /en/privacy (English).
+
+### Changed
+
+- The cloud no longer keeps which app version and system a session was signed in from.
+
 ## [0.2.10] - 2026-12-16
 
 ### Added

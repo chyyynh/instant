@@ -9,7 +9,10 @@
   "workers_dev": false,
   "preview_urls": false,
   "d1_databases": [{ "binding": "DB", "database_name": "instant", "database_id": "39e36bd6-cc5f-411c-b926-50acbb0a884e", "migrations_dir": "migrations" }],
-  // Redeeming, by address: 10 tries a minute.
+  // Google's OAuth client for signing in on the web (project "Instant"). An id, not a secret:
+  // sign-in is by identity token, so the client's secret is never used.
+  "vars": { "GOOGLE_CLIENT_ID": "411779386236-2gr2i2fdid4aum7td5027dh5tqgf6mie.apps.googleusercontent.com" },
+  // Redeeming and starting a sign-in, by address: 10 tries a minute.
   "ratelimits": [{ "name": "REDEEM_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
   // Reads Soniox's usage logs, so use is counted even when no one asks.
   "triggers": { "crons": ["*/30 * * * *"] },

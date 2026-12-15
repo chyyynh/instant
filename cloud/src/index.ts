@@ -153,9 +153,10 @@ async function signInWithApple(request: Request, env: Env, auth: Auth): Promise<
   const body = await request.json<{ identityToken?: unknown; nonce?: unknown }>().catch(() => null);
   if (typeof body?.identityToken !== "string" || typeof body.nonce !== "string") throw new Failure("bad_request", 400);
   // With a device's session in the request, what the device had moves to the account (auth.ts).
+  // Only that of the request's headers: a session is kept without what device it's on.
   const signedIn = await auth.api.signInSocial({
     body: { provider: "apple", idToken: { token: body.identityToken, nonce: body.nonce } },
-    headers: request.headers,
+    headers: new Headers({ authorization: request.headers.get("authorization") ?? "" }),
   }).catch((error) => {
     console.error("apple sign-in", error);
     throw new Failure("apple", 401);

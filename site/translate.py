@@ -286,6 +286,8 @@ def common(t):
         ('<p class="fineprint">免費、開源。<a href="https://github.com/chyyynh/instant/releases">版本紀錄</a></p>', f'<p class="fineprint">{t["fine"]} <a href="https://github.com/chyyynh/instant/releases">{t["releases"]}</a></p>'),
         ('/CHANGELOG.md">更新紀錄</a>', f'/CHANGELOG.md">{t["changelog"]}</a>'),
         ('/issues">回報問題</a>', f'/issues">{t["issues"]}</a>'),
+        # The policy is in Chinese and English.
+        ('<a href="/privacy/">隱私權政策</a>', f'<a href="/en/privacy/">{t["policy"]}</a>'),
     ]
 
 
@@ -345,7 +347,7 @@ EN = dict(
     dl_h2="Next time you can’t follow,<br>open Instant.",
     dl_mac="macOS 26 or later. Notarized by Apple: download and go.",
     dl_iphone="iOS 26 or later. In TestFlight testing now; the link goes here when public testing opens.",
-    soon="TestFlight soon", fine="Free and open source.", releases="Releases", changelog="Changelog", issues="Report an issue",
+    soon="TestFlight soon", fine="Free and open source.", releases="Releases", changelog="Changelog", issues="Report an issue", policy="Privacy",
 )
 EN_PAIRS = common(EN) + [
     ('<span class="bubble b2" lang="en">Wait, what?</span>', '<span class="bubble b2" lang="zh-Hant">真的假的？</span>'),
@@ -432,7 +434,7 @@ JA = dict(
     dl_h2="次に聞き取れなかったら、<br>Instantを開こう。",
     dl_mac="macOS 26以降。Appleの公証済みで、ダウンロードしてすぐ使えます。",
     dl_iphone="iOS 26以降。現在TestFlightでテスト中です。パブリックテストが始まったら、ここにリンクを掲載します。",
-    soon="TestFlight 近日公開", fine="無料・オープンソース。", releases="リリース履歴", changelog="更新履歴", issues="問題を報告",
+    soon="TestFlight 近日公開", fine="無料・オープンソース。", releases="リリース履歴", changelog="更新履歴", issues="問題を報告", policy="プライバシーポリシー（英語）",
 )
 JA_PAIRS = common(JA) + [
     ('<span class="bubble b3" lang="ja">マジで？</span>', '<span class="bubble b3" lang="zh-Hant">真的假的？</span>'),
@@ -519,7 +521,7 @@ KO = dict(
     dl_h2="다음에 못 알아들을 땐,<br>Instant를 여세요.",
     dl_mac="macOS 26 이상. Apple 공증을 받아 다운로드하면 바로 쓸 수 있어요.",
     dl_iphone="iOS 26 이상. 지금 TestFlight에서 테스트 중이며, 공개 테스트가 열리면 여기에 링크를 올릴게요.",
-    soon="TestFlight 곧 공개", fine="무료 오픈소스.", releases="릴리스 기록", changelog="변경 기록", issues="문제 신고",
+    soon="TestFlight 곧 공개", fine="무료 오픈소스.", releases="릴리스 기록", changelog="변경 기록", issues="문제 신고", policy="개인정보 처리방침(영어)",
 )
 KO_PAIRS = common(KO) + [
     ('<span class="bubble b1" lang="ko">안녕하세요!</span>', '<span class="bubble b1" lang="zh-Hant">你好！</span>'),

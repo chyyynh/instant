@@ -6,13 +6,15 @@ import Security
 import SwiftUI
 
 /// The account with Instant's cloud (cloud/ in this repository), for cloud recognition.
-/// Redeeming a code makes this device one, with no name or email; signing in with Apple makes it
-/// the person's, the same on their Mac and iPhone, with only Apple's id for them. Either way
-/// the app holds a session token, in the keychain, and without one never talks to the cloud.
+/// Redeeming a code makes this device one, with no name or email; signing in with Apple or
+/// Google makes it the person's, the same on their Mac and iPhone, with only the provider's id
+/// for them. Either way the app holds a session token, in the keychain, and without one never
+/// talks to the cloud.
 ///
 /// The iPhone signs in with the system's Sign in with Apple. The Mac can't: Apple allows that
 /// only in apps from the App Store, and this one is a download. It signs in on Apple's web page
-/// instead, in the system's sign-in window, and ends up with the same account.
+/// instead, in the system's sign-in window, and ends up with the same account. Google is on
+/// its web page everywhere. An Apple account and a Google account are two accounts.
 @MainActor
 @Observable
 final class CloudAccount {
@@ -66,8 +68,13 @@ final class CloudAccount {
         } catch {}
     }
 
-    /// Signed in with Apple: the account is the person's, not just this device's.
+    /// Signed in: the account is the person's, not just this device's.
     var isSignedIn: Bool { summary?.signedIn == true }
+
+    /// Who it's signed in with, in words.
+    var signedInWith: String {
+        summary?.provider == "google" ? String(localized: "已用 Google 登入") : String(localized: "已用 Apple 登入")
+    }
 
     func redeem(_ code: String) async {
         await change { try await self.api.redeem(code) }
@@ -150,8 +157,9 @@ final class CloudAccount {
 /// Instant's cloud, over HTTPS. Errors come as `KeyError`s, worded for the person.
 struct CloudAPI: Sendable {
     struct Summary: Codable, Equatable {
-        /// Signed in with Apple.
+        /// Signed in, and with whom ("apple", "google").
         var signedIn: Bool?
+        var provider: String?
         /// Nil: no plan (or it ended).
         var plan: String?
         /// Cloud recognition a month, and how much of it is used.
@@ -191,7 +199,7 @@ struct CloudAPI: Sendable {
     }
 
     /// Who an account can sign in with, on their web page.
-    enum Provider: String { case apple }
+    enum Provider: String { case apple, google }
 
     /// Where signing in on the web starts. `challenge` is the SHA-256 of the secret `signIn`
     /// then proves it has.
@@ -266,7 +274,8 @@ struct CloudAPI: Sendable {
         case "bad_code": String(localized: "兌換碼不正確。")
         case "code_used": String(localized: "這組兌換碼已經用完了。")
         case "too_many": String(localized: "試太多次了，請稍後再試。")
-        case "apple", "signin": String(localized: "無法用 Apple 登入，請再試一次。")
+        case "apple": String(localized: "無法用 Apple 登入，請再試一次。")
+        case "signin": String(localized: "登入沒有完成，請再試一次。")
         case "no_plan": String(localized: "這台裝置沒有雲端方案。請到設定輸入兌換碼，或關掉雲端辨識。")
         case "quota": String(localized: "這個月的雲端辨識時數用完了。請到設定關掉雲端辨識，改用裝置上辨識。")
         default: String(localized: "雲端辨識暫時無法使用，請稍後再試。")

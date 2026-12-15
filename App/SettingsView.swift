@@ -210,8 +210,8 @@ private struct RecordingToggle: View {
 }
 
 /// Cloud recognition: a code turns it on, and then it's a switch. Off, and without a plan,
-/// everything stays on the device. Signing in with Apple makes the plan the person's, on each
-/// of their devices.
+/// everything stays on the device. Signing in with Apple or Google makes the plan the person's,
+/// on each of their devices.
 private struct CloudSettings: View {
     @Environment(LiveSession.self) private var session
     @Environment(CloudAccount.self) private var cloud
@@ -266,7 +266,7 @@ private struct CloudSettings: View {
     @ViewBuilder private var account: some View {
         Section {
             if cloud.isSignedIn {
-                LabeledContent("帳號", value: String(localized: "已用 Apple 登入"))
+                LabeledContent("帳號", value: cloud.signedInWith)
                 Button("登出") {
                     Task {
                         await cloud.signOut()
@@ -286,29 +286,44 @@ private struct CloudSettings: View {
                         Text("帳號和它的方案會從你所有的裝置刪除，無法復原。")
                     }
             } else {
-                #if os(macOS)
-                // Apple's web page: the system's button is only for apps from the App Store.
-                Button {
-                    Task { await cloud.signIn(with: .apple, in: browser) }
-                } label: {
-                    Label("使用 Apple 登入", systemImage: "apple.logo")
+                VStack(spacing: 10) {
+                    #if os(macOS)
+                    // Apple's web page: the system's button is only for apps from the App Store.
+                    Button {
+                        Task { await cloud.signIn(with: .apple, in: browser) }
+                    } label: {
+                        Label("使用 Apple 登入", systemImage: "apple.logo")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundStyle(colorScheme == .dark ? .black : .white)
+                            .frame(maxWidth: 280, minHeight: 36, maxHeight: 36)
+                            .background(colorScheme == .dark ? .white : .black, in: .rect(cornerRadius: 6))
+                    }
+                    .buttonStyle(.plain)
+                    #else
+                    SignInWithAppleButton(.signIn, onRequest: cloud.prepare) { result in
+                        Task { await cloud.signIn(result) }
+                    }
+                    .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                    .frame(maxWidth: 280, minHeight: 36, maxHeight: 36)
+                    #endif
+                    // Google's button, as Google draws it: its mark in colour, on white or near-black.
+                    Button {
+                        Task { await cloud.signIn(with: .google, in: browser) }
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image("GoogleG").resizable().frame(width: 16, height: 16)
+                            Text("使用 Google 登入")
+                        }
                         .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(colorScheme == .dark ? .black : .white)
+                        .foregroundStyle(colorScheme == .dark ? Color(white: 0.89) : Color(white: 0.12))
                         .frame(maxWidth: 280, minHeight: 36, maxHeight: 36)
-                        .background(colorScheme == .dark ? .white : .black, in: .rect(cornerRadius: 6))
+                        .background(colorScheme == .dark ? Color(white: 0.075) : .white, in: .rect(cornerRadius: 6))
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(colorScheme == .dark ? Color(white: 0.56) : Color(white: 0.45), lineWidth: 1))
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 .frame(maxWidth: .infinity)
                 .disabled(cloud.busy)
-                #else
-                SignInWithAppleButton(.signIn, onRequest: cloud.prepare) { result in
-                    Task { await cloud.signIn(result) }
-                }
-                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                .frame(maxWidth: 280, minHeight: 36, maxHeight: 36)
-                .frame(maxWidth: .infinity)
-                .disabled(cloud.busy)
-                #endif
             }
         } header: {
             Text("帳號")
@@ -316,7 +331,7 @@ private struct CloudSettings: View {
             if let problem = cloud.problem {
                 Text(problem).foregroundStyle(.red)
             } else if !cloud.isSignedIn {
-                Text("登入以後，你的 Mac 和 iPhone 共用同一個方案和時數。Instant 只會拿到 Apple 給的一組代號，不會拿到你的名字和 email。")
+                Text("登入以後，你的 Mac 和 iPhone 共用同一個方案和時數，每台裝置請用同一種方式登入。Instant 只會拿到 Apple 或 Google 給的一組代號，不會拿到你的名字和 email。")
             }
         }
     }

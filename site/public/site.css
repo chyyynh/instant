@@ -496,3 +496,12 @@ footer a { color: var(--muted); }
 .site-header .langs { margin-inline-start: -0.75rem; }
 /* Japanese headings break between phrases, not inside a word (ウ／インドウ). */
 :lang(ja) :is(h1, h2, h3) { word-break: auto-phrase; }
+
+/* ---------- A page of plain text (the privacy policy) ---------- */
+.legal { max-inline-size: 44rem; padding-block: clamp(2.5rem, 2rem + 3vw, 5rem); }
+.legal h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); line-height: 1.2; margin: 0 0 0.5rem; }
+.legal h2 { font-size: 1.375rem; line-height: 1.35; margin: 2.5rem 0 0.75rem; }
+.legal .updated { color: var(--muted); font-size: 0.9375rem; margin: 0 0 2rem; }
+.legal ul { padding-inline-start: 1.25rem; }
+.legal li { margin-block: 0.5rem; }
+.legal a { text-underline-offset: 0.18em; }
