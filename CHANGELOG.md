@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.5] - 2026-12-15
+
 ### Fixed
 
 - Opening a Japanese listening the first time no longer holds the window up for most of a
@@ -201,7 +203,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.4...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.5...HEAD
+[0.2.5]: https://github.com/chyyynh/instant/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/chyyynh/instant/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/chyyynh/instant/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/chyyynh/instant/compare/v0.2.1...v0.2.2
