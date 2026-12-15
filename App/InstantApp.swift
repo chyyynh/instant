@@ -7,6 +7,7 @@ struct InstantApp: App {
     @State private var session: LiveSession
     @State private var ui: AppUI
     @State private var library: Library
+    @State private var cloud: CloudAccount
     #if os(macOS)
     @AppStorage(Pref.showMenuBarExtra) private var showMenuBarExtra = true
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
@@ -24,10 +25,19 @@ struct InstantApp: App {
             sourceLocale: defaults.string(forKey: Pref.sourceLocale).map(Locale.init(identifier:))
                 ?? Locale(identifier: reader.languageCode == .japanese ? "en-US" : "ja-JP"),
             targetLanguage: defaults.string(forKey: Pref.targetLanguage).map(Locale.Language.init(identifier:)) ?? reader)
-        #if DEBUG
-        // Release builds recognize on device; a cloud engine is for development (Settings › 服務).
-        session.engine = UserDefaults.standard.string(forKey: Pref.speechEngine).flatMap(SpeechEngine.init) ?? .apple
-        #endif
+        let cloud = CloudAccount()
+        // On device, unless cloud recognition was chosen and there's still a plan for it.
+        if cloud.offersCloud {
+            session.engine = UserDefaults.standard.string(forKey: Pref.speechEngine).flatMap(SpeechEngine.init) ?? .apple
+        }
+        session.apiKey = { engine in
+            #if DEBUG
+            if let key = engine.environmentKey { return key }
+            #endif
+            return try await CloudAPI().speechKey()
+        }
+        _cloud = State(initialValue: cloud)
+        Task { await cloud.refresh(for: session) }
         session.recordingEnabled = UserDefaults.standard.object(forKey: Pref.recordingEnabled) as? Bool ?? true
         _session = State(initialValue: session)
         let ui = AppUI()
@@ -52,6 +62,13 @@ struct InstantApp: App {
                 // At once, not faded over: the listening opens with its captions exactly where they
                 // were, so only the controls change. A crossfade would show both copies of them.
                 if ui.selection == .now, let id { ui.selection = .listening(id) }
+                // What was just used counts once Soniox has logged the stream.
+                if session.engine.isCloud {
+                    Task {
+                        try? await Task.sleep(for: .seconds(15))
+                        await cloud.refresh(for: session)
+                    }
+                }
             }
         }
         #if os(macOS)
@@ -82,6 +99,7 @@ struct InstantApp: App {
                 .environment(session)
                 .environment(ui)
                 .environment(library)
+                .environment(cloud)
         }
         .defaultSize(width: 860, height: 720)
         .defaultLaunchBehavior(.presented)
@@ -104,6 +122,7 @@ struct InstantApp: App {
             SettingsView()
                 .environment(session)
                 .environment(ui)
+                .environment(cloud)
         }
         #else
         WindowGroup {
@@ -111,6 +130,7 @@ struct InstantApp: App {
                 .environment(session)
                 .environment(ui)
                 .environment(library)
+                .environment(cloud)
         }
         #endif
     }

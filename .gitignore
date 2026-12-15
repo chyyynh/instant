@@ -9,3 +9,5 @@ Samples/*.mp3
 Packages/InstantCore/.swiftpm/
 xcuserdata/
 .wrangler/
+.dev.vars
+node_modules/

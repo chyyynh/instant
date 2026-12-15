@@ -1,34 +1,34 @@
 import Foundation
 
-/// Soniox real-time recognition (stt-rt-v5), translating as it recognizes.
+/// Soniox real-time recognition (stt-rt-v6), translating as it recognizes.
 ///
 /// Soniox decides where a translated segment ends: after the original words of a segment are
 /// final, their translation arrives, all in one reply (measured: 79 of 79 segments, ~0.7s after
 /// the speech). Each such segment becomes one final event with its translation.
 struct Soniox: CloudService {
     let engine = SpeechEngine.soniox
-    let apiKey: String
+    let key: @Sendable () async throws -> String
     let language: String
     let target: String
     /// Soniox translates to Chinese in Simplified characters; convert for a Traditional target.
     let toTraditional: Bool
 
     init(_ options: ProviderOptions) {
-        apiKey = options.apiKey
+        key = options.key
         language = options.sourceCode
         target = options.target.languageCode?.identifier ?? "zh"
         toTraditional = target == "zh" && options.target.maximalIdentifier.contains("Hant")
     }
 
-    func request() -> URLRequest {
+    func request() async throws -> URLRequest {
         var request = URLRequest(url: URL(string: "wss://stt-rt.soniox.com/transcribe-websocket")!)
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(try await key())", forHTTPHeaderField: "Authorization")
         return request
     }
 
     var config: JSONValue? {
         [
-            "model": "stt-rt-v5",
+            "model": "stt-rt-v6",
             "audio_format": "pcm_s16le",
             "sample_rate": .number(Cloud.sampleRate),
             "num_channels": 1,
@@ -67,6 +67,9 @@ struct SonioxParser: CloudParser {
 
     mutating func parse(_ json: JSONValue, fed: Double, ended: Bool) throws -> (events: [TranscriptEvent], done: Bool) {
         if let code = json["error_code"]?.int {
+            // A short-lived key's stream has run as long as it may: the next connection, with a
+            // new key, goes on from here.
+            if json["error_type"]?.string == "temp_api_key_session_expired" { throw CloudError.keyExpired(.soniox) }
             throw CloudError.service(.soniox, code: "\(code)", message: json["error_message"]?.string ?? "")
         }
         var events: [TranscriptEvent] = []

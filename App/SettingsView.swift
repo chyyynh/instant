@@ -18,11 +18,9 @@ struct SettingsView: View {
             Tab("字幕", systemImage: "captions.bubble", value: "captions") {
                 Form { CaptionSettings() }.formStyle(.grouped)
             }
-            #if DEBUG
-            Tab("服務", systemImage: "key", value: "services") {
-                Form { RecognitionSettings() }.formStyle(.grouped)
+            Tab("雲端", systemImage: "cloud", value: "cloud") {
+                Form { CloudSettings() }.formStyle(.grouped)
             }
-            #endif
             Tab("AI", systemImage: "sparkles", value: "ai") {
                 Form { AIAppSettings() }.formStyle(.grouped)
             }
@@ -183,10 +181,8 @@ struct SettingsSheet: View {
             Form {
                 Section("語言") { LanguagePickers(session: session) }
                 Section { RecordingToggle() }
-                #if DEBUG
-                RecognitionSettings()
-                #endif
                 CaptionSettings()
+                CloudSettings()
             }
             .navigationTitle("設定")
             .navigationBarTitleDisplayMode(.inline)
@@ -212,29 +208,82 @@ private struct RecordingToggle: View {
     }
 }
 
-#if DEBUG
-/// Development: recognizing with a cloud service, its key in the environment (SONIOX_API_KEY).
-/// Release builds recognize on device only, until Instant's own cloud plan (issue #1).
-private struct RecognitionSettings: View {
+/// Cloud recognition: a code turns it on for this device, and then it's a switch. Off, and
+/// without a plan, everything stays on the device.
+private struct CloudSettings: View {
     @Environment(LiveSession.self) private var session
+    @Environment(CloudAccount.self) private var cloud
+    @State private var code = ""
 
     var body: some View {
-        let engine = session.engine
-        Section {
-            Picker("辨識引擎", selection: session.engineBinding) {
-                ForEach(SpeechEngine.allCases) { engine in
-                    Text(engine.isCloud ? "\(engine.name)（雲端）" : "\(engine.name)（裝置上）").tag(engine)
+        Group {
+            if cloud.offersCloud {
+                Section {
+                    Toggle(isOn: usesCloud) {
+                        Text("雲端辨識")
+                        Text("比裝置上辨識更準，翻譯也一起完成。開著的時候，聲音會即時上傳到 Soniox。")
+                    }
+                    .disabled(session.status.isActive)
+                    if let summary = cloud.summary, cloud.isActive {
+                        LabeledContent("這個月已用", value: "\(Self.time(summary.usedSeconds)) / \(Self.time(summary.monthlySeconds))")
+                        if let expires = summary.expiresAt {
+                            LabeledContent("方案到期", value: Date(timeIntervalSince1970: TimeInterval(expires)).formatted(date: .abbreviated, time: .omitted))
+                        }
+                    }
+                } header: {
+                    Text("雲端")
+                } footer: {
+                    Text("關掉的時候，全部在這台裝置上處理。")
+                }
+            } else {
+                Section {
+                    HStack {
+                        TextField("兌換碼", text: $code)
+                            .autocorrectionDisabled()
+                            #if os(iOS)
+                            .textInputAutocapitalization(.characters)
+                            #endif
+                            .onSubmit(redeem)
+                        Button("兌換", action: redeem)
+                            .disabled(code.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || cloud.busy)
+                    }
+                } header: {
+                    Text("雲端辨識")
+                } footer: {
+                    if let problem = cloud.problem {
+                        Text(problem).foregroundStyle(.red)
+                    } else {
+                        Text("雲端辨識比裝置上辨識更準，目前在測試，需要兌換碼。開啟以後聲音才會上傳；沒有開，全部在這台裝置上處理。")
+                    }
                 }
             }
-            .disabled(session.status.isActive)
-        } header: {
-            Text("語音辨識")
-        } footer: {
-            Text(engine.info.summary)
+        }
+        .task { await cloud.refresh(for: session) }
+    }
+
+    /// Recognizing in the cloud or on device, remembered across launches.
+    private var usesCloud: Binding<Bool> {
+        Binding(get: { session.engine.isCloud },
+                set: {
+                    session.engine = $0 ? .soniox : .apple
+                    UserDefaults.standard.set(session.engine.rawValue, forKey: Pref.speechEngine)
+                })
+    }
+
+    private func redeem() {
+        let entered = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !entered.isEmpty, !cloud.busy else { return }
+        Task {
+            await cloud.redeem(entered)
+            if cloud.isActive { code = "" }
         }
     }
+
+    /// "1 hr, 20 min".
+    private static func time(_ seconds: Int) -> String {
+        Duration.seconds(seconds - seconds % 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+    }
 }
-#endif
 
 /// Caption size, original text, and the floating captions (Mac).
 private struct CaptionSettings: View {

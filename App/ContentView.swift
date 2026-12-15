@@ -9,6 +9,9 @@ struct ContentView: View {
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
     @Environment(Library.self) private var library
+    #if DEBUG
+    @Environment(CloudAccount.self) private var cloud
+    #endif
     #if os(macOS)
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
@@ -37,9 +40,9 @@ struct ContentView: View {
             #if DEBUG
             .task {
                 #if os(macOS)
-                await DevAutomation.run(session: session, ui: ui, library: library, openSettings: { openSettings() })
+                await DevAutomation.run(session: session, ui: ui, library: library, cloud: cloud, openSettings: { openSettings() })
                 #else
-                await DevAutomation.run(session: session, ui: ui, library: library, openSettings: {})
+                await DevAutomation.run(session: session, ui: ui, library: library, cloud: cloud, openSettings: {})
                 #endif
             }
             #endif
@@ -334,15 +337,6 @@ extension LiveSession {
                 set: {
                     self.recordingEnabled = $0
                     UserDefaults.standard.set($0, forKey: Pref.recordingEnabled)
-                })
-    }
-
-    /// The recognition engine, remembered across launches.
-    var engineBinding: Binding<SpeechEngine> {
-        Binding(get: { self.engine },
-                set: {
-                    self.engine = $0
-                    UserDefaults.standard.set($0.rawValue, forKey: Pref.speechEngine)
                 })
     }
 }

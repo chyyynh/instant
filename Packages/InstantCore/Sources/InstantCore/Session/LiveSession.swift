@@ -131,11 +131,9 @@ public final class LiveSession {
 
     /// Who recognizes (and maybe translates) speech. Cloud engines need `apiKey(engine)` to return a key.
     public var engine: SpeechEngine = .apple
-    /// The key for a cloud engine, read when a session starts: from the engine's environment
-    /// variable, in development.
-    public var apiKey: (SpeechEngine) -> String? = { engine in
-        engine.info.key.flatMap { ProcessInfo.processInfo.environment[$0.environment] }.flatMap { $0.isEmpty ? nil : $0 }
-    }
+    /// A key for a cloud engine, asked for each time a session connects to it. Unless set: the
+    /// one in the engine's environment variable, for development.
+    public var apiKey: @Sendable (SpeechEngine) async throws -> String? = { $0.environmentKey }
     /// Recognizes with this provider instead of the engine's, for trying out a recognizer that
     /// isn't an engine yet (Experiments/). The engine should be `.apple`, which needs no key.
     public var makeProvider: ((ProviderOptions) -> SpeechProvider)?
@@ -173,9 +171,11 @@ public final class LiveSession {
         ])
         do {
             let engine = engine
-            let key = engine.isCloud ? apiKey(engine) ?? "" : ""
-            if engine.isCloud && key.isEmpty { throw SessionError.missingAPIKey(engine) }
-            let options = ProviderOptions(source: sourceLocale, target: targetLanguage, apiKey: key)
+            let apiKey = apiKey
+            let options = ProviderOptions(source: sourceLocale, target: targetLanguage) {
+                guard let key = try await apiKey(engine), !key.isEmpty else { throw SessionError.missingAPIKey(engine) }
+                return key
+            }
             let provider = makeProvider?(options) ?? engine.makeProvider(options)
 
             if !provider.translates {
@@ -672,7 +672,7 @@ public enum SessionError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        // Development only: the app offers no cloud engine.
+        // Development only: the app's keys come with a reason when there is none (KeyError).
         case .missingAPIKey(let engine): "\(engine.name): no \(engine.info.key?.environment ?? "API key")"
         case .translationNotInstalled: String(localized: "翻譯語言包沒有下載完成。", bundle: .module)
         case .translationUnsupported: String(localized: "Apple 翻譯不支援這組語言。", bundle: .module)

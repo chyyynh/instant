@@ -6,7 +6,8 @@ import Foundation
 protocol CloudService: Sendable {
     associatedtype Parser: CloudParser
     var engine: SpeechEngine { get }
-    func request() -> URLRequest
+    /// Asked for on every connection, so a short-lived key is a fresh one.
+    func request() async throws -> URLRequest
     /// Sent first on every connection, before any audio.
     var config: JSONValue? { get }
     /// One chunk of audio (16 kHz mono 16-bit PCM).
@@ -93,7 +94,7 @@ enum Cloud {
 
 /// Opens a socket and sends the session config, ready for audio.
 private func connect(_ service: some CloudService) async throws -> URLSessionWebSocketTask {
-    let socket = URLSession.shared.webSocketTask(with: service.request())
+    let socket = URLSession.shared.webSocketTask(with: try await service.request())
     socket.resume()
     guard let config = service.config else { return socket }
     do {
@@ -257,6 +258,8 @@ private func yield(_ event: TranscriptEvent, fed: AudioClock,
 /// Network drops and server-side hiccups are worth reconnecting for; a bad key or used-up
 /// quota isn't.
 func isTransient(_ error: Error, status: Int?) -> Bool {
+    if let error = error as? KeyError { return error.transient }
+    if case CloudError.keyExpired = error { return true }
     if let status, status != 101 { return status == 408 || status >= 500 }
     if case CloudError.http(_, let status) = error { return status == 408 || status >= 500 }
     if case CloudError.service(_, let code, _) = error {
@@ -349,14 +352,28 @@ final class AudioEnded: @unchecked Sendable {
     func set() { lock.withLock { ended = true } }
 }
 
+/// Why a cloud engine's key couldn't be had, in words for the person listening.
+public struct KeyError: LocalizedError {
+    public let message: String
+    /// Worth asking again (the network), unlike no plan or a month used up.
+    public let transient: Bool
+
+    public init(_ message: String, transient: Bool = false) {
+        self.message = message
+        self.transient = transient
+    }
+
+    public var errorDescription: String? { message }
+}
+
 public enum CloudError: LocalizedError {
     case http(SpeechEngine, Int)
     case service(SpeechEngine, code: String, message: String)
+    /// The stream ran as long as its key allowed.
+    case keyExpired(SpeechEngine)
 
     public var errorDescription: String? {
         switch self {
-        case .http(let engine, 401), .http(let engine, 403):
-            String(localized: "\(engine.name) 的 API key 無效，請到設定重新輸入。", bundle: .module)
         case .http(let engine, 402):
             String(localized: "\(engine.name) 的額度用完了。", bundle: .module)
         case .http(let engine, 429):
@@ -365,10 +382,11 @@ public enum CloudError: LocalizedError {
             String(localized: "無法連線到 \(engine.name)（\(status)）。", bundle: .module)
         case .service(let engine, let code, let message):
             switch code {
-            case "401", "auth_error": String(localized: "\(engine.name) 的 API key 無效，請到設定重新輸入。", bundle: .module)
             case "402", "quota_exceeded": String(localized: "\(engine.name) 的額度用完了。", bundle: .module)
             default: String(localized: "\(engine.name) 辨識錯誤：\(message.isEmpty ? code : message)", bundle: .module)
             }
+        case .keyExpired(let engine):
+            String(localized: "無法連線到 \(engine.name)（\(403)）。", bundle: .module)
         }
     }
 }

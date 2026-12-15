@@ -23,7 +23,7 @@ import ScreenCaptureKit
 /// - Mac: INSTANT_SNAPSHOT=<prefix> with INSTANT_SNAPSHOT_AT=<s,s,…> captures the main window, plus
 ///   the floating captions (-overlay), Settings (-settings) and the menu bar window (-menubar) when
 ///   open, and writes the transcript as .txt. INSTANT_OVERLAY=1 and
-///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|services picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
+///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|cloud|ai picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
 ///   stand-in window. INSTANT_APPEARANCE=dark|light. INSTANT_CLICK=<x>,<y> clicks the main window
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
 ///   would, without moving it. INSTANT_WINDOW_SIZE=<w>x<h> and INSTANT_OVERLAY_SIZE=<w>x<h> size the
@@ -36,9 +36,13 @@ import ScreenCaptureKit
 ///   (INSTANT_LIBRARY=<title> the first whose title starts so), INSTANT_PLAY_SENTENCE=<n> then
 ///   plays its sentence n (from 0);
 ///   INSTANT_LIBRARY_DIR=<dir> keeps listenings somewhere else than Application Support.
-///   With CFFIXED_USER_HOME=<dir> a copy keeps its settings apart from the installed one's.
 ///   iPhone: INSTANT_SIDEBAR=1 opens with the drawer of listenings out.
 ///   Mac: INSTANT_SIDEBAR=0 opens with the sidebar hidden.
+/// - The cloud: INSTANT_CLOUD_URL=<url> is another one (`npm run dev` in cloud/), and
+///   INSTANT_CLOUD_TOKEN_FILE=<file> keeps the account's token there, not in the keychain, and
+///   what the account has out of the settings (which a second copy shares with the installed
+///   app). INSTANT_REDEEM=<code> redeems a code first; with INSTANT_CLOUD=1 it then recognizes
+///   in the cloud, without saving that choice.
 private struct DemoMeeting: Decodable {
     let captions: [[String]]
     let pending: String
@@ -48,9 +52,13 @@ private struct DemoMeeting: Decodable {
 
 enum DevAutomation {
     @MainActor
-    static func run(session: LiveSession, ui: AppUI, library: Library,
+    static func run(session: LiveSession, ui: AppUI, library: Library, cloud: CloudAccount,
                     openSettings: @escaping @MainActor () -> Void) async {
         let env = ProcessInfo.processInfo.environment
+        if let code = env["INSTANT_REDEEM"] {
+            await cloud.redeem(code)
+            if env["INSTANT_CLOUD"] == "1", cloud.offersCloud { session.engine = .soniox }
+        }
         #if os(macOS)
         if let appearance = env["INSTANT_APPEARANCE"] {
             NSApp.appearance = NSAppearance(named: appearance == "dark" ? .darkAqua : .aqua)

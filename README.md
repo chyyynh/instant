@@ -12,6 +12,7 @@ Packages/InstantCore/   Pipeline: Audio → Transcription → Session (segmentat
   Sources/instant-lab/  CLI that plays audio files through the pipeline for end-to-end runs
 project.yml             XcodeGen spec for Instant.xcodeproj
 site/                   The website (instantcaptions.app) on Cloudflare Workers: script/deploy-site.sh
+cloud/                  The cloud API (api.instantcaptions.app) on Cloudflare Workers: accounts, plans, keys for cloud speech
 script/e2e.sh           End-to-end runs on real speech, with a report
 ```
 

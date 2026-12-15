@@ -7,6 +7,15 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- Cloud recognition (Settings › 雲端), in testing: a code turns it on for this device, with so many
+  hours a month. It recognizes with Soniox (stt-rt-v6), which is more accurate and translates as
+  it recognizes; while it's on, audio is uploaded to Soniox as you listen. Off, or without a
+  code, everything stays on the device as before. Instant's cloud (cloud/, at
+  api.instantcaptions.app) keeps an account with no name or email and counts its hours; it gives
+  the app short-lived Soniox keys, so no audio passes through it.
+
 ## [0.2.7] - 2026-12-15
 
 ### Removed

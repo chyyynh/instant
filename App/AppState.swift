@@ -83,6 +83,7 @@ enum Pref {
     static let originalFirst = "originalFirst"
     static let overlayTranslationOnly = "overlayTranslationOnly"
     static let speechEngine = "speechEngine"
+    static let cloudAccount = "cloudAccount"
     static let recordingEnabled = "recordingEnabled"
     static let showMenuBarExtra = "showMenuBarExtra"
     static let sourceLocale = "sourceLocale"

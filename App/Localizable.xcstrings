@@ -91,62 +91,6 @@
         }
       }
     },
-    "%@（裝置上）": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (On Device)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（デバイス上）"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (기기)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（设备上）"
-          }
-        }
-      }
-    },
-    "%@（雲端）": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (Cloud)"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（クラウド）"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ (클라우드)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（云端）"
-          }
-        }
-      }
-    },
     "%@，共 %@": {
       "localizations": {
         "en": {
@@ -892,6 +836,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存中…"
+          }
+        }
+      }
+    },
+    "兌換": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引き換える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兑换"
+          }
+        }
+      }
+    },
+    "兌換碼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兑换码"
+          }
+        }
+      }
+    },
+    "兌換碼不正確。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That code isn’t right."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードが正しくありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드가 올바르지 않아요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兑换码不正确。"
           }
         }
       }
@@ -2464,6 +2492,34 @@
         }
       }
     },
+    "方案到期": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan ends"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランの期限"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플랜 만료"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方案到期"
+          }
+        }
+      }
+    },
     "日文標上振假名": {
       "localizations": {
         "en": {
@@ -2744,34 +2800,6 @@
         }
       }
     },
-    "服務": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Services"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サービス"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서비스"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "服务"
-          }
-        }
-      }
-    },
     "標準大小": {
       "localizations": {
         "en": {
@@ -2852,6 +2880,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "每句播完暂停"
+          }
+        }
+      }
+    },
+    "比裝置上辨識更準，翻譯也一起完成。開著的時候，聲音會即時上傳到 Soniox。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More accurate than on-device recognition, and it translates as it goes. While it’s on, audio is uploaded to Soniox as you listen."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイス上の認識より正確で、翻訳も同時に行います。オンの間、音声はリアルタイムでSonioxにアップロードされます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기에서 인식하는 것보다 정확하고, 번역도 함께 해요. 켜져 있는 동안 소리가 실시간으로 Soniox에 업로드돼요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比设备上识别更准，翻译也一起完成。开着的时候，声音会实时上传到 Soniox。"
           }
         }
       }
@@ -3612,6 +3668,34 @@
         }
       }
     },
+    "試太多次了，請稍後再試。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Too many tries. Try again in a moment."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試行回数が多すぎます。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "너무 많이 시도했어요. 잠시 후 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试太多次了，请稍后再试。"
+          }
+        }
+      }
+    },
     "語言": {
       "localizations": {
         "en": {
@@ -3636,62 +3720,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "语言"
-          }
-        }
-      }
-    },
-    "語音辨識": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speech Recognition"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声認識"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "음성 인식"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "语音识别"
-          }
-        }
-      }
-    },
-    "辨識引擎": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recognition Engine"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "認識エンジン"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인식 엔진"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "识别引擎"
           }
         }
       }
@@ -3724,6 +3752,90 @@
         }
       }
     },
+    "這個月已用": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used this month"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今月の使用量"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 달 사용량"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个月已用"
+          }
+        }
+      }
+    },
+    "這個月的雲端辨識時數用完了。請到設定關掉雲端辨識，改用裝置上辨識。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This month’s cloud recognition time is used up. Turn cloud recognition off in Settings to recognize on this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今月のクラウド認識の時間を使い切りました。設定でクラウド認識をオフにして、デバイス上の認識に切り替えてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번 달 클라우드 인식 시간을 모두 사용했어요. 설정에서 클라우드 인식을 끄고 기기에서 인식해 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个月的云端识别时数用完了。请到设置关掉云端识别，改用设备上识别。"
+          }
+        }
+      }
+    },
+    "這台裝置沒有雲端方案。請到設定輸入兌換碼，或關掉雲端辨識。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device has no cloud plan. Enter a code in Settings, or turn cloud recognition off."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスにはクラウドプランがありません。設定でコードを入力するか、クラウド認識をオフにしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에는 클라우드 플랜이 없어요. 설정에서 코드를 입력하거나 클라우드 인식을 꺼 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台设备没有云端方案。请到设置输入兑换码，或关掉云端识别。"
+          }
+        }
+      }
+    },
     "這筆沒有錄音": {
       "localizations": {
         "en": {
@@ -3752,6 +3864,34 @@
         }
       }
     },
+    "這組兌換碼已經用完了。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That code has been used up."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このコードはすでに使い切られています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 코드는 이미 모두 사용됐어요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这组兑换码已经用完了。"
+          }
+        }
+      }
+    },
     "速度": {
       "localizations": {
         "en": {
@@ -3776,6 +3916,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "速度"
+          }
+        }
+      }
+    },
+    "連不上 Instant 雲端，請檢查網路。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can’t reach Instant’s cloud. Check your network."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instantのクラウドに接続できません。ネットワークを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instant 클라우드에 연결할 수 없어요. 네트워크를 확인해 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不上 Instant 云端，请检查网络。"
           }
         }
       }
@@ -4228,6 +4396,34 @@
         }
       }
     },
+    "關掉的時候，全部在這台裝置上處理。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When it’s off, everything is processed on this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オフの間は、すべてこのデバイス上で処理します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "꺼져 있을 때는 모두 이 기기에서 처리해요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关掉的时候，全部在这台设备上处理。"
+          }
+        }
+      }
+    },
     "關閉選單": {
       "localizations": {
         "en": {
@@ -4280,6 +4476,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "隐藏边栏"
+          }
+        }
+      }
+    },
+    "雲端": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端"
+          }
+        }
+      }
+    },
+    "雲端辨識": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud recognition"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド認識"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 인식"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端识别"
+          }
+        }
+      }
+    },
+    "雲端辨識暫時無法使用，請稍後再試。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud recognition isn’t available right now. Try again later."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド認識は現在利用できません。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 클라우드 인식을 사용할 수 없어요. 나중에 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端识别暂时无法使用，请稍后再试。"
+          }
+        }
+      }
+    },
+    "雲端辨識比裝置上辨識更準，目前在測試，需要兌換碼。開啟以後聲音才會上傳；沒有開，全部在這台裝置上處理。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud recognition is more accurate than on-device recognition. It’s in testing and needs a code. Audio is uploaded only once it’s on; otherwise everything is processed on this device."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "クラウド認識はデバイス上の認識より正確です。現在テスト中で、コードが必要です。音声がアップロードされるのはオンにしたときだけで、オフならすべてこのデバイス上で処理します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "클라우드 인식은 기기에서 인식하는 것보다 정확해요. 지금은 테스트 중이라 코드가 필요해요. 켰을 때만 소리가 업로드되고, 켜지 않으면 모두 이 기기에서 처리해요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "云端识别比设备上识别更准，目前在测试，需要兑换码。开启以后声音才会上传；没有开，全部在这台设备上处理。"
           }
         }
       }

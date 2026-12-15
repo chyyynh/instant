@@ -4,12 +4,14 @@ import Foundation
 public struct ProviderOptions: Sendable {
     public var source: Locale
     public var target: Locale.Language
-    public var apiKey: String
+    /// A key for a cloud service, asked for each time it connects: a key may be short-lived, and
+    /// a long session reconnects.
+    public var key: @Sendable () async throws -> String
 
-    public init(source: Locale, target: Locale.Language, apiKey: String = "") {
+    public init(source: Locale, target: Locale.Language, key: @escaping @Sendable () async throws -> String = { "" }) {
         self.source = source
         self.target = target
-        self.apiKey = apiKey
+        self.key = key
     }
 
     /// The source language's code ("ja"), which cloud services take.

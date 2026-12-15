@@ -1,0 +1,17 @@
+// Instant's cloud API (src/index.ts), at api.instantcaptions.app. Deploy with `npm run deploy`.
+// Secrets, set once with `npx wrangler secret put <NAME>`: BETTER_AUTH_SECRET, SONIOX_API_KEY.
+{
+  "name": "instant-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-14",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [{ "pattern": "api.instantcaptions.app", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "instant", "database_id": "39e36bd6-cc5f-411c-b926-50acbb0a884e", "migrations_dir": "migrations" }],
+  // Redeeming, by address: 10 tries a minute.
+  "ratelimits": [{ "name": "REDEEM_LIMIT", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }],
+  // Reads Soniox's usage logs, so use is counted even when no one asks.
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true }
+}
