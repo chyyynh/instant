@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-15
+
 ### Fixed
 
 - Stopping no longer flickers: the sentence being heard turns into its caption in the same row
@@ -192,7 +194,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/chyyynh/instant/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/chyyynh/instant/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/chyyynh/instant/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/chyyynh/instant/compare/v0.2.0...v0.2.1
