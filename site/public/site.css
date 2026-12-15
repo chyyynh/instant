@@ -60,65 +60,50 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 .button.soon { color: var(--muted); cursor: default; box-shadow: none; background: var(--surface); }
 .button.soon:hover, .button.soon:active { translate: none; }
 
-/* ---------- Hero ---------- */
-.hero { position: relative; overflow: clip; padding-block: clamp(3.5rem, 2rem + 5vw, 6.5rem) clamp(3.5rem, 2rem + 5vw, 6rem); text-align: center;
+/* ---------- Hero ----------
+   The product on the first screen: the words on the left, the Mac and the iPhone on the right,
+   with speech bubbles in many languages stuck around them. One column below 62em. */
+.hero { position: relative; overflow: clip; padding-block: clamp(2rem, 1rem + 2.5vw, 3.5rem) clamp(2rem, 1rem + 3vw, 4rem);
   background: radial-gradient(circle at 1px 1px, rgb(30 20 10 / 0.09) 1px, transparent 0) 0 0 / 24px 24px, var(--paper); }
-.hero h1 { font-size: clamp(3rem, 1.6rem + 6vw, 6rem); line-height: 1.12; margin: 0 0 1.4rem; }
-/* Longer headlines than the Chinese one: a size down, so the stickers around stay clear. */
-.hero h1:is(:lang(en), :lang(ja)) {
-  font-size: clamp(2.6rem, 1.4rem + 5vw, 4.9rem);
-  /* The height the smaller lines give up, back above and below: the doodles are placed from the top. */
-  padding-block: calc((clamp(3rem, 1.6rem + 6vw, 6rem) - clamp(2.6rem, 1.4rem + 5vw, 4.9rem)) * 1.12);
-}
-.lede { font-size: clamp(1.125rem, 1rem + 0.5vw, 1.375rem); color: var(--muted); max-inline-size: 32em; margin: 0 auto 2rem; font-weight: 500; }
-.actions { display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; }
-.kicker { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.hero-grid { position: relative; width: min(100% - 3rem, 86rem); display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.5fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+.hero-text { position: relative; z-index: 1; }
+.hero h1 { font-size: clamp(2.8rem, 1rem + 4vw, 4.8rem); line-height: 1.14; margin: 0 0 1.2rem; }
+/* Longer headlines than the Chinese one: a size down. */
+.hero h1:is(:lang(en), :lang(ja)) { font-size: clamp(2.4rem, 0.8rem + 3vw, 3.8rem); }
+.lede { font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.3rem); color: var(--muted); max-inline-size: 28em; margin: 0 0 2rem; font-weight: 500; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+.kicker { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
 .kicker li { font-size: 0.8125rem; font-weight: 700; border-radius: 999px; padding: 0.2rem 0.8rem; background: var(--card); box-shadow: var(--soft); color: var(--muted); }
 
-/* Speech bubbles in many languages, stuck around the headline. */
-.bubbles { position: absolute; inset: 0; pointer-events: none; }
-.bubble { position: absolute; font-weight: 800; font-size: clamp(0.95rem, 0.75rem + 0.6vw, 1.3rem); padding: 0.45em 0.95em; border-radius: 1.2em; filter: var(--die); rotate: var(--r); }
+.devices { position: relative; padding-inline-end: clamp(2.5rem, 7%, 5rem); padding-block-end: 2rem; }
+.devices .mac img { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 1.75rem 2.5rem rgb(30 20 10 / 0.28)); }
+.devices .iphone { position: absolute; inset-inline-end: 0; inset-block-end: 0; inline-size: clamp(6rem, 25%, 12rem); }
+
+/* Speech bubbles and stickers at the product's edges, placed on the hero's grid (the product is its right 63%). */
+.bubbles { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.bubble { position: absolute; font-weight: 800; font-size: clamp(0.9rem, 0.75rem + 0.45vw, 1.15rem); padding: 0.45em 0.95em; border-radius: 1.2em; filter: var(--die); rotate: var(--r); }
 .bubble::after { content: ""; position: absolute; inset-block-end: -0.42em; inset-inline-start: 1.1em; inline-size: 0.9em; block-size: 0.9em; background: inherit; rotate: 45deg; border-radius: 0 0 0.2em 0; }
-.bubble.b1 { --r: -8deg; inset-block-start: 16rem; inset-inline-start: 7%; background: var(--yellow); }
-.bubble.b2 { --r: 7deg; inset-block-start: 12rem; inset-inline-end: 8%; background: var(--sky); }
-.bubble.b3 { --r: 5deg; inset-block-start: 50rem; inset-inline-start: 4%; background: var(--pink); }
-.bubble.b4 { --r: -5deg; inset-block-start: 47rem; inset-inline-end: 4%; background: var(--lime); }
-.bubble.b5 { --r: -6deg; inset-block-start: 31rem; inset-inline-end: 4%; background: var(--violet); }
-.emo.e1 { --r: -12deg; inset-block-start: 29rem; inset-inline-start: 13%; }
-.emo.e2 { --r: 10deg; inset-block-start: 21rem; inset-inline-end: 17%; }
-.badge { position: absolute; inset-block-start: 38rem; inset-inline-start: 9%; display: grid; place-items: center; inline-size: 5.5rem; block-size: 5.5rem; border-radius: 50%; background: var(--red); color: #fff; font-weight: 800; font-size: 1rem; line-height: 1.15; text-align: center; filter: var(--die); rotate: -14deg; }
+.bubble.b1 { --r: -7deg; inset-block-start: -1%; inset-inline-start: 34%; background: var(--yellow); }
+.bubble.b2 { --r: 6deg; inset-block-start: -4%; inset-inline-end: 14%; background: var(--sky); }
+.bubble.b3 { --r: 5deg; inset-block-end: 3%; inset-inline-start: 33%; background: var(--pink); }
+.emo.e2 { --r: 10deg; inset-block-start: 5%; inset-inline-end: 0; font-size: clamp(2rem, 1.5rem + 1.5vw, 3rem); }
 @media (prefers-reduced-motion: no-preference) {
-  .bubble, .emo, .badge { animation: bob 4s ease-in-out infinite alternate; }
-  .b2, .e2 { animation-delay: -1s; } .b3 { animation-delay: -2s; } .b4, .badge { animation-delay: -3s; } .b5, .e1 { animation-delay: -1.5s; }
+  .bubble, .emo { animation: bob 4s ease-in-out infinite alternate; }
+  .b2, .e2 { animation-delay: -1s; } .b3 { animation-delay: -2s; }
 }
 @keyframes bob { to { translate: 0 -8px; } }
-@media (width < 62em) { .hero { padding-block-start: 5.5rem; } .bubble.b3, .bubble.b4, .bubble.b5, .emo, .badge { display: none; } .bubble.b1 { inset-block-start: 1.2rem; inset-inline-start: 4%; } .bubble.b2 { inset-block-start: 1.2rem; inset-inline-end: 4%; } }
-.hero-text { position: relative; }
-
-/* The caption card. */
-.heard { position: relative; max-inline-size: 40rem; margin: clamp(2.5rem, 1.5rem + 3vw, 3.5rem) auto 0; text-align: start; background: var(--card); border-radius: 1.75rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); box-shadow: var(--soft); }
-.heard::after { content: "LIVE"; position: absolute; inset-block-start: -0.9rem; inset-inline-end: 1.5rem; background: var(--red); color: #fff; font-weight: 800; font-size: 0.8125rem; letter-spacing: 0.08em; padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 6deg; }
-.heard-top { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: 0.875rem; font-weight: 700; color: var(--muted); }
-.heard-top .live-dot { inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--red); }
-@media (prefers-reduced-motion: no-preference) { .heard-top .live-dot { animation: pulse 1.4s ease-in-out infinite; } }
-@keyframes pulse { 50% { opacity: 0.25; } }
-.heard ul { list-style: none; margin: 0; padding: 0; display: grid; }
-.heard li { grid-area: 1 / 1; }
-.heard li[hidden] { display: block; visibility: hidden; }
-.heard .orig { margin: 0 0 0.35rem; font-size: clamp(1.1rem, 0.9rem + 0.8vw, 1.5rem); line-height: 1.9; color: var(--muted); font-weight: 600; }
-.heard rt { font-size: 0.45em; color: var(--green); }
-.heard .tr { margin: 0 0 1rem; font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.5rem); font-weight: 800; line-height: 1.25; }
 .pair { display: inline-block; margin: 0; font-size: 0.75rem; font-weight: 800; border-radius: 999px; padding: 0.1rem 0.65rem; background: var(--yellow); filter: var(--die); rotate: -3deg; }
-@media (prefers-reduced-motion: no-preference) {
-  .heard li:not([hidden]) .orig { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) both; }
-  .heard li:not([hidden]) .tr { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.3s both; }
-  .heard li:not([hidden]) .pair { animation: pop 0.45s cubic-bezier(.3,1.6,.5,1) 0.45s both; }
-}
-@keyframes pop { from { opacity: 0; scale: 0.9; translate: 0 0.4rem; } }
 
-.devices { position: relative; max-inline-size: 62rem; margin: clamp(3.5rem, 2rem + 5vw, 6rem) auto 0; padding-inline-end: clamp(1.5rem, 7vw, 6rem); text-align: start; }
-.devices .mac img { display: block; inline-size: 100%; block-size: auto; filter: drop-shadow(0 1.75rem 2.5rem rgb(30 20 10 / 0.28)); }
-.devices .iphone { position: absolute; inset-inline-end: 0; inset-block-end: -10%; inline-size: clamp(6.5rem, 25%, 15rem); }
+@media (width < 62em) {
+  .hero { text-align: center; padding-block-start: 3.5rem; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+  .kicker, .actions { justify-content: center; }
+  .lede { margin-inline: auto; }
+  .devices { max-inline-size: 44rem; margin-inline: auto; inline-size: 100%; }
+  .bubble.b3, .emo { display: none; }
+  .bubble.b1 { inset-block-start: -2.4rem; inset-inline-start: 0; }
+  .bubble.b2 { inset-block-start: -2.4rem; inset-inline-end: 0; }
+}
 
 /* ---------- Sections ---------- */
 .section { padding-block: clamp(4.5rem, 3rem + 5vw, 7.5rem); }
@@ -471,15 +456,13 @@ footer a { color: var(--muted); }
 .doodle { position: absolute; display: block; pointer-events: none; }
 .doodle svg { display: block; inline-size: 100%; block-size: auto; }
 .spark { fill: var(--c, var(--yellow)); filter: var(--die); inline-size: var(--s, 2.2rem); }
-.spark.s1 { --c: var(--yellow); --s: 2.6rem; inset-block-start: 10.5rem; inset-inline-start: calc(50% + 17rem); rotate: 12deg; }
-.spark.s2 { --c: var(--pink); --s: 1.6rem; inset-block-start: 23rem; inset-inline-start: calc(50% - 21rem); }
-.spark.s3 { --c: var(--sky); --s: 1.9rem; inset-block-start: 34rem; inset-inline-start: calc(50% - 15rem); rotate: -10deg; }
-.waves { inline-size: 2.4rem; color: var(--ink); inset-block-start: 29.6rem; inset-inline-start: calc(13% + 4.4rem); rotate: -8deg; opacity: 0.85; }
-.arrow { inline-size: 4rem; color: var(--ink); inset-block-start: 32.6rem; inset-inline-start: calc(50% + 7.5rem); opacity: 0.85; }
-.note { inset-block-start: 32rem; inset-inline-start: calc(50% + 12.8rem); font-weight: 800; font-size: 0.875rem; background: var(--card); padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 8deg; }
+.spark.s1 { --c: var(--yellow); --s: 2.2rem; inset-block-start: 2%; inset-inline-start: 29%; rotate: 12deg; }
+.spark.s3 { --c: var(--sky); --s: 1.6rem; inset-block-end: 14%; inset-inline-start: 31%; rotate: -10deg; }
+.arrow { inline-size: 2.8rem; color: var(--ink); inset-block-end: -3%; inset-inline-start: 24.5%; rotate: -100deg; opacity: 0.85; }
+.note { inset-block-end: -1%; inset-inline-start: 14%; font-weight: 800; font-size: 0.875rem; background: var(--card); padding: 0.2rem 0.7rem; border-radius: 0.5rem; filter: var(--die); rotate: 8deg; }
 @media (prefers-reduced-motion: no-preference) {
   .spark { animation: twinkle 2.4s ease-in-out infinite; }
-  .spark.s2, .spark.d2 { animation-delay: -0.8s; } .spark.s3, .spark.d3 { animation-delay: -1.6s; }
+  .spark.d2 { animation-delay: -0.8s; } .spark.s3, .spark.d3 { animation-delay: -1.6s; }
 }
 @keyframes twinkle { 50% { scale: 0.75; rotate: 20deg; } }
 @media (width < 62em) { .doodle { display: none; } }
@@ -496,7 +479,7 @@ footer a { color: var(--muted); }
 :lang(ja) { --sans: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif; }
 :lang(ko) { --sans: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; word-break: keep-all; }
 :lang(zh-Hans) { --sans: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif; }
-:is(.bubble, .who-caption p, .study-line p, .heard p)[lang] { font-family: var(--sans); }
+:is(.bubble, .who-caption p, .study-line p)[lang] { font-family: var(--sans); }
 
 /* The language menu in the header. */
 .langs { position: relative; }

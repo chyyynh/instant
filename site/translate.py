@@ -61,24 +61,12 @@ def build(lang, home, pairs, blocks):
 
 
 # Blocks: from the first marker to the second, inclusive.
-HEARD = ('          <ul>\n            <li>\n              <p class="orig" lang="ko">', '          </ul>\n        </div>\n        <div class="devices">')
 BENTO = ('        <ul class="bento">', '        </ul>\n      </div>\n    </section>\n\n    <section class="section" id="how"')
 AGENTS = ('          <div class="agent-wins" aria-live="off">', '        <div class="agent-tabs"')
 
 JA_RUBY_HARD = '<ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。'
 JA_RUBY_PREV = '<ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストはまだ<ruby>半分<rt>はんぶん</rt></ruby>くらいです。'
 JA_RUBY_MONDAY = '<ruby>来週<rt>らいしゅう</rt></ruby>の<ruby>月曜日<rt>げつようび</rt></ruby>にもう<ruby>一回<rt>いっかい</rt></ruby><ruby>確認<rt>かくにん</rt></ruby>しましょう。'
-
-
-def heard(listening, items):
-    lis = []
-    for i, (lang, orig, tr, pair) in enumerate(items):
-        lis.append(f'''            <li{"" if i == 0 else " hidden"}>
-              <p class="orig" lang="{lang}">{orig}</p>
-              <p class="tr">{tr}</p>
-              <p class="pair">{pair}</p>
-            </li>''')
-    return "          <ul>\n" + "\n".join(lis) + "\n          </ul>\n        </div>\n        <div class=\"devices\">"
 
 
 def agents(w, tail='        <div class="agent-tabs"'):
@@ -231,15 +219,12 @@ def common(t):
         ('<summary aria-label="語言 · Language">', f'<summary aria-label="{t["lang_label"]}">'),
         ('</svg>中文</summary>', f'</svg>{t["lang_short"]}</summary>'),
         ('href="#download">下載</a>', f'href="#download">{t["download"]}</a>'),
-        ('<span class="badge">免費<br>開源</span>', f'<span class="badge">{t["badge"]}</span>'),
         ('<span class="doodle note">聽到就翻</span>', f'<span class="doodle note">{t["note"]}</span>'),
         ('<li>免費開源</li><li>裝置上處理</li>', f'<li>{t["free"]}</li><li>{t["ondevice"]}</li>'),
         ('<h1>聽見<span class="mark-y">外語</span>，<br>讀成<span class="mark-p">中文</span>。</h1>', f'<h1>{t["h1"]}</h1>'),
         ('<p class="lede">直播、上課、開會、身邊的對話，一邊說，一邊變成<span class="squig">雙語字幕</span>。聽完還能一句一句重聽。</p>', f'<p class="lede">{t["lede"]}</p>'),
         ('</svg>下載 Mac 版</a>', f'</svg>{t["get_mac"]}</a>', 2),
         ('</svg>iPhone 版</a>', f'</svg>{t["iphone_button"]}</a>'),
-        ('aria-label="字幕範例：同一個 app，聽不同語言"', f'aria-label="{t["heard_label"]}"'),
-        ('<span class="live-dot" aria-hidden="true"></span>聆聽中</p>', f'<span class="live-dot" aria-hidden="true"></span>{t["listening"]}</p>'),
         ('alt="Mac 版視窗：左邊是照日期排列的聆聽紀錄，右邊是一場會議的中文字幕和原文，正在播放的那句亮起。"', f'alt="{t["alt_mac"]}"'),
         ('alt="iPhone 版聆聽中：中文翻譯和原文一句句出現，正在說的那句淡淡接在最後，底下是計時和紅色的停止按鈕。"', f'alt="{t["alt_live"]}"'),
         ('<p class="eyebrow">誰在用</p>', f'<p class="eyebrow">{t["who"]}</p>'),
@@ -312,11 +297,10 @@ EN = dict(
     og_title="Instant: live translated captions",
     nav="Main", who="Who it’s for", how="How it works", faq="FAQ", download="Download",
     lang_label="Language · 語言", lang_short="English",
-    badge="Free &amp;<br>open", note="hear it, read it", free="Free &amp; open source", ondevice="On device",
+    note="hear it, read it", free="Free &amp; open source", ondevice="On device",
     h1='Hear <span class="mark-y">any language</span>,<br>read it in <span class="mark-p">yours</span>.',
     lede='Livestreams, lectures, meetings, the people around you: <span class="squig">bilingual captions</span> as they speak. Afterwards, replay it line by line.',
     get_mac="Download for Mac", iphone_button="iPhone",
-    heard_label="Caption examples: one app, many languages", listening="Listening",
     alt_mac="The Mac window: listenings by date on the left; on the right, a meeting’s captions in English over the Japanese originals, the line playing highlighted.",
     alt_live="The iPhone app listening: English translations and the Japanese originals appear line by line, the sentence still being said faint at the end, and the time and a red Stop button below.",
     who_h2='Wherever there are<br>no subtitles, <span class="mark-l">it helps</span>',
@@ -367,13 +351,6 @@ EN_PAIRS = common(EN) + [
     ('<span class="bubble b2" lang="en">Wait, what?</span>', '<span class="bubble b2" lang="zh-Hant">真的假的？</span>'),
 ]
 EN_BLOCKS = [
-    (*HEARD, heard("Listening", [
-        ("ko", "다음 투어 때 런던에도 갈게요!", "We’re coming to London on the next tour!", "한국어 → English"),
-        ("zh-Hant", "期中報告下週五要交。", "The midterm paper is due next Friday.", "中文 → English"),
-        ("ja", JA_RUBY_HARD, "Honestly, it’s tough.", "日本語 → English"),
-        ("fr", "Le prochain train arrive dans trois minutes.", "The next train arrives in three minutes.", "Français → English"),
-        ("es", "¿Nos vemos mañana a las diez?", "See you tomorrow at ten?", "Español → English"),
-    ])),
     (*BENTO, bento(dict(
         example="Caption example",
         idol=dict(scene="Idol livestream · Mac Audio", title="Fans", desc="Livestreams, fan meetings and variety shows from K-pop groups, Japanese idols and more: understood now, before the official subtitles are out.",
@@ -407,11 +384,10 @@ JA = dict(
     og_title="Instant：リアルタイム翻訳字幕",
     nav="メイン", who="こんな人に", how="使い方", faq="よくある質問", download="ダウンロード",
     lang_label="言語 · Language", lang_short="日本語",
-    badge="無料<br>OSS", note="聞いたら翻訳", free="無料・オープンソース", ondevice="デバイス上で処理",
+    note="聞いたら翻訳", free="無料・オープンソース", ondevice="デバイス上で処理",
     h1='<span class="mark-y">外国語</span>を聞いて、<br><span class="mark-p">日本語</span>で読む。',
     lede='配信、授業、会議、目の前の会話。話すそばから<span class="squig">2か国語の字幕</span>に。あとから1文ずつ聞き直せます。',
     get_mac="Mac版をダウンロード", iphone_button="iPhone版",
-    heard_label="字幕の例：ひとつのアプリで、いろいろな言語を", listening="聞き取り中",
     alt_mac="Mac版のウインドウ：左に日付順の記録、右に会議の日本語字幕と英語の原文。再生中の文がハイライトされています。",
     alt_live="聞き取り中のiPhone版：日本語訳と英語の原文が1文ずつ表示され、話している途中の文が最後に薄く続き、下に経過時間と赤い停止ボタン。",
     who_h2='字幕のない場面で、<br><span class="mark-l">役に立つ</span>',
@@ -462,13 +438,6 @@ JA_PAIRS = common(JA) + [
     ('<span class="bubble b3" lang="ja">マジで？</span>', '<span class="bubble b3" lang="zh-Hant">真的假的？</span>'),
 ]
 JA_BLOCKS = [
-    (*HEARD, heard("聞き取り中", [
-        ("ko", "다음 투어 때 도쿄에도 갈게요!", "次のツアーでは東京にも行きますね！", "한국어 → 日本語"),
-        ("en", "The midterm paper is due next Friday.", "中間レポートの締め切りは来週の金曜日です。", "English → 日本語"),
-        ("zh-Hant", "下一班車三分鐘後進站。", "次の電車は3分後に到着します。", "中文 → 日本語"),
-        ("fr", "C’est vraiment délicieux !", "本当においしいです！", "Français → 日本語"),
-        ("es", "¿Nos vemos mañana a las diez?", "明日10時に会いましょうか？", "Español → 日本語"),
-    ])),
     (*BENTO, bento(dict(
         example="字幕の例",
         idol=dict(scene="アイドル配信 · Macのサウンド", title="推し活", desc="K-POPグループや海外アーティストの配信、ファンミーティング、バラエティ。公式字幕を待たずに、今すぐわかる。",
@@ -502,11 +471,10 @@ KO = dict(
     og_title="Instant: 실시간 번역 자막",
     nav="주 메뉴", who="이런 분께", how="사용법", faq="자주 묻는 질문", download="다운로드",
     lang_label="언어 · Language", lang_short="한국어",
-    badge="무료<br>오픈소스", note="듣는 즉시 번역", free="무료 오픈소스", ondevice="기기에서 처리",
+    note="듣는 즉시 번역", free="무료 오픈소스", ondevice="기기에서 처리",
     h1='<span class="mark-y">외국어</span>를 듣고,<br><span class="mark-p">한국어</span>로 읽다.',
     lede='라이브 방송, 수업, 회의, 바로 옆의 대화까지. 말하는 즉시 <span class="squig">이중 언어 자막</span>으로. 끝난 뒤에도 한 문장씩 다시 들을 수 있어요.',
     get_mac="Mac용 다운로드", iphone_button="iPhone용",
-    heard_label="자막 예시: 하나의 앱으로 여러 언어를", listening="듣는 중",
     alt_mac="Mac 버전 창: 왼쪽은 날짜순 듣기 기록, 오른쪽은 회의의 한국어 자막과 일본어 원문이며 재생 중인 문장이 강조되어 있어요.",
     alt_live="듣는 중인 iPhone 버전: 한국어 번역과 일본어 원문이 한 문장씩 나타나고, 말하고 있는 문장은 마지막에 흐리게 이어지며, 아래에 경과 시간과 빨간 중지 버튼이 있어요.",
     who_h2='자막이 없는 곳이라면,<br>어디서든 <span class="mark-l">쓸모 있어요</span>',
@@ -557,13 +525,6 @@ KO_PAIRS = common(KO) + [
     ('<span class="bubble b1" lang="ko">안녕하세요!</span>', '<span class="bubble b1" lang="zh-Hant">你好！</span>'),
 ]
 KO_BLOCKS = [
-    (*HEARD, heard("듣는 중", [
-        ("ja", JA_RUBY_HARD, "솔직히 좀 힘드네요.", "日本語 → 한국어"),
-        ("en", "The midterm paper is due next Friday.", "중간 리포트는 다음 주 금요일까지 내야 해요.", "English → 한국어"),
-        ("zh-Hant", "下一班車三分鐘後進站。", "다음 열차는 3분 후에 도착합니다.", "中文 → 한국어"),
-        ("fr", "C’est vraiment délicieux !", "정말 맛있어요!", "Français → 한국어"),
-        ("es", "¿Nos vemos mañana a las diez?", "내일 10시에 볼까요?", "Español → 한국어"),
-    ])),
     (*BENTO, bento(dict(
         example="자막 예시",
         idol=dict(scene="아이돌 라이브 · Mac 사운드", title="덕질", desc="일본 아이돌, 해외 아티스트의 라이브 방송, 팬미팅, 예능. 공식 자막이 나오기 전에 지금 바로 알아들어요.",

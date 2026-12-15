@@ -47,65 +47,31 @@
 
   <main>
     <section class="hero">
-      <div class="bubbles" aria-hidden="true">
-        <span class="bubble b1" lang="ko">안녕하세요!</span>
-        <span class="bubble b2" lang="zh-Hant">真的假的？</span>
-        <span class="bubble b3" lang="ja">マジで？</span>
-        <span class="bubble b4" lang="fr">Bonjour !</span>
-        <span class="bubble b5" lang="es">¡Hola!</span>
-        <span class="emo e1">🎧</span>
-        <span class="emo e2">🌏</span>
-        <span class="badge">Free &amp;<br>open</span>
-        <span class="doodle spark s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
-        <span class="doodle spark s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
-        <span class="doodle spark s3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
-        <span class="doodle waves"><svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 17c4 4 4 10 0 14"/><path d="M15 10c8 7 8 21 0 28"/><path d="M24 3c12 10 12 32 0 42"/></svg></span>
-        <span class="doodle arrow"><svg viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 6C40 4 18 22 30 40c10 15 34 4 26-10C48 16 18 34 20 62c2 24 10 38 20 48"/><path d="M26 104l14 8 4-16"/></svg></span>
-        <span class="doodle note">hear it, read it</span>
-      </div>
-      <div class="wrap hero-text">
-        <ul class="kicker"><li>Mac</li><li>iPhone</li><li>Free &amp; open source</li><li>On device</li></ul>
-        <h1>Hear <span class="mark-y">any language</span>,<br>read it in <span class="mark-p">yours</span>.</h1>
-        <p class="lede">Livestreams, lectures, meetings, the people around you: <span class="squig">bilingual captions</span> as they speak. Afterwards, replay it line by line.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Mac</a>
-          <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone</a>
+      <div class="wrap hero-grid">
+        <div class="bubbles" aria-hidden="true">
+          <span class="bubble b1" lang="ko">안녕하세요!</span>
+          <span class="bubble b2" lang="zh-Hant">真的假的？</span>
+          <span class="bubble b3" lang="ja">マジで？</span>
+          <span class="emo e2">🌏</span>
+          <span class="doodle spark s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+          <span class="doodle spark s3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+          <span class="doodle arrow"><svg viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 6C40 4 18 22 30 40c10 15 34 4 26-10C48 16 18 34 20 62c2 24 10 38 20 48"/><path d="M26 104l14 8 4-16"/></svg></span>
+          <span class="doodle note">hear it, read it</span>
         </div>
-        <div class="heard" aria-label="Caption examples: one app, many languages">
-          <p class="heard-top"><span class="live-dot" aria-hidden="true"></span>Listening</p>
-          <ul>
-            <li>
-              <p class="orig" lang="ko">다음 투어 때 런던에도 갈게요!</p>
-              <p class="tr">We’re coming to London on the next tour!</p>
-              <p class="pair">한국어 → English</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="zh-Hant">期中報告下週五要交。</p>
-              <p class="tr">The midterm paper is due next Friday.</p>
-              <p class="pair">中文 → English</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="ja"><ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。</p>
-              <p class="tr">Honestly, it’s tough.</p>
-              <p class="pair">日本語 → English</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="fr">Le prochain train arrive dans trois minutes.</p>
-              <p class="tr">The next train arrives in three minutes.</p>
-              <p class="pair">Français → English</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="es">¿Nos vemos mañana a las diez?</p>
-              <p class="tr">See you tomorrow at ten?</p>
-              <p class="pair">Español → English</p>
-            </li>
-          </ul>
+        <div class="hero-text">
+          <ul class="kicker"><li>Mac</li><li>iPhone</li><li>Free &amp; open source</li><li>On device</li></ul>
+          <h1>Hear <span class="mark-y">any language</span>,<br>read it in <span class="mark-p">yours</span>.</h1>
+          <p class="lede">Livestreams, lectures, meetings, the people around you: <span class="squig">bilingual captions</span> as they speak. Afterwards, replay it line by line.</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download for Mac</a>
+            <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone</a>
+          </div>
         </div>
         <div class="devices">
           <div class="mac">
             <picture>
               <source type="image/avif" srcset="/images/en/mac.avif 1x, /images/en/mac-2x.avif 2x">
-              <img src="/images/en/mac.png" width="957" height="669" alt="The Mac window: listenings by date on the left; on the right, a meeting’s captions in English over the Japanese originals, the line playing highlighted.">
+              <img src="/images/en/mac.png" width="957" height="669" fetchpriority="high" alt="The Mac window: listenings by date on the left; on the right, a meeting’s captions in English over the Japanese originals, the line playing highlighted.">
             </picture>
           </div>
           <span class="iphone">

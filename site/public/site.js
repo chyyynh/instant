@@ -34,20 +34,6 @@
   if (still.matches) tabs.style.setProperty("--play", "paused");
   tabs.hidden = false;
 }
-// The hero's caption: the next language every few seconds; still with reduced motion.
-{
-  const items = [...document.querySelectorAll(".heard li")];
-  let i = 0;
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    setInterval(() => {
-      if (document.hidden) return;
-      items[i].hidden = true;
-      i = (i + 1) % items.length;
-      items[i].hidden = false;
-    }, 3600);
-  }
-}
-
 // The language menu closes on a click elsewhere or Escape.
 {
   const menu = document.querySelector(".langs");

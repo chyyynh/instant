@@ -47,65 +47,31 @@
 
   <main>
     <section class="hero">
-      <div class="bubbles" aria-hidden="true">
-        <span class="bubble b1" lang="ko">안녕하세요!</span>
-        <span class="bubble b2" lang="en">Wait, what?</span>
-        <span class="bubble b3" lang="zh-Hant">真的假的？</span>
-        <span class="bubble b4" lang="fr">Bonjour !</span>
-        <span class="bubble b5" lang="es">¡Hola!</span>
-        <span class="emo e1">🎧</span>
-        <span class="emo e2">🌏</span>
-        <span class="badge">無料<br>OSS</span>
-        <span class="doodle spark s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
-        <span class="doodle spark s2"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
-        <span class="doodle spark s3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
-        <span class="doodle waves"><svg viewBox="0 0 40 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 17c4 4 4 10 0 14"/><path d="M15 10c8 7 8 21 0 28"/><path d="M24 3c12 10 12 32 0 42"/></svg></span>
-        <span class="doodle arrow"><svg viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 6C40 4 18 22 30 40c10 15 34 4 26-10C48 16 18 34 20 62c2 24 10 38 20 48"/><path d="M26 104l14 8 4-16"/></svg></span>
-        <span class="doodle note">聞いたら翻訳</span>
-      </div>
-      <div class="wrap hero-text">
-        <ul class="kicker"><li>Mac</li><li>iPhone</li><li>無料・オープンソース</li><li>デバイス上で処理</li></ul>
-        <h1><span class="mark-y">外国語</span>を聞いて、<br><span class="mark-p">日本語</span>で読む。</h1>
-        <p class="lede">配信、授業、会議、目の前の会話。話すそばから<span class="squig">2か国語の字幕</span>に。あとから1文ずつ聞き直せます。</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Mac版をダウンロード</a>
-          <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone版</a>
+      <div class="wrap hero-grid">
+        <div class="bubbles" aria-hidden="true">
+          <span class="bubble b1" lang="ko">안녕하세요!</span>
+          <span class="bubble b2" lang="en">Wait, what?</span>
+          <span class="bubble b3" lang="zh-Hant">真的假的？</span>
+          <span class="emo e2">🌏</span>
+          <span class="doodle spark s1"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+          <span class="doodle spark s3"><svg viewBox="0 0 24 24"><path d="M12 0C12.9 7.6 16.4 11.1 24 12C16.4 12.9 12.9 16.4 12 24C11.1 16.4 7.6 12.9 0 12C7.6 11.1 11.1 7.6 12 0Z"/></svg></span>
+          <span class="doodle arrow"><svg viewBox="0 0 90 120" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M70 6C40 4 18 22 30 40c10 15 34 4 26-10C48 16 18 34 20 62c2 24 10 38 20 48"/><path d="M26 104l14 8 4-16"/></svg></span>
+          <span class="doodle note">聞いたら翻訳</span>
         </div>
-        <div class="heard" aria-label="字幕の例：ひとつのアプリで、いろいろな言語を">
-          <p class="heard-top"><span class="live-dot" aria-hidden="true"></span>聞き取り中</p>
-          <ul>
-            <li>
-              <p class="orig" lang="ko">다음 투어 때 도쿄에도 갈게요!</p>
-              <p class="tr">次のツアーでは東京にも行きますね！</p>
-              <p class="pair">한국어 → 日本語</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="en">The midterm paper is due next Friday.</p>
-              <p class="tr">中間レポートの締め切りは来週の金曜日です。</p>
-              <p class="pair">English → 日本語</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="zh-Hant">下一班車三分鐘後進站。</p>
-              <p class="tr">次の電車は3分後に到着します。</p>
-              <p class="pair">中文 → 日本語</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="fr">C’est vraiment délicieux !</p>
-              <p class="tr">本当においしいです！</p>
-              <p class="pair">Français → 日本語</p>
-            </li>
-            <li hidden>
-              <p class="orig" lang="es">¿Nos vemos mañana a las diez?</p>
-              <p class="tr">明日10時に会いましょうか？</p>
-              <p class="pair">Español → 日本語</p>
-            </li>
-          </ul>
+        <div class="hero-text">
+          <ul class="kicker"><li>Mac</li><li>iPhone</li><li>無料・オープンソース</li><li>デバイス上で処理</li></ul>
+          <h1><span class="mark-y">外国語</span>を聞いて、<br><span class="mark-p">日本語</span>で読む。</h1>
+          <p class="lede">配信、授業、会議、目の前の会話。話すそばから<span class="squig">2か国語の字幕</span>に。あとから1文ずつ聞き直せます。</p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/chyyynh/instant/releases/latest/download/Instant.dmg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Mac版をダウンロード</a>
+            <a class="button" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>iPhone版</a>
+          </div>
         </div>
         <div class="devices">
           <div class="mac">
             <picture>
               <source type="image/avif" srcset="/images/ja/mac.avif 1x, /images/ja/mac-2x.avif 2x">
-              <img src="/images/ja/mac.png" width="957" height="669" alt="Mac版のウインドウ：左に日付順の記録、右に会議の日本語字幕と英語の原文。再生中の文がハイライトされています。">
+              <img src="/images/ja/mac.png" width="957" height="669" fetchpriority="high" alt="Mac版のウインドウ：左に日付順の記録、右に会議の日本語字幕と英語の原文。再生中の文がハイライトされています。">
             </picture>
           </div>
           <span class="iphone">
