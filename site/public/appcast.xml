@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.2</title>
-      <pubDate>Mon, 14 Dec 2026 16:38:40 GMT</pubDate>
-      <sparkle:version>12</sparkle:version>
-      <sparkle:shortVersionString>0.2.2</sparkle:shortVersionString>
+      <title>Instant 0.2.3</title>
+      <pubDate>Tue, 15 Dec 2026 02:46:39 GMT</pubDate>
+      <sparkle:version>15</sparkle:version>
+      <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Changed</h3><ul><li>Stopping a listening no longer reshuffles the screen: the captions stay where they were, at the end, with the older ones still dimmed (until something plays), and only the controls change, the live card fading into the player. The window's captions show when each was said while listening too, so they don't shift sideways when it stops; on the Mac the window no longer starts the saved listening over from its first line.</li><li>Mac: no ▶ beside a caption's time under the pointer, nor a speaker beside the one playing; the time turns to the tint, and the caption's ground already shows it can be played, or is.</li></ul><h3>Fixed</h3><ul><li>The Mac app no longer asks for the keychain password at launch. It used to read the saved Soniox and ElevenLabs keys to see whether there were any, which macOS lets only the build that saved them do unasked; now it checks they're there without reading them, and reads one only when listening starts with that engine.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.2/Instant-0.2.2.dmg" type="application/octet-stream" sparkle:edSignature="6MlbocCjd2rlRkcohHxnI6XIwTYOnYZbqwdo4lTvRKoJKsRsbpNQ49S9P2tb6uoUz/piXhtnQPSCEwxA8+eNCQ==" length="12448596" />
+      <description><![CDATA[<h3>Added</h3><ul><li>接著錄 (Continue, ⌘R on the Mac): a saved listening can be listened on into. Its captions stay, the new ones follow with their times counted on, and the new recording is joined to the end of its recording, so it plays through as one.</li></ul><h3>Changed</h3><ul><li>A listening's controls are one floating capsule at the bottom, the same size whether listening or stopped, so nothing moves when listening stops: the time, the level and 停止 while listening; playback and 接著錄 after. The sentence still being heard is the captions' last row, set like them but faint, with no card of its own, and it turns into its caption where it is. On iPhone, 大小 and Share are at the top.</li><li>On the Mac, Space plays and pauses a saved listening's recording.</li></ul><h3>Fixed</h3><ul><li>The last sentence said before stopping is kept, even when its translation was still on its way.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.3/Instant-0.2.3.dmg" type="application/octet-stream" sparkle:edSignature="WJFl4rf+MiVcZruR/v+CMu7t5EGdpqryWiwAVGrzC9t2vM/o+wPY24ZKdV+/zV5r4TpRPQ/74yO/5kqF79t+Bg==" length="12413223" />
     </item>
   </channel>
 </rss>
