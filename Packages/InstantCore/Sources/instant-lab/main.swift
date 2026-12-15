@@ -4,11 +4,11 @@ import InstantCore
 // End-to-end runs of the live pipeline on real audio, played at real-time speed.
 //
 //   instant-lab run <audio> [--start s] [--duration s] [--source ja-JP] [--target zh-Hant-TW] [--trace file]
-//                   [--engine apple|soniox|elevenLabs] [--settle ms] [--stable ms] [--silence ms|off]
+//                   [--engine apple|soniox] [--settle ms] [--stable ms] [--silence ms|off]
 //   instant-lab report <trace.jsonl>
 //
 // `run` writes a trace (default /tmp/instant-trace.jsonl) and prints the report.
-// --engine soniox / elevenLabs recognizes in the cloud instead (needs SONIOX_API_KEY / ELEVENLABS_API_KEY).
+// --engine soniox recognizes in the cloud instead (needs SONIOX_API_KEY).
 // The app writes the same trace when launched with INSTANT_TRACE=<file>.
 
 @MainActor
@@ -36,9 +36,6 @@ func run(_ args: [String]) async -> Int32 {
     if let settle { session.settleDelay = .milliseconds(settle) }
     if let stable { session.stableDelay = .milliseconds(stable) }
     if silence == "off" { session.silenceToSettle = nil } else if let ms = Int(silence) { session.silenceToSettle = .milliseconds(ms) }
-    session.apiKey = { engine in
-        engine.info.key.flatMap { ProcessInfo.processInfo.environment[$0.environment] }.flatMap { $0.isEmpty ? nil : $0 }
-    }
     let watchdog = Task { @MainActor in
         while !Task.isCancelled {
             if session.translationDownload != nil {
@@ -68,7 +65,7 @@ func run(_ args: [String]) async -> Int32 {
 }
 
 func usage() -> Int32 {
-    print("usage: instant-lab run <audio> [--start s] [--duration s] [--source ja-JP] [--target zh-Hant-TW] [--trace file] [--engine apple|soniox|elevenLabs]")
+    print("usage: instant-lab run <audio> [--start s] [--duration s] [--source ja-JP] [--target zh-Hant-TW] [--trace file] [--engine apple|soniox]")
     print("       instant-lab report <trace.jsonl>")
     return 2
 }

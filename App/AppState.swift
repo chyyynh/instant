@@ -8,8 +8,6 @@ import SwiftUI
 final class AppUI {
     /// A text field has focus (the sidebar's search): Space is typed there, not start / stop.
     var textEditing = false
-    /// Which cloud recognizers have a key, for Settings.
-    private(set) var speechKeySet = Dictionary(uniqueKeysWithValues: SpeechEngine.allCases.map { ($0, APIKey.speech($0).isSet) })
     /// Mac: the session is shown as floating captions instead of in the main window. The two are
     /// different views of the same session, never on screen together.
     var overlayShown = false {
@@ -73,11 +71,6 @@ final class AppUI {
     func clear(_ session: LiveSession) {
         player?.stop()
         session.clear()
-    }
-
-    func setSpeechKey(_ key: String?, for engine: SpeechEngine) {
-        APIKey.speech(engine).save(key)
-        speechKeySet[engine] = APIKey.speech(engine).isSet
     }
 }
 

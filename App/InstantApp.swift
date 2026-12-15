@@ -24,8 +24,10 @@ struct InstantApp: App {
             sourceLocale: defaults.string(forKey: Pref.sourceLocale).map(Locale.init(identifier:))
                 ?? Locale(identifier: reader.languageCode == .japanese ? "en-US" : "ja-JP"),
             targetLanguage: defaults.string(forKey: Pref.targetLanguage).map(Locale.Language.init(identifier:)) ?? reader)
+        #if DEBUG
+        // Release builds recognize on device; a cloud engine is for development (Settings › 服務).
         session.engine = UserDefaults.standard.string(forKey: Pref.speechEngine).flatMap(SpeechEngine.init) ?? .apple
-        session.apiKey = { APIKey.speech($0).load() }
+        #endif
         session.recordingEnabled = UserDefaults.standard.object(forKey: Pref.recordingEnabled) as? Bool ?? true
         _session = State(initialValue: session)
         let ui = AppUI()

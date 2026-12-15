@@ -7,6 +7,14 @@ saved data.
 
 ## [Unreleased]
 
+### Removed
+
+- Cloud recognition with your own Soniox or ElevenLabs key, and Settings › 服務 with it: Instant
+  recognizes on this device only, and no longer keeps anything in the keychain, so it never asks
+  for the keychain password. A key saved before stays in the keychain, unused; Keychain Access
+  can delete it (it's under io.github.chyyynh.instant). Cloud recognition is to come back as
+  part of a plan of Instant's own.
+
 ## [0.2.6] - 2026-12-15
 
 ### Changed

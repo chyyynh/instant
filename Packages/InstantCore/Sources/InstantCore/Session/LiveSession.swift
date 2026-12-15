@@ -131,8 +131,11 @@ public final class LiveSession {
 
     /// Who recognizes (and maybe translates) speech. Cloud engines need `apiKey(engine)` to return a key.
     public var engine: SpeechEngine = .apple
-    /// The user's key for a cloud engine, read when a session starts.
-    public var apiKey: (SpeechEngine) -> String? = { _ in nil }
+    /// The key for a cloud engine, read when a session starts: from the engine's environment
+    /// variable, in development.
+    public var apiKey: (SpeechEngine) -> String? = { engine in
+        engine.info.key.flatMap { ProcessInfo.processInfo.environment[$0.environment] }.flatMap { $0.isEmpty ? nil : $0 }
+    }
     /// Recognizes with this provider instead of the engine's, for trying out a recognizer that
     /// isn't an engine yet (Experiments/). The engine should be `.apple`, which needs no key.
     public var makeProvider: ((ProviderOptions) -> SpeechProvider)?
@@ -669,7 +672,8 @@ public enum SessionError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .missingAPIKey(let engine): String(localized: "請先到設定輸入 \(engine.name) 的 API key。", bundle: .module)
+        // Development only: the app offers no cloud engine.
+        case .missingAPIKey(let engine): "\(engine.name): no \(engine.info.key?.environment ?? "API key")"
         case .translationNotInstalled: String(localized: "翻譯語言包沒有下載完成。", bundle: .module)
         case .translationUnsupported: String(localized: "Apple 翻譯不支援這組語言。", bundle: .module)
         }

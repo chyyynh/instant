@@ -421,34 +421,6 @@
         }
       }
     },
-    "聲音會即時上傳到 ElevenLabs（Scribe v2 Realtime）辨識，在這台裝置上翻譯。約 US$0.39／小時。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Streams the sound to ElevenLabs (Scribe v2 Realtime) for recognition, and translates on this device. About US$0.39 an hour."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音声をリアルタイムでElevenLabs（Scribe v2 Realtime）に送って認識し、このデバイス上で翻訳します。1時間あたり約US$0.39。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "소리를 실시간으로 ElevenLabs(Scribe v2 Realtime)에 보내 인식하고, 이 기기에서 번역합니다. 시간당 약 US$0.39."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "声音会实时上传到 ElevenLabs（Scribe v2 Realtime）识别，在这台设备上翻译。约 US$0.39／小时。"
-          }
-        }
-      }
-    },
     "聲音會即時上傳到 Soniox，辨識和翻譯都由 Soniox 處理。約 US$0.18／小時，翻譯不另外收費。": {
       "localizations": {
         "en": {
@@ -529,34 +501,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "语音识别无法使用这个音频格式。"
-          }
-        }
-      }
-    },
-    "請先到設定輸入 %@ 的 API key。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter your %@ API key in Settings first."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先に設定で%@のAPIキーを入力してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "먼저 설정에서 %@ API 키를 입력하세요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先到设置中输入 %@ 的 API 密钥。"
           }
         }
       }

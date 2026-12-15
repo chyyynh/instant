@@ -1,14 +1,16 @@
 import Foundation
 
 /// Who turns speech into text (and, for some, translates it): Apple's on-device recognizer, or a
-/// cloud service the user has a key for. Cloud engines upload the audio.
+/// cloud service. Cloud engines upload the audio.
+///
+/// The app offers Apple alone. Soniox is for development, with its key in the environment, until
+/// Instant has a cloud plan of its own (github.com/chyyynh/instant/issues/1).
 ///
 /// Everything the app shows or needs about an engine is in its `info`. Adding one takes a case,
 /// its `info`, and its provider in `makeProvider`.
 public enum SpeechEngine: String, CaseIterable, Identifiable, Sendable {
     case apple
     case soniox
-    case elevenLabs
 
     public var id: String { rawValue }
 
@@ -25,12 +27,8 @@ public enum SpeechEngine: String, CaseIterable, Identifiable, Sendable {
     }
 
     public struct Key: Sendable {
-        /// Keychain account the key is saved under.
-        public let account: String
-        /// Environment variable that stands in for it in development.
+        /// The environment variable it's read from.
         public let environment: String
-        /// Where to get one.
-        public let url: URL
     }
 
     public var info: Info {
@@ -41,27 +39,13 @@ public enum SpeechEngine: String, CaseIterable, Identifiable, Sendable {
             languages: nil)
         case .soniox: Info(
             name: "Soniox", translates: true,
-            key: Key(account: "soniox-api-key", environment: "SONIOX_API_KEY",
-                     url: URL(string: "https://console.soniox.com")!),
+            key: Key(environment: "SONIOX_API_KEY"),
             summary: String(localized: "聲音會即時上傳到 Soniox，辨識和翻譯都由 Soniox 處理。約 US$0.18／小時，翻譯不另外收費。", bundle: .module),
             // docs.soniox.com/stt/concepts/supported-languages, real-time and async alike.
             languages: """
                 af sq ar az eu be bn bs bg ca zh hr cs da nl en et fi fr gl de el gu he hi hu is id it ja \
                 kn kk ko lv lt mk ms ml mr no fa pl pt pa ro ru sr sk sl es su sw sv tl ta te th tr uk ur \
                 uz vi cy
-                """.split(separator: " ").map(String.init))
-        case .elevenLabs: Info(
-            name: "ElevenLabs", translates: false,
-            key: Key(account: "elevenlabs-api-key", environment: "ELEVENLABS_API_KEY",
-                     url: URL(string: "https://elevenlabs.io/app/settings/api-keys")!),
-            summary: String(localized: "聲音會即時上傳到 ElevenLabs（Scribe v2 Realtime）辨識，在這台裝置上翻譯。約 US$0.39／小時。", bundle: .module),
-            // The Scribe list on elevenlabs.io/docs/overview/capabilities/speech-to-text, in ISO
-            // 639-1 where there is one (the service takes either).
-            languages: """
-                af am ar hy as ast az be bn bs bg my yue ca ceb ny hr cs da nl en et fil fi fr ff gl lg \
-                ka de el gu ha he hi hu is ig id ga it ja jv kea kn kk km ko ku ky lo lv ln lt luo lb mk \
-                ms ml mt zh mi mr mn ne nso no oc or ps fa pl pt pa ro ru sr sn sd si sk sl so es sw sv \
-                ta tg te th tr uk umb ur uz vi cy wo xh zu
                 """.split(separator: " ").map(String.init))
         }
     }
@@ -83,7 +67,6 @@ public enum SpeechEngine: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .apple: AppleProvider(locale: options.source)
         case .soniox: CloudProvider(Soniox(options))
-        case .elevenLabs: CloudProvider(ElevenLabs(options))
         }
     }
 }

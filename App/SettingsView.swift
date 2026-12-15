@@ -18,9 +18,11 @@ struct SettingsView: View {
             Tab("字幕", systemImage: "captions.bubble", value: "captions") {
                 Form { CaptionSettings() }.formStyle(.grouped)
             }
+            #if DEBUG
             Tab("服務", systemImage: "key", value: "services") {
                 Form { RecognitionSettings() }.formStyle(.grouped)
             }
+            #endif
             Tab("AI", systemImage: "sparkles", value: "ai") {
                 Form { AIAppSettings() }.formStyle(.grouped)
             }
@@ -181,7 +183,9 @@ struct SettingsSheet: View {
             Form {
                 Section("語言") { LanguagePickers(session: session) }
                 Section { RecordingToggle() }
+                #if DEBUG
                 RecognitionSettings()
+                #endif
                 CaptionSettings()
             }
             .navigationTitle("設定")
@@ -208,11 +212,11 @@ private struct RecordingToggle: View {
     }
 }
 
-/// Who recognizes speech: on-device, or a cloud service with the user's key.
+#if DEBUG
+/// Development: recognizing with a cloud service, its key in the environment (SONIOX_API_KEY).
+/// Release builds recognize on device only, until Instant's own cloud plan (issue #1).
 private struct RecognitionSettings: View {
     @Environment(LiveSession.self) private var session
-    @Environment(AppUI.self) private var ui
-    @State private var key = ""
 
     var body: some View {
         let engine = session.engine
@@ -228,36 +232,9 @@ private struct RecognitionSettings: View {
         } footer: {
             Text(engine.info.summary)
         }
-        if let apiKey = engine.info.key {
-            Section {
-                if ui.speechKeySet[engine] == true {
-                    LabeledContent("API key", value: "已設定")
-                    Button("移除 API key", role: .destructive) { ui.setSpeechKey(nil, for: engine) }
-                } else {
-                    HStack {
-                        SecureField("API key", text: $key, prompt: Text("貼上 API key"))
-                            .onSubmit(save)
-                        Button("儲存", action: save)
-                            .disabled(key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                    }
-                    Link("取得 API key", destination: apiKey.url)
-                }
-            } header: {
-                Text(engine.name)
-            } footer: {
-                Text("API key 存在這台裝置的鑰匙圈裡。")
-            }
-            .onChange(of: engine) { key = "" }
-        }
-    }
-
-    private func save() {
-        let trimmed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        ui.setSpeechKey(trimmed, for: session.engine)
-        key = ""
     }
 }
+#endif
 
 /// Caption size, original text, and the floating captions (Mac).
 private struct CaptionSettings: View {

@@ -36,8 +36,7 @@ import ScreenCaptureKit
 ///   (INSTANT_LIBRARY=<title> the first whose title starts so), INSTANT_PLAY_SENTENCE=<n> then
 ///   plays its sentence n (from 0);
 ///   INSTANT_LIBRARY_DIR=<dir> keeps listenings somewhere else than Application Support.
-///   INSTANT_NO_KEYCHAIN=1 reads no API keys (a second copy would ask for the keychain); with
-///   CFFIXED_USER_HOME=<dir> a copy keeps its settings apart from the installed one's.
+///   With CFFIXED_USER_HOME=<dir> a copy keeps its settings apart from the installed one's.
 ///   iPhone: INSTANT_SIDEBAR=1 opens with the drawer of listenings out.
 ///   Mac: INSTANT_SIDEBAR=0 opens with the sidebar hidden.
 private struct DemoMeeting: Decodable {
