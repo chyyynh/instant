@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.12</title>
-      <pubDate>Tue, 15 Dec 2026 16:39:51 GMT</pubDate>
-      <sparkle:version>32</sparkle:version>
-      <sparkle:shortVersionString>0.2.12</sparkle:shortVersionString>
+      <title>Instant 0.2.13</title>
+      <pubDate>Tue, 15 Dec 2026 17:06:20 GMT</pubDate>
+      <sparkle:version>34</sparkle:version>
+      <sparkle:shortVersionString>0.2.13</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Added</h3><ul><li>Playback lights up the words as they're said: in the sentence being played, the original text up to the word at the playhead is at full strength and the rest fainter. For listenings heard from this version on; a sentence whose word times aren't known is marked as a whole, as before.</li><li>Listenings keep when each word was said, in <code>words.json</code> beside <code>listening.json</code>: one list a caption, each word as <code>["word", start, end]</code> in seconds.</li></ul><h3>Changed</h3><ul><li>A caption shown before its sentence was final (most are) now takes the exact times once the recognizer's final result arrives, so playing a sentence starts and ends closer to it. Until now it kept the estimate, good to about a second.</li><li>The sentence cutter also takes a silence between two words as a pause, for recognizers that time the sound alone; Apple's, whose times run on through silences, is cut as before.</li><li>Tests for how speech is cut into sentences and for the transcript (<code>swift test</code> in Packages/InstantCore).</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.12/Instant-0.2.12.dmg" type="application/octet-stream" sparkle:edSignature="prxJu1mpcKnU2nn+dtpkyBorYifjeKxmgBOoxKztC2cXdOaujxQjhaKyr3VWD9lKGqwsY0H3PJlTnenzUBV+Dw==" length="15774099" />
+      <description><![CDATA[<h3>Added</h3><ul><li>Mac: 聽完再辨識一次 (Settings › 一般). When a listening stops, its recording is recognized again, whole, by Cohere Transcribe 2 Nano running on this Mac, and those captions take the live ones' place: more accurate, punctuated, translated again on device, each word timed. On 100 clips of Japanese television speech it gets 8% of the characters wrong where the live recognizer gets 22%. Five minutes of speech take about seven seconds; the first time after the model is installed (or the app updated) adds up to a minute while it's compiled for the Mac. For the 14 languages the model knows, and not for listenings the cloud recognized.</li><li>The model (570 MB) is downloaded from Hugging Face when asked for in Settings, into Application Support, and can be removed there.</li><li>A listening's "⋯" menu: 重新辨識 for one with a recording, 還原即時字幕 to go back. The live captions are kept beside the listening (<code>listening-live.json</code>, <code>words-live.json</code>).</li><li><code>instant-lab relisten &lt;audio&gt;</code> prints a recording's captions as the app would make them.</li></ul><h3>Changed</h3><ul><li>A pause never starts a sentence at a small kana, a long vowel mark or a closing punctuation mark, whatever the recognizer's times say.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.13/Instant-0.2.13.dmg" type="application/octet-stream" sparkle:edSignature="ONLa5+wOuLFQSPzqiPTt/Fl44Qia9qeezaxVthd7JjXVyxfVvZLJm6SvR+sP6hGnibzEpIbxkZukdyVn2S7MAQ==" length="19148013" />
     </item>
   </channel>
 </rss>
