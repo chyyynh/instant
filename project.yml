@@ -81,7 +81,7 @@ targets:
         # App/AppIcon.icon, made for Icon Composer: one layered icon for macOS and iOS 26.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 0.2.10
-        CURRENT_PROJECT_VERSION: 28
+        CURRENT_PROJECT_VERSION: 29
         SWIFT_VERSION: "6.0"
         # The maintainer's Apple Developer Program team. Apple Development signing keeps the signature stable,
         # so macOS remembers microphone / screen-recording permission across builds.
