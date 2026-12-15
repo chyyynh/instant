@@ -91,6 +91,34 @@
         }
       }
     },
+    "%@，%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@、%2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，%2$@"
+          }
+        }
+      }
+    },
     "%@，共 %@": {
       "localizations": {
         "en": {
@@ -560,6 +588,34 @@
         }
       }
     },
+    "下載": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ダウンロード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다운로드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载"
+          }
+        }
+      }
+    },
     "下載 Instant %@": {
       "localizations": {
         "en": {
@@ -868,6 +924,34 @@
         }
       }
     },
+    "停止聆聽後，用更準確的模型把整段錄音重新辨識，換掉即時字幕並重新翻譯，每個詞的時間也更準。全部在這台 Mac 上處理": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you stop listening, a more accurate model recognizes the whole recording again. Its captions replace the live ones, translated again, and each word is timed more precisely. All on this Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞き終えると、より正確なモデルで録音全体をもう一度認識します。リアルタイムの字幕と置き換え、翻訳もやり直し、単語ごとの時間もより正確になります。すべてこの Mac 上で処理します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "듣기를 멈추면 더 정확한 모델로 녹음 전체를 다시 인식합니다. 실시간 자막을 바꾸고 다시 번역하며, 단어별 시간도 더 정확해집니다. 모두 이 Mac에서 처리합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止聆听后，用更准确的模型把整段录音重新识别，换掉实时字幕并重新翻译，每个词的时间也更准。全部在这台 Mac 上处理"
+          }
+        }
+      }
+    },
     "儲存中…": {
       "localizations": {
         "en": {
@@ -1004,6 +1088,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部在这台 Mac 上处理。"
+          }
+        }
+      }
+    },
+    "再試一次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度試す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 시도"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再试一次"
           }
         }
       }
@@ -3080,6 +3192,62 @@
         }
       }
     },
+    "模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Model"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型"
+          }
+        }
+      }
+    },
+    "模型沒有下載完成": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The model didn't finish downloading"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルをダウンロードできませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델을 다운로드하지 못했습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模型没有下载完成"
+          }
+        }
+      }
+    },
     "檢查更新…": {
       "localizations": {
         "en": {
@@ -3104,6 +3272,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "检查更新…"
+          }
+        }
+      }
+    },
+    "正在下載模型…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading the model…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルをダウンロード中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 다운로드 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载模型…"
+          }
+        }
+      }
+    },
+    "正在準備模型…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing the model…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルを準備中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델 준비 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在准备模型…"
           }
         }
       }
@@ -3304,6 +3528,34 @@
         }
       }
     },
+    "無法重新辨識：%@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't recognize again: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度認識できませんでした：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 인식하지 못했습니다: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法重新识别：%@"
+          }
+        }
+      }
+    },
     "登入以後，你的 Mac 和 iPhone 共用同一個方案和時數，每台裝置請用同一種方式登入。Instant 只會拿到 Apple 或 Google 給的一組代號，不會拿到你的名字和 email。": {
       "localizations": {
         "en": {
@@ -3416,6 +3668,34 @@
         }
       }
     },
+    "移除": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "제거"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除"
+          }
+        }
+      }
+    },
     "第一次使用時，可能要下載語言包。": {
       "localizations": {
         "en": {
@@ -3440,6 +3720,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "第一次使用时，可能要下载语言包。"
+          }
+        }
+      }
+    },
+    "第一次要為這台 Mac 編譯，大約一分鐘": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's compiled for this Mac the first time, which takes about a minute"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初回はこの Mac 向けにコンパイルするため、1 分ほどかかります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "처음에는 이 Mac에 맞게 컴파일하느라 1분쯤 걸립니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一次要为这台 Mac 编译，大约一分钟"
           }
         }
       }
@@ -3580,6 +3888,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "翻译成"
+          }
+        }
+      }
+    },
+    "翻譯語言還沒下載": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the translation language isn't downloaded"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳言語がダウンロードされていません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "번역 언어가 다운로드되지 않았습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻译语言还没下载"
           }
         }
       }
@@ -3860,6 +4196,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "听 Mac 播放的%@"
+          }
+        }
+      }
+    },
+    "聽完再辨識一次": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognize Again When Done"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聞き終えたらもう一度認識"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다 들은 뒤 다시 인식"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "听完再识别一次"
           }
         }
       }
@@ -4368,6 +4732,34 @@
         }
       }
     },
+    "還原即時字幕": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Live Captions"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リアルタイム字幕に戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실시간 자막으로 되돌리기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还原实时字幕"
+          }
+        }
+      }
+    },
     "還沒有聆聽": {
       "localizations": {
         "en": {
@@ -4476,6 +4868,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "重命名…"
+          }
+        }
+      }
+    },
+    "重新翻譯中 %lld%%": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Translating again %lld%%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "翻訳し直し中 %lld%%"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 번역 중 %lld%%"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新翻译中 %lld%%"
+          }
+        }
+      }
+    },
+    "重新辨識": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognize Again"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度認識"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 인식"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新识别"
+          }
+        }
+      }
+    },
+    "重新辨識中…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recognizing again…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "もう一度認識中…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다시 인식 중…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新识别中…"
           }
         }
       }
@@ -4616,6 +5092,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "录音"
+          }
+        }
+      }
+    },
+    "錄音不完整": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "the recording isn't complete"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "録音が完全ではありません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "녹음이 완전하지 않습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "录音不完整"
           }
         }
       }
@@ -4952,6 +5456,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "云端识别比设备上识别更准，目前在测试，需要兑换码。开启以后声音才会上传；没有开，全部在这台设备上处理。"
+          }
+        }
+      }
+    },
+    "需要下載模型": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs a model"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モデルのダウンロードが必要です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모델을 다운로드해야 합니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要下载模型"
+          }
+        }
+      }
+    },
+    "需要開著「錄音」。支援日文、中文、韓文、英文等 14 種語言；雲端辨識的聆聽不會重新辨識。原本的即時字幕會留著，可以從聆聽的「⋯」選單還原。模型從 Hugging Face 下載一次。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needs “Record Audio” on. For 14 languages, among them Japanese, Chinese, Korean and English; listenings recognized in the cloud are left as they are. The live captions are kept, and a listening's “⋯” menu puts them back. The model is downloaded once, from Hugging Face."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「録音」をオンにしておく必要があります。日本語、中国語、韓国語、英語など 14 言語に対応。クラウドで認識した記録は対象外です。元のリアルタイム字幕は残してあり、記録の「⋯」メニューから戻せます。モデルは Hugging Face から一度だけダウンロードします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘녹음’이 켜져 있어야 합니다. 일본어, 중국어, 한국어, 영어 등 14개 언어를 지원하며, 클라우드로 인식한 기록은 다시 인식하지 않습니다. 원래의 실시간 자막은 남겨 두며 기록의 ‘⋯’ 메뉴에서 되돌릴 수 있습니다. 모델은 Hugging Face에서 한 번만 다운로드합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要开着“录音”。支持日语、中文、韩语、英语等 14 种语言；云端识别的聆听不会重新识别。原本的实时字幕会留着，可以从聆听的“⋯”菜单还原。模型从 Hugging Face 下载一次。"
           }
         }
       }

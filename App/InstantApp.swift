@@ -9,6 +9,7 @@ struct InstantApp: App {
     @State private var library: Library
     @State private var cloud: CloudAccount
     #if os(macOS)
+    @State private var relisten: Relisten
     @AppStorage(Pref.showMenuBarExtra) private var showMenuBarExtra = true
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     #endif
@@ -46,6 +47,10 @@ struct InstantApp: App {
         #endif
         _ui = State(initialValue: ui)
         let library = Library()
+        #if os(macOS)
+        let relisten = Relisten()
+        _relisten = State(initialValue: relisten)
+        #endif
         library.follow(session) { event in
             switch event {
             case .started:
@@ -62,6 +67,12 @@ struct InstantApp: App {
                 // At once, not faded over: the listening opens with its captions exactly where they
                 // were, so only the controls change. A crossfade would show both copies of them.
                 if ui.selection == .now, let id { ui.selection = .listening(id) }
+                #if os(macOS)
+                // Heard again with the better model, unless the cloud heard it: that's as good.
+                if let id, relisten.enabled, !session.engine.isCloud {
+                    relisten.hear(id, in: library, target: session.targetLanguage)
+                }
+                #endif
                 // What was just used counts once Soniox has logged the stream.
                 if session.engine.isCloud {
                     Task {
@@ -100,6 +111,7 @@ struct InstantApp: App {
                 .environment(ui)
                 .environment(library)
                 .environment(cloud)
+                .environment(relisten)
         }
         .defaultSize(width: 860, height: 720)
         .defaultLaunchBehavior(.presented)
@@ -123,6 +135,7 @@ struct InstantApp: App {
                 .environment(session)
                 .environment(ui)
                 .environment(cloud)
+                .environment(relisten)
         }
         #else
         WindowGroup {

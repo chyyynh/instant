@@ -162,3 +162,45 @@ private func contiguous(_ text: String, from start: TimeInterval = 0, step: Time
         #expect(Transcript.pieces(of: "後悔します", timedBy: []) == nil)
     }
 }
+
+/// A whole recording's transcript, whose words are timed apart from its text.
+@Suite struct RecordingTokenTests {
+    @Test func punctuationKeepsThePauseAfterIt() {
+        let words = [Word(text: "正解", start: 1, end: 1.4), Word(text: "よっしゃ", start: 2.2, end: 2.8), Word(text: "です", start: 2.8, end: 3)]
+        let tokens = Segmenter.tokens(of: "正解、よっしゃです。", words: words)
+        #expect(Segmenter.text(tokens) == "正解、よっしゃです。")
+        let segments = Segmenter().split(tokens, isFinal: true).segments
+        #expect(segments.map(\.text) == ["正解、", "よっしゃです。"])
+        #expect(segments[0].end == 1.4)
+        #expect(segments[1].start == 2.2)
+        #expect(segments[1].pieces != nil)
+    }
+
+    @Test func aWordTheTextLacksIsLeftOut() {
+        let words = [Word(text: "行き", start: 0, end: 0.4), Word(text: "そう", start: 0.4, end: 0.6), Word(text: "ます", start: 0.6, end: 1)]
+        #expect(Segmenter.text(Segmenter.tokens(of: "行きます。", words: words)) == "行きます。")
+    }
+
+    /// 栄 was put a frame after the word before, then silence, then 養価: one word, said after it.
+    @Test func aSoundStrandedBeforeASilenceGoesWithWhatFollows() {
+        let words = [Word(text: "思う", start: 1, end: 1.5), Word(text: "栄", start: 1.5, end: 1.5), Word(text: "養", start: 2.3, end: 2.5), Word(text: "価", start: 2.5, end: 2.7)]
+        let segments = Segmenter().split(Segmenter.tokens(of: "思う栄養価", words: words), isFinal: true).segments
+        #expect(segments.map(\.text) == ["思う", "栄養価"])
+        #expect(segments[1].start == 2.3)
+    }
+
+    /// Nothing begins with っ, whatever the times say.
+    @Test func aPauseBeforeASmallKanaCutsNothing() {
+        let words = [Word(text: "よ", start: 1, end: 1.2), Word(text: "っしゃー", start: 1.9, end: 2.4)]
+        let segments = Segmenter().split(Segmenter.tokens(of: "よっしゃー", words: words), isFinal: true).segments
+        #expect(segments.map(\.text) == ["よっしゃー"])
+    }
+
+    @Test func englishWordsKeepTheirSpaces() throws {
+        let words = [Word(text: "However,", start: 1.05, end: 1.52), Word(text: "due", start: 2.04, end: 2.15), Word(text: "to", start: 2.18, end: 2.27)]
+        let segments = Segmenter().split(Segmenter.tokens(of: "However, due to", words: words), isFinal: true).segments
+        #expect(segments.map(\.text) == ["However,", "due to"])
+        let line = Line(id: 0, source: segments[1].text, translation: nil, start: 0, end: 0, pieces: segments[1].pieces)
+        #expect(try #require(line.words).map(\.text) == ["due ", "to"])
+    }
+}

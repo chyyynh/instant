@@ -147,6 +147,7 @@ private struct GeneralSettings: View {
         Section {
             RecordingToggle()
         }
+        RelistenSettings()
         Section {
             Toggle("在選單列顯示 Instant", isOn: $showMenuBarExtra)
         }

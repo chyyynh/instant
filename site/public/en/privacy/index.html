@@ -32,6 +32,7 @@
     <ul>
       <li><strong>Audio and captions.</strong> By default, speech recognition and translation are done on your device by features Apple provides in the system. Instant sends no audio or text to any server. The system may download the language models it needs from Apple.</li>
       <li><strong>Listenings and recordings.</strong> They are stored on this device, yours to keep or delete.</li>
+      <li><strong>Recognizing again when done (Mac, optional).</strong> When you turn this on, Instant downloads a speech recognition model once from <a href="https://huggingface.co">Hugging Face</a>; after that the recognition is done on this Mac, and no recording or caption is uploaded. Hugging Face sees your IP address during the download; Instant sends it nothing else.</li>
       <li><strong>Connected AI apps (Mac).</strong> When you let an AI app read your listenings, the data goes to that app directly on this Mac; Instant doesn't use the network for it. What that app does with it is covered by its own privacy policy.</li>
     </ul>
     <p>Instant has no ads and no analytics, and doesn't track you.</p>
@@ -55,6 +56,7 @@
       <li><strong>Cloudflare</strong> hosts Instant's website and server. It handles IP addresses to deliver requests and keeps short-term operational logs.</li>
       <li><strong>Soniox</strong> processes your audio, only while cloud recognition is on.</li>
       <li><strong>Apple and Google</strong>, only if you choose to sign in with them.</li>
+      <li><strong>Hugging Face</strong> serves the model file, only when you download the model for recognizing again.</li>
     </ul>
     <p>Instant doesn't sell your data, and gives it to no one else.</p>
 

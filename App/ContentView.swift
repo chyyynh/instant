@@ -12,6 +12,9 @@ struct ContentView: View {
     #if DEBUG
     @Environment(CloudAccount.self) private var cloud
     #endif
+    #if DEBUG && os(macOS)
+    @Environment(Relisten.self) private var relisten
+    #endif
     #if os(macOS)
     @Environment(\.openSettings) private var openSettings
     @Environment(\.openWindow) private var openWindow
@@ -41,6 +44,7 @@ struct ContentView: View {
             .task {
                 #if os(macOS)
                 await DevAutomation.run(session: session, ui: ui, library: library, cloud: cloud, openSettings: { openSettings() })
+                DevAutomation.run(relisten: relisten, session: session, ui: ui, library: library)
                 #else
                 await DevAutomation.run(session: session, ui: ui, library: library, cloud: cloud, openSettings: {})
                 #endif

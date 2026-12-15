@@ -70,6 +70,31 @@ public struct ListeningArchive: Sendable {
         try JSONEncoder().encode(words).write(to: file, options: .atomic)
     }
 
+    /// Keeps the captions heard live (and their words) aside, before others take their place.
+    /// Once: what's aside is always the live ones.
+    public func keepLive(_ id: SavedListening.ID) {
+        for name in ["listening", "words"] {
+            let aside = directory(id).appending(path: "\(name)-live.json")
+            guard !FileManager.default.fileExists(atPath: aside.path) else { continue }
+            try? FileManager.default.copyItem(at: directory(id).appending(path: "\(name).json"), to: aside)
+        }
+    }
+
+    /// The listening as it was heard live, if that was kept aside, and its words.
+    public func live(_ id: SavedListening.ID) -> (listening: SavedListening, words: [[Word]])? {
+        guard let data = try? Data(contentsOf: directory(id).appending(path: "listening-live.json")),
+              let listening = try? Self.decoder.decode(SavedListening.self, from: data) else { return nil }
+        let words = (try? Data(contentsOf: directory(id).appending(path: "words-live.json")))
+            .flatMap { try? JSONDecoder().decode([[Word]].self, from: $0) } ?? []
+        return (listening, words)
+    }
+
+    public func removeLive(_ id: SavedListening.ID) {
+        for name in ["listening", "words"] {
+            try? FileManager.default.removeItem(at: directory(id).appending(path: "\(name)-live.json"))
+        }
+    }
+
     public func delete(_ id: SavedListening.ID) {
         try? FileManager.default.removeItem(at: directory(id))
     }

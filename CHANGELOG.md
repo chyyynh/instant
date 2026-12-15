@@ -7,6 +7,26 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- Mac: 聽完再辨識一次 (Settings › 一般). When a listening stops, its recording is recognized
+  again, whole, by Cohere Transcribe 2 Nano running on this Mac, and those captions take the live
+  ones' place: more accurate, punctuated, translated again on device, each word timed. On 100
+  clips of Japanese television speech it gets 8% of the characters wrong where the live
+  recognizer gets 22%. Five minutes of speech take about seven seconds; the first time after
+  the model is installed (or the app updated) adds up to a minute while it's compiled for the
+  Mac. For the 14 languages the model knows, and not for listenings the cloud recognized.
+- The model (570 MB) is downloaded from Hugging Face when asked for in Settings, into
+  Application Support, and can be removed there.
+- A listening's "⋯" menu: 重新辨識 for one with a recording, 還原即時字幕 to go back. The
+  live captions are kept beside the listening (`listening-live.json`, `words-live.json`).
+- `instant-lab relisten <audio>` prints a recording's captions as the app would make them.
+
+### Changed
+
+- A pause never starts a sentence at a small kana, a long vowel mark or a closing punctuation
+  mark, whatever the recognizer's times say.
+
 ## [0.2.12] - 2026-12-16
 
 ### Added

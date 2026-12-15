@@ -88,6 +88,7 @@ enum Pref {
     static let showMenuBarExtra = "showMenuBarExtra"
     static let sourceLocale = "sourceLocale"
     static let targetLanguage = "targetLanguage"
+    static let relisten = "relisten"
 }
 
 /// Caption size in points, set by the slider in Settings and ⌘+ / ⌘− / ⌘0. On iOS the views also

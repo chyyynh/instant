@@ -282,6 +282,42 @@ final class Library {
         }
     }
 
+    /// Puts captions made from the recording in place of the ones heard live, which are kept
+    /// aside (`restoreLive`). Not if the listening has changed since `before` (it was listened
+    /// on into, or deleted): false then.
+    @discardableResult
+    func replaceCaptions(of id: SavedListening.ID, with captions: [SavedListening.Caption], words: [[Word]],
+                         by model: String, ifStill before: [SavedListening.Caption]) -> Bool {
+        guard id != liveID, id != joiningID, id != continuing, !captions.isEmpty,
+              let index = listenings.firstIndex(where: { $0.id == id }), listenings[index].captions == before else { return false }
+        archive.keepLive(id)
+        var listening = listenings[index]
+        // A title taken from what was said follows what was said.
+        if listening.title == SavedListening.title(from: before), let title = SavedListening.title(from: captions) {
+            listening.title = title
+        }
+        listening.captions = captions
+        listening.relistened = model
+        listenings[index] = listening
+        try? write(listening)
+        try? archive.write(words: words, for: id)
+        return true
+    }
+
+    /// Back to the captions heard live, after `replaceCaptions`.
+    func restoreLive(_ id: SavedListening.ID) {
+        guard id != liveID, let index = listenings.firstIndex(where: { $0.id == id }), listenings[index].relistened != nil,
+              let live = archive.live(id) else { return }
+        var listening = listenings[index]
+        if listening.title == SavedListening.title(from: listening.captions) { listening.title = live.listening.title }
+        listening.captions = live.listening.captions
+        listening.relistened = nil
+        listenings[index] = listening
+        try? write(listening)
+        try? archive.write(words: live.words, for: id)
+        archive.removeLive(id)
+    }
+
     func rename(_ id: SavedListening.ID, to title: String) {
         guard let index = listenings.firstIndex(where: { $0.id == id }), !title.isEmpty else { return }
         listenings[index].title = title

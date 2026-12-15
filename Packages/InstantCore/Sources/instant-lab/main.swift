@@ -1,11 +1,13 @@
 import Foundation
 import InstantCore
+import InstantRelisten
 
 // End-to-end runs of the live pipeline on real audio, played at real-time speed.
 //
 //   instant-lab run <audio> [--start s] [--duration s] [--source ja-JP] [--target zh-Hant-TW] [--trace file]
 //                   [--engine apple|soniox] [--settle ms] [--stable ms] [--silence ms|off]
 //   instant-lab report <trace.jsonl>
+//   instant-lab relisten <audio> [--source ja-JP] [--models dir]
 //
 // `run` writes a trace (default /tmp/instant-trace.jsonl) and prints the report.
 // --engine soniox recognizes in the cloud instead (needs SONIOX_API_KEY).
@@ -70,9 +72,42 @@ func run(_ args: [String]) async -> Int32 {
     return 0
 }
 
+/// Hears a recording whole with the model the app re-recognizes with, and prints its captions.
+/// The model is downloaded into `--models` (default: the app's) if it isn't there.
+func relisten(_ args: [String]) async -> Int32 {
+    var args = args
+    func option(_ name: String, _ fallback: String) -> String {
+        guard let i = args.firstIndex(of: name), i + 1 < args.count else { return fallback }
+        defer { args.removeSubrange(i...i + 1) }
+        return args[i + 1]
+    }
+    let source = option("--source", "ja-JP")
+    let models = URL(fileURLWithPath: option("--models", RelistenModel.standardFolder.path), isDirectory: true)
+    guard let path = args.first else { return usage() }
+    do {
+        if !RelistenModel.isInstalled(in: models) {
+            print("downloading \(RelistenModel.name) into \(models.path)…")
+            try await RelistenModel.install(in: models) { _ in }
+        }
+        let started = ContinuousClock.now
+        let lines = try await Relistener.lines(of: URL(fileURLWithPath: path), source: Locale(identifier: source), modelFolder: models)
+        let took = Trace.seconds(ContinuousClock.now - started)
+        for line in lines {
+            print(String(format: "%7.2f–%7.2f  ", line.start, line.end) + line.source + (line.words == nil ? "  (no word times)" : ""))
+        }
+        let length = lines.map { $0.source.count }
+        print("\(lines.count) captions in \(String(format: "%.1f", took)) s; \(lines.filter { $0.words != nil }.count) with word times; longest \(length.max() ?? 0) characters, \(length.filter { $0 <= 5 }.count) of 5 or fewer")
+        return 0
+    } catch {
+        print("failed: \(error)")
+        return 1
+    }
+}
+
 func usage() -> Int32 {
     print("usage: instant-lab run <audio> [--start s] [--duration s] [--source ja-JP] [--target zh-Hant-TW] [--trace file] [--engine apple|soniox]")
     print("       instant-lab report <trace.jsonl>")
+    print("       instant-lab relisten <audio> [--source ja-JP] [--models dir]")
     return 2
 }
 
@@ -163,5 +198,6 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments.first {
 case "run": exit(await run(Array(arguments.dropFirst())))
 case "report" where arguments.count > 1: report(arguments[1]); exit(0)
+case "relisten": exit(await relisten(Array(arguments.dropFirst())))
 default: exit(usage())
 }

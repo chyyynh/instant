@@ -10,10 +10,20 @@ let package = Package(
         .library(name: "InstantCore", targets: ["InstantCore"]),
         .executable(name: "instant-lab", targets: ["instant-lab"]),
         .executable(name: "instant-mcp", targets: ["instant-mcp"]),
+        .library(name: "InstantRelisten", targets: ["InstantRelisten"]),
+    ],
+    dependencies: [
+        // Runs Cohere Transcribe 2 in Core ML, for InstantRelisten. Speech recognition alone:
+        // without its traits it leaves out speech synthesis, speaker diarization and the text
+        // normalizer (a prebuilt binary).
+        .package(url: "https://github.com/FluidInference/FluidAudio", exact: "0.18.7", traits: []),
     ],
     targets: [
         .target(name: "InstantCore", resources: [.process("Localizable.xcstrings")]),
-        .executableTarget(name: "instant-lab", dependencies: ["InstantCore"]),
+        // Hears a finished recording again with a model more accurate than the live one. Its own
+        // library, so only what uses it (the Mac app, instant-lab) links the model's runtime.
+        .target(name: "InstantRelisten", dependencies: ["InstantCore", .product(name: "FluidAudio", package: "FluidAudio")]),
+        .executableTarget(name: "instant-lab", dependencies: ["InstantCore", "InstantRelisten"]),
         // Instant's listenings for AI apps over MCP; Instant.app carries it in Contents/MacOS.
         .executableTarget(name: "instant-mcp", dependencies: ["InstantCore"]),
         .testTarget(name: "InstantCoreTests", dependencies: ["InstantCore"]),

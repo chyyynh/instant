@@ -38,6 +38,11 @@ import ScreenCaptureKit
 ///   INSTANT_LIBRARY_DIR=<dir> keeps listenings somewhere else than Application Support.
 ///   iPhone: INSTANT_SIDEBAR=1 opens with the drawer of listenings out.
 ///   Mac: INSTANT_SIDEBAR=0 opens with the sidebar hidden.
+/// - Mac, hearing a recording again: INSTANT_MODELS_DIR=<dir> keeps the model somewhere else than
+///   Application Support, and INSTANT_RELISTEN=1 turns "聽完再辨識一次" on for this run without
+///   saving that. INSTANT_RELISTEN_INSTALL=1 downloads the model as the button in Settings does.
+///   With INSTANT_LIBRARY: INSTANT_RELISTEN_AT=<s> hears that listening again, as its menu does,
+///   and INSTANT_RESTORE_AT=<s> puts its live captions back.
 /// - The cloud: INSTANT_CLOUD_URL=<url> is another one (`npm run dev` in cloud/), and
 ///   INSTANT_CLOUD_TOKEN_FILE=<file> keeps the account's token there, not in the keychain, and
 ///   what the account has out of the settings (which a second copy shares with the installed
@@ -51,6 +56,29 @@ private struct DemoMeeting: Decodable {
 }
 
 enum DevAutomation {
+    #if os(macOS)
+    @MainActor
+    static func run(relisten: Relisten, session: LiveSession, ui: AppUI, library: Library) {
+        let env = ProcessInfo.processInfo.environment
+        if env["INSTANT_RELISTEN_INSTALL"] == "1" { relisten.install() }
+        func shown() -> SavedListening.ID? {
+            if case .listening(let id) = ui.selection { id } else { nil }
+        }
+        if let at = env["INSTANT_RELISTEN_AT"].flatMap(Double.init) {
+            Task {
+                try? await Task.sleep(for: .seconds(at))
+                if let id = shown() { relisten.hear(id, in: library, target: session.targetLanguage) }
+            }
+        }
+        if let at = env["INSTANT_RESTORE_AT"].flatMap(Double.init) {
+            Task {
+                try? await Task.sleep(for: .seconds(at))
+                if let id = shown() { library.restoreLive(id) }
+            }
+        }
+    }
+    #endif
+
     @MainActor
     static func run(session: LiveSession, ui: AppUI, library: Library, cloud: CloudAccount,
                     openSettings: @escaping @MainActor () -> Void) async {

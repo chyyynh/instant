@@ -30,6 +30,10 @@ targets:
     dependencies:
       - package: InstantCore
         product: InstantCore
+      # Hears a recording again with a better model (App/Relisten.swift); Mac only for now.
+      - package: InstantCore
+        product: InstantRelisten
+        destinationFilters: [macOS]
       - package: Sparkle
         destinationFilters: [macOS]
       # The Mac app carries instant-mcp (Contents/MacOS), for AI apps to start.

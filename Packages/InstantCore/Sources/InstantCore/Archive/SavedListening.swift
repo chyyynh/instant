@@ -44,6 +44,9 @@ public struct SavedListening: Codable, Identifiable, Hashable, Sendable {
     public var captions: [Caption]
     public var conversation: [Message]
     public var hasAudio: Bool
+    /// The model its recording was heard again with, when its captions are from that and not
+    /// the ones heard live ("Cohere Transcribe 2 Nano").
+    public var relistened: String?
 
     public init(id: UUID = UUID(), title: String, date: Date, duration: TimeInterval = 0, input: String, languages: String,
                 source: String?, captions: [Caption] = [], hasAudio: Bool = false) {
@@ -71,6 +74,7 @@ public struct SavedListening: Codable, Identifiable, Hashable, Sendable {
         captions = try container.decode([Caption].self, forKey: .captions)
         conversation = try container.decodeIfPresent([Message].self, forKey: .conversation) ?? []
         hasAudio = try container.decode(Bool.self, forKey: .hasAudio)
+        relistened = try container.decodeIfPresent(String.self, forKey: .relistened)
     }
 
     /// The transcript as plain text, like the live one.
