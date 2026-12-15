@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-15
+
 ### Added
 
 - iPhone: Sign in with Apple, in Settings › 雲端 › 帳號, makes the cloud account yours rather
@@ -240,7 +242,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.8...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.9...HEAD
+[0.2.9]: https://github.com/chyyynh/instant/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/chyyynh/instant/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/chyyynh/instant/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/chyyynh/instant/compare/v0.2.5...v0.2.6
