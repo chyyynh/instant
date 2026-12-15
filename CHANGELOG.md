@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.13] - 2026-12-16
+
 ### Added
 
 - Mac: 聽完再辨識一次 (Settings › 一般). When a listening stops, its recording is recognized
@@ -306,7 +308,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.12...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.13...HEAD
+[0.2.13]: https://github.com/chyyynh/instant/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/chyyynh/instant/compare/v0.2.11...v0.2.12
 [0.2.11]: https://github.com/chyyynh/instant/compare/v0.2.10...v0.2.11
 [0.2.10]: https://github.com/chyyynh/instant/compare/v0.2.9...v0.2.10
