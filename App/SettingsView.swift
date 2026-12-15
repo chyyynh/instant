@@ -216,6 +216,7 @@ private struct CloudSettings: View {
     @Environment(LiveSession.self) private var session
     @Environment(CloudAccount.self) private var cloud
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.webAuthenticationSession) private var browser
     @State private var code = ""
     @State private var confirmingDelete = false
 
@@ -257,7 +258,7 @@ private struct CloudSettings: View {
                     Text("雲端辨識比裝置上辨識更準，目前在測試，需要兌換碼。開啟以後聲音才會上傳；沒有開，全部在這台裝置上處理。")
                 }
             }
-            if CloudAccount.signsInWithApple { account }
+            account
         }
         .task { await cloud.refresh(for: session) }
     }
@@ -285,6 +286,21 @@ private struct CloudSettings: View {
                         Text("帳號和它的方案會從你所有的裝置刪除，無法復原。")
                     }
             } else {
+                #if os(macOS)
+                // Apple's web page: the system's button is only for apps from the App Store.
+                Button {
+                    Task { await cloud.signIn(with: .apple, in: browser) }
+                } label: {
+                    Label("使用 Apple 登入", systemImage: "apple.logo")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(colorScheme == .dark ? .black : .white)
+                        .frame(maxWidth: 280, minHeight: 36, maxHeight: 36)
+                        .background(colorScheme == .dark ? .white : .black, in: .rect(cornerRadius: 6))
+                }
+                .buttonStyle(.plain)
+                .frame(maxWidth: .infinity)
+                .disabled(cloud.busy)
+                #else
                 SignInWithAppleButton(.signIn, onRequest: cloud.prepare) { result in
                     Task { await cloud.signIn(result) }
                 }
@@ -292,6 +308,7 @@ private struct CloudSettings: View {
                 .frame(maxWidth: 280, minHeight: 36, maxHeight: 36)
                 .frame(maxWidth: .infinity)
                 .disabled(cloud.busy)
+                #endif
             }
         } header: {
             Text("帳號")

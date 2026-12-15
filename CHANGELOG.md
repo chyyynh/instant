@@ -7,6 +7,13 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- Mac: Sign in with Apple, in Settings › 雲端 › 帳號. It opens Apple's web page in the system's
+  sign-in window (Apple allows the built-in way only in apps from the App Store) and ends up in
+  the same account as on the iPhone: one plan and one month's hours for both. A plan from a
+  code on this Mac moves to the account. As on the iPhone, Instant gets only Apple's id for you.
+
 ## [0.2.9] - 2026-12-15
 
 ### Added

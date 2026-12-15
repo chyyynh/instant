@@ -9,6 +9,10 @@ import SwiftUI
 /// Redeeming a code makes this device one, with no name or email; signing in with Apple makes it
 /// the person's, the same on their Mac and iPhone, with only Apple's id for them. Either way
 /// the app holds a session token, in the keychain, and without one never talks to the cloud.
+///
+/// The iPhone signs in with the system's Sign in with Apple. The Mac can't: Apple allows that
+/// only in apps from the App Store, and this one is a download. It signs in on Apple's web page
+/// instead, in the system's sign-in window, and ends up with the same account.
 @MainActor
 @Observable
 final class CloudAccount {
@@ -65,16 +69,6 @@ final class CloudAccount {
     /// Signed in with Apple: the account is the person's, not just this device's.
     var isSignedIn: Bool { summary?.signedIn == true }
 
-    /// Whether this build can sign in with Apple. The Mac download can't: Apple allows it only
-    /// in apps from the App Store (and in development).
-    static var signsInWithApple: Bool {
-        #if os(iOS) || DEBUG
-        true
-        #else
-        false
-        #endif
-    }
-
     func redeem(_ code: String) async {
         await change { try await self.api.redeem(code) }
     }
@@ -97,6 +91,23 @@ final class CloudAccount {
             // Closing Apple's sheet isn't a problem to report.
             problem = (error as? ASAuthorizationError)?.code == .canceled ? nil : error.localizedDescription
         }
+    }
+
+    /// Signs in on the provider's web page. The cloud sends the page back to the app with a
+    /// code, and the app collects its session with it and a secret only it has.
+    func signIn(with provider: CloudAPI.Provider, in browser: WebAuthenticationSession) async {
+        let verifier = UUID().uuidString + UUID().uuidString
+        let challenge = SHA256.hash(data: Data(verifier.utf8)).map { String(format: "%02x", $0) }.joined()
+        let back: URL
+        do {
+            back = try await browser.authenticate(using: api.signInPage(provider, challenge: challenge), callback: .customScheme("instant"), additionalHeaderFields: [:])
+        } catch {
+            // Closing the window isn't a problem to report.
+            problem = (error as? ASWebAuthenticationSessionError)?.code == .canceledLogin ? nil : error.localizedDescription
+            return
+        }
+        let code = URLComponents(url: back, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "code" }?.value
+        await change { try await self.api.signIn(code: code ?? "", verifier: verifier) }
     }
 
     /// This device forgets the account; it's still there to sign in to.
@@ -179,6 +190,19 @@ struct CloudAPI: Sendable {
         try await begin("v1/signin/apple", ["identityToken": identityToken, "nonce": nonce])
     }
 
+    /// Who an account can sign in with, on their web page.
+    enum Provider: String { case apple }
+
+    /// Where signing in on the web starts. `challenge` is the SHA-256 of the secret `signIn`
+    /// then proves it has.
+    func signInPage(_ provider: Provider, challenge: String) -> URL {
+        base.appending(path: "v1/signin/\(provider.rawValue)").appending(queryItems: [URLQueryItem(name: "challenge", value: challenge)])
+    }
+
+    func signIn(code: String, verifier: String) async throws -> Summary {
+        try await begin("v1/signin/exchange", ["code": code, "verifier": verifier])
+    }
+
     private func begin(_ path: String, _ body: [String: String]) async throws -> Summary {
         let session: Session = try await send("POST", path, body: body)
         if let token = session.token { CloudToken.save(token) }
@@ -242,7 +266,7 @@ struct CloudAPI: Sendable {
         case "bad_code": String(localized: "兌換碼不正確。")
         case "code_used": String(localized: "這組兌換碼已經用完了。")
         case "too_many": String(localized: "試太多次了，請稍後再試。")
-        case "apple": String(localized: "無法用 Apple 登入，請再試一次。")
+        case "apple", "signin": String(localized: "無法用 Apple 登入，請再試一次。")
         case "no_plan": String(localized: "這台裝置沒有雲端方案。請到設定輸入兌換碼，或關掉雲端辨識。")
         case "quota": String(localized: "這個月的雲端辨識時數用完了。請到設定關掉雲端辨識，改用裝置上辨識。")
         default: String(localized: "雲端辨識暫時無法使用，請稍後再試。")

@@ -1,4 +1,4 @@
-import { createAuth, type Auth, type AuthOptions } from "./auth";
+import { APPLE_WEB, createAuth, moveAccount, type Auth, type AuthOptions } from "./auth";
 
 /// Instant's cloud: accounts, what each may use, and keys for cloud speech.
 ///
@@ -6,6 +6,9 @@ import { createAuth, type Auth, type AuthOptions } from "./auth";
 ///                                                    an account, this device becomes one
 ///   POST /v1/signin/apple  { identityToken, nonce }  the person's account, the same on each of
 ///                                                    their devices; a device's account moves into it
+///   GET  /v1/signin/<provider>?challenge=            the same through the browser (apple, google):
+///   POST /v1/signin/<provider>/callback              to the provider's page and back, and on to
+///   POST /v1/signin/exchange  { code, verifier }     the app, which collects its session
 ///   POST /v1/signout                                 ends this device's session
 ///   GET  /v1/account                                 the plan and this month's use
 ///   POST /v1/account/delete                          deletes the account and what it has
@@ -18,6 +21,8 @@ export interface Env {
   DB: D1Database;
   REDEEM_LIMIT: RateLimit;
   BETTER_AUTH_SECRET: string;
+  /// Google's OAuth client ID (not a secret), once there is one.
+  GOOGLE_CLIENT_ID?: string;
   /// The project key temporary keys are issued from. Never sent to the app.
   SONIOX_API_KEY?: string;
 }
@@ -37,10 +42,15 @@ export function worker(options: AuthOptions = {}) {
       const url = new URL(request.url);
       const route = `${request.method} ${url.pathname}`;
       try {
-        const auth = createAuth(env.DB, env.BETTER_AUTH_SECRET, options);
+        const auth = createAuth(env.DB, env.BETTER_AUTH_SECRET, { ...options, googleClientID: env.GOOGLE_CLIENT_ID });
         switch (route) {
           case "POST /v1/redeem": return await redeem(request, env, auth);
           case "POST /v1/signin/apple": return await signInWithApple(request, env, auth);
+          case "GET /v1/signin/apple": return await startWebSignIn("apple", url, request, env);
+          case "GET /v1/signin/google": return await startWebSignIn("google", url, request, env);
+          case "POST /v1/signin/apple/callback": return await finishWebSignIn("apple", request, env, auth);
+          case "POST /v1/signin/google/callback": return await finishWebSignIn("google", request, env, auth);
+          case "POST /v1/signin/exchange": return await exchange(request, env, auth);
           case "POST /v1/signout": return await signOut(request, auth);
           case "GET /v1/account": return await account(request, env, auth);
           case "POST /v1/account/delete": return await deleteAccount(request, env, auth);
@@ -118,10 +128,11 @@ async function usedSeconds(env: Env, user: string): Promise<number> {
 
 async function summary(env: Env, user: string) {
   const plan = await entitlement(env, user);
-  const apple = await env.DB.prepare("select 1 from account where userId = ? and providerId = 'apple'").bind(user).first();
+  const account = await env.DB.prepare("select providerId from account where userId = ? limit 1").bind(user).first<{ providerId: string }>();
   return {
-    // Signed in with Apple: a person's account, not just this device's.
-    signedIn: apple !== null,
+    // Signed in: a person's account, not just this device's, and with whom (apple, google).
+    signedIn: account !== null,
+    provider: account?.providerId ?? null,
     plan: plan?.plan ?? null,
     monthlySeconds: plan?.monthly_seconds ?? 0,
     usedSeconds: plan ? await usedSeconds(env, user) : 0,
@@ -151,8 +162,97 @@ async function signInWithApple(request: Request, env: Env, auth: Auth): Promise<
   });
   if (!("token" in signedIn) || !signedIn.token) throw new Failure("apple", 401);
   // The identity token has done its work; it isn't kept.
-  await env.DB.prepare("update account set idToken = null where userId = ? and providerId = 'apple'").bind(signedIn.user.id).run();
+  await env.DB.prepare("update account set idToken = null where userId = ?").bind(signedIn.user.id).run();
   return json({ token: signedIn.token, account: await summary(env, signedIn.user.id) });
+}
+
+// Signing in through the browser. The app opens GET /v1/signin/<provider> in the system's sign-in
+// window; the provider's page posts an identity token back to the callback, which signs in with
+// it as above and sends the window to instant://signin?code=…, where the app takes over and
+// collects the session with the code.
+
+type Provider = "apple" | "google";
+
+/// The app's URL scheme, which ends the sign-in window.
+const APP_URL = "instant://signin";
+const WEB_SIGNIN_SECONDS = 600;
+
+function randomToken(): string {
+  return [...crypto.getRandomValues(new Uint8Array(32))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function startWebSignIn(provider: Provider, url: URL, request: Request, env: Env): Promise<Response> {
+  const address = request.headers.get("cf-connecting-ip") ?? "";
+  if (!(await env.REDEEM_LIMIT.limit({ key: `signin ${address}` })).success) throw new Failure("too_many", 429);
+  const challenge = url.searchParams.get("challenge") ?? "";
+  if (!/^[0-9a-f]{64}$/.test(challenge)) throw new Failure("bad_request", 400);
+  if (provider === "google" && !env.GOOGLE_CLIENT_ID) throw new Failure("not_found", 404);
+
+  const [state, nonce] = [randomToken(), randomToken()];
+  await env.DB.batch([
+    env.DB.prepare("delete from web_signin where expires_at <= ?").bind(now()),
+    env.DB.prepare("insert into web_signin (state, provider, nonce, challenge, expires_at) values (?, ?, ?, ?, ?)")
+      .bind(state, provider, nonce, challenge, now() + WEB_SIGNIN_SECONDS),
+  ]);
+  // The provider answers with an identity token, posted to the callback. No scope beyond who
+  // the person is: no name, no email.
+  const callback = `${url.origin}/v1/signin/${provider}/callback`;
+  const page = provider === "apple"
+    ? new URL("https://appleid.apple.com/auth/authorize")
+    : new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  page.search = new URLSearchParams(provider === "apple"
+    ? { client_id: APPLE_WEB, redirect_uri: callback, response_type: "code id_token", response_mode: "form_post", state, nonce }
+    : { client_id: env.GOOGLE_CLIENT_ID!, redirect_uri: callback, response_type: "id_token", response_mode: "form_post", scope: "openid", state, nonce },
+  ).toString();
+  return Response.redirect(page.toString(), 302);
+}
+
+async function finishWebSignIn(provider: Provider, request: Request, env: Env, auth: Auth): Promise<Response> {
+  const back = (query: Record<string, string>) => new Response(null, { status: 303, headers: { location: `${APP_URL}?${new URLSearchParams(query)}` } });
+  const form = await request.formData().catch(() => null);
+  const state = form?.get("state");
+  const identityToken = form?.get("id_token");
+  if (typeof state !== "string" || typeof identityToken !== "string") return back({ error: "cancelled" });
+  const started = await env.DB.prepare("select nonce from web_signin where state = ? and provider = ? and code is null and expires_at > ?")
+    .bind(state, provider, now()).first<{ nonce: string }>();
+  if (!started) return back({ error: "expired" });
+
+  const signedIn = await auth.api.signInSocial({ body: { provider, idToken: { token: identityToken, nonce: started.nonce } } }).catch((error) => {
+    console.error(`${provider} web sign-in`, error);
+    return null;
+  });
+  if (!signedIn || !("token" in signedIn) || !signedIn.token) return back({ error: "refused" });
+  const code = randomToken();
+  await env.DB.batch([
+    env.DB.prepare("update web_signin set code = ?, token = ?, user_id = ? where state = ?").bind(code, signedIn.token, signedIn.user.id, state),
+    env.DB.prepare("update account set idToken = null where userId = ?").bind(signedIn.user.id),
+  ]);
+  return back({ code });
+}
+
+/// The app collects the session its browser sign-in made, once, proving it's the one that began
+/// it. A device's account in the request moves into the account signed in to.
+async function exchange(request: Request, env: Env, auth: Auth): Promise<Response> {
+  const body = await request.json<{ code?: unknown; verifier?: unknown }>().catch(() => null);
+  if (typeof body?.code !== "string" || typeof body.verifier !== "string") throw new Failure("bad_request", 400);
+  const row = await env.DB.prepare("delete from web_signin where code = ? and challenge = ? and expires_at > ? returning token, user_id")
+    .bind(body.code, await sha256(body.verifier), now()).first<{ token: string; user_id: string }>();
+  if (!row) throw new Failure("signin", 401);
+
+  const device = await userID(request, auth);
+  if (device && device !== row.user_id) {
+    const anonymous = await env.DB.prepare('select 1 from "user" where id = ? and isAnonymous = 1').bind(device).first();
+    if (anonymous) {
+      await moveAccount(env.DB, device, row.user_id);
+      await env.DB.prepare('delete from "user" where id = ?').bind(device).run();
+    }
+  }
+  return json({ token: row.token, account: await summary(env, row.user_id) });
 }
 
 async function signOut(request: Request, auth: Auth): Promise<Response> {
