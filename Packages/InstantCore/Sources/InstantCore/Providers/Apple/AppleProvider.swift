@@ -88,7 +88,7 @@ public final class AppleProvider: SpeechProvider {
                         tokens = result.text.runs.map { run in
                             let range = run.audioTimeRange
                             return Token(String(result.text[run.range].characters),
-                                         start: range?.start.seconds ?? 0, end: range?.end.seconds ?? 0)
+                                         start: range?.start.seconds ?? 0, end: range?.end.seconds ?? 0, isExact: range != nil)
                         }
                         estimator.reset()
                     } else {

@@ -35,7 +35,7 @@ struct ListeningDetail: View {
                 }
             }
             .onAppear {
-                if listening.hasAudio { player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }) }
+                if listening.hasAudio { player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }, words: library.words(for: listening)) }
             }
             .onDisappear { player?.stop() }
     }

@@ -2,7 +2,7 @@ import AVFoundation
 import InstantCore
 import SwiftUI
 
-/// Listenings, one folder each (listening.json, audio.m4a) in Application Support.
+/// Listenings, one folder each (listening.json, audio.m4a, words.json) in Application Support.
 ///
 /// Every listening is kept: it's written when it starts, its captions as they come (so a crash
 /// loses a few seconds at most), and its recording when it stops.
@@ -26,6 +26,9 @@ final class Library {
     #endif
     /// Set to the title given at the start, until it's replaced by one from what was said.
     @ObservationIgnored private var placeholderTitle: String?
+    /// When each word of the live listening's captions was said, as far as they've been worked
+    /// out: one list a caption (see `ListeningArchive.loadWords`).
+    @ObservationIgnored private var liveWords: [[Word]] = []
     /// The listening the session is starting to continue, until it's running.
     @ObservationIgnored private var continuing: SavedListening.ID?
     /// A listening whose recording is being joined to what was just heard, before it can be
@@ -46,6 +49,12 @@ final class Library {
 
     func audioURL(_ listening: SavedListening) -> URL {
         archive.audioURL(listening.id)
+    }
+
+    /// When each word of each caption was said (empty for a caption where that isn't known), for
+    /// playback to light them up.
+    func words(for listening: SavedListening) -> [[Word]] {
+        archive.loadWords(listening)
     }
 
     /// Where the app answers about what it's hearing now.
@@ -130,13 +139,15 @@ final class Library {
     }
 
     private func begin(_ session: LiveSession) {
-        if let id = continuing, listening(id) != nil {
+        if let id = continuing, let earlier = listening(id) {
             continuing = nil
             liveID = id
             currentID = id
+            liveWords = archive.loadWords(earlier)
             return
         }
         continuing = nil
+        liveWords = []
         let started = session.startedAt ?? .now
         let title = String(localized: "\(started.formatted(date: .omitted, time: .shortened)) 的聆聽")
         let listening = SavedListening(title: title, date: started, input: session.sourceDescription,
@@ -156,6 +167,11 @@ final class Library {
         guard let liveID, let index = listenings.firstIndex(where: { $0.id == liveID }) else { return }
         listenings[index].captions = session.captions.map(Self.caption)
         listenings[index].duration = session.captions.last?.end ?? 0
+        // Only the new captions' words: working them all out again each time would grow with
+        // the listening. Those timed later (see `Transcript.retimed`) are caught up at the end.
+        if liveWords.count < session.captions.count {
+            liveWords += session.captions[liveWords.count...].map { $0.words ?? [] }
+        }
         scheduleWrite(liveID)
     }
 
@@ -168,12 +184,21 @@ final class Library {
         }
         pendingWrite?.cancel()
         var listening = listenings[index]
-        listening.captions = session.captions.map(Self.caption)
+        let lines = session.captions
+        listening.captions = lines.map(Self.caption)
         guard !listening.captions.isEmpty else {
             self.liveID = nil
             delete(liveID)
             return nil
         }
+        // Every caption's words, now that the last times are in. A continued listening's earlier
+        // captions keep the words they had.
+        let known = liveWords
+        liveWords = []
+        let words = await Task.detached {
+            lines.enumerated().map { index, line in line.words ?? (index < known.count ? known[index] : []) }
+        }.value
+        try? archive.write(words: words, for: liveID)
         let offset = session.timeOffset
         let recording = session.recording
         listening.duration = recording.map { offset + $0.duration } ?? max(listening.duration, listening.captions.last?.end ?? 0)
@@ -253,6 +278,7 @@ final class Library {
             try? await Task.sleep(for: .seconds(2))
             guard !Task.isCancelled, let self, let listening = listening(id) else { return }
             try? write(listening)
+            try? archive.write(words: liveWords, for: id)
         }
     }
 
@@ -327,6 +353,8 @@ final class Player {
     let url: URL
     let duration: TimeInterval
     let sentences: [Sentence]
+    /// When each word of each sentence is said, where that's known (`Library.words`).
+    let words: [[Word]]
     private(set) var isPlaying = false
     private(set) var currentTime: TimeInterval = 0
     var rate: Float = 1 {
@@ -348,10 +376,14 @@ final class Player {
     /// start to a moment after its end, so neither is clipped.
     private static let lead: TimeInterval = 0.15
     private static let tail: TimeInterval = 0.25
+    /// A word lights up this much before its time: the position is read every 40 ms, and a word
+    /// lit as it starts reads as on time, one lit after as late.
+    private static let wordLead: TimeInterval = 0.06
 
-    init(url: URL, sentences: [Sentence]) {
+    init(url: URL, sentences: [Sentence], words: [[Word]] = []) {
         self.url = url
         self.sentences = sentences
+        self.words = words
         audio = try? AVAudioPlayer(contentsOf: url)
         audio?.enableRate = true
         // Not prepared here (play() does it): opening a listening stays quick.
@@ -364,6 +396,19 @@ final class Player {
             return bound
         }
         return sentences.lastIndex { $0.start <= currentTime + Self.lead + 0.05 }
+    }
+
+    /// How many of a sentence's words have been said by the playhead, the one being said
+    /// included; nil if its words' times aren't known.
+    func wordsSaid(in sentence: Int) -> Int? {
+        guard words.indices.contains(sentence), !words[sentence].isEmpty else { return nil }
+        return words[sentence].prefix { $0.start <= currentTime + Self.wordLead }.count
+    }
+
+    /// How much of a sentence's text has been said by the playhead, in UTF-16 units from its
+    /// start (what text layout counts in).
+    func lengthSaid(in sentence: Int) -> Int? {
+        wordsSaid(in: sentence).map { words[sentence].prefix($0).reduce(0) { $0 + $1.text.utf16.count } }
     }
 
     func toggle() {
@@ -458,7 +503,7 @@ final class Player {
 }
 
 extension Player {
-    convenience init(url: URL, captions: [(start: TimeInterval, end: TimeInterval)]) {
-        self.init(url: url, sentences: captions.map { Sentence(start: $0.start, end: $0.end) })
+    convenience init(url: URL, captions: [(start: TimeInterval, end: TimeInterval)], words: [[Word]] = []) {
+        self.init(url: url, sentences: captions.map { Sentence(start: $0.start, end: $0.end) }, words: words)
     }
 }

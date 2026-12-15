@@ -1,7 +1,7 @@
 import Foundation
 
-/// Where listenings are kept, one folder each (listening.json, audio.m4a), and reading and
-/// writing them. The app is the only writer; instant-mcp only reads. Each write replaces the file
+/// Where listenings are kept, one folder each (listening.json, audio.m4a, words.json), and reading
+/// and writing them. The app is the only writer; instant-mcp only reads. Each write replaces the file
 /// whole (atomically), so a reader never sees half of one.
 public struct ListeningArchive: Sendable {
     public let folder: URL
@@ -46,6 +46,28 @@ public struct ListeningArchive: Sendable {
     public func write(_ listening: SavedListening) throws {
         try FileManager.default.createDirectory(at: directory(listening.id), withIntermediateDirectories: true)
         try Self.encoder.encode(listening).write(to: directory(listening.id).appending(path: "listening.json"), options: .atomic)
+    }
+
+    /// When each word of each caption was said, for playback: one list a caption, in their order,
+    /// empty where that isn't known. Kept beside the listening, not in it: it's several times the
+    /// captions' size, and only the listening being played needs it.
+    public func loadWords(_ listening: SavedListening) -> [[Word]] {
+        let stored = (try? Data(contentsOf: directory(listening.id).appending(path: "words.json")))
+            .flatMap { try? JSONDecoder().decode([[Word]].self, from: $0) } ?? []
+        // Only words that still spell their caption: a caption changed since has none.
+        return listening.captions.enumerated().map { index, caption in
+            index < stored.count && stored[index].map(\.text).joined() == caption.source ? stored[index] : []
+        }
+    }
+
+    public func write(words: [[Word]], for id: SavedListening.ID) throws {
+        let file = directory(id).appending(path: "words.json")
+        guard words.contains(where: { !$0.isEmpty }) else {
+            try? FileManager.default.removeItem(at: file)
+            return
+        }
+        try FileManager.default.createDirectory(at: directory(id), withIntermediateDirectories: true)
+        try JSONEncoder().encode(words).write(to: file, options: .atomic)
     }
 
     public func delete(_ id: SavedListening.ID) {

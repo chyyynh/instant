@@ -55,6 +55,12 @@ func run(_ args: [String]) async -> Int32 {
     while session.status.isActive { try? await Task.sleep(for: .milliseconds(100)) }
     try? await Task.sleep(for: .seconds(2)) // let trailing translations land
     watchdog.cancel()
+    // How many captions know when each of their words was said (playback lights them up).
+    let timed = session.captions.filter { $0.words != nil }
+    print("word times: \(timed.count) of \(session.captions.count) captions")
+    if let sample = timed.dropFirst(timed.count / 2).first, let words = sample.words {
+        print("  " + words.map { "\($0.text)[\(String(format: "%.2f", $0.start))–\(String(format: "%.2f", $0.end))]" }.joined(separator: " "))
+    }
     Trace.shared.event("lab.done", [
         "status": "\(session.status)",
         "lines": session.transcript.lines.map { ["id": $0.id, "source": $0.source, "translation": $0.translation ?? "", "final": $0.isFinal] as [String: any Sendable] },

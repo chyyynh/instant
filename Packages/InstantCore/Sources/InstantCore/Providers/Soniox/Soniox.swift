@@ -83,7 +83,8 @@ struct SonioxParser: CloudParser {
                 continue
             }
             let token = Token(text, start: offset + (item["start_ms"]?.double ?? 0) / 1000,
-                              end: offset + (item["end_ms"]?.double ?? 0) / 1000)
+                              end: offset + (item["end_ms"]?.double ?? 0) / 1000,
+                              isExact: item["start_ms"]?.double != nil && item["end_ms"]?.double != nil)
             if item["is_final"] == .bool(true) {
                 finals.append(token)
             } else {

@@ -16,5 +16,6 @@ let package = Package(
         .executableTarget(name: "instant-lab", dependencies: ["InstantCore"]),
         // Instant's listenings for AI apps over MCP; Instant.app carries it in Contents/MacOS.
         .executableTarget(name: "instant-mcp", dependencies: ["InstantCore"]),
+        .testTarget(name: "InstantCoreTests", dependencies: ["InstantCore"]),
     ]
 )

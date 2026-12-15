@@ -5,7 +5,8 @@ import SwiftUI
 ///
 /// Live, they fill from the top like subtitles: new lines are added below and the view follows
 /// them once it's full, unless the reader has scrolled back; older lines dim. Saved, with a
-/// recording, tapping a line plays from there and the line being played is marked.
+/// recording, tapping a line plays from there and the line being played is marked, its words
+/// lighting up as they're said where their times are known.
 struct CaptionsView: View {
     struct Item: Equatable {
         let source: String
@@ -126,7 +127,8 @@ struct CaptionsView: View {
                         }
                         CaptionRow(translation: line.translation, original: original ? line.source : nil, points: points,
                                    furigana: furigana, originalFirst: originalFirst,
-                                   dimmed: atEnd && playing == nil && index < captions.count - recentCount)
+                                   dimmed: atEnd && playing == nil && index < captions.count - recentCount,
+                                   lengthSaid: playing == index ? player?.lengthSaid(in: index) : nil)
                             .equatable()
                             .animation(.easeOut(duration: 0.3), value: playing == nil)
                     }
@@ -344,10 +346,14 @@ struct CaptionRow: View, Equatable {
     /// An older caption: its top line fades so the eye lands on the newest. The line below is
     /// already secondary and stays as it is, so readings over kanji remain legible.
     var dimmed = false
+    /// Being played, with its words' times known: how much of the original has been said (UTF-16
+    /// units from its start). That much is lit, the rest fainter.
+    var lengthSaid: Int?
 
     nonisolated static func == (a: Self, b: Self) -> Bool {
         a.translation == b.translation && a.original == b.original && a.points == b.points
             && a.furigana == b.furigana && a.originalFirst == b.originalFirst && a.dimmed == b.dimmed
+            && a.lengthSaid == b.lengthSaid
     }
 
     var body: some View {
@@ -382,10 +388,50 @@ struct CaptionRow: View, Equatable {
         case (false, true): CaptionMetrics.originalPrimaryFont(points)
         case (false, false): CaptionMetrics.originalFont(points)
         }
-        return Text(original)
-            .font(font)
-            .foregroundStyle(primary ? HierarchicalShapeStyle.primary : .secondary)
-            .opacity(primary && dimmed ? 0.55 : 1)
+        return Group {
+            if let lengthSaid {
+                // Drawn glyph by glyph rather than as words of different colors: a change of
+                // color inside 今日 would break the ligature that carries its reading.
+                Text(original)
+                    .font(font)
+                    .foregroundStyle(.primary)
+                    .textRenderer(SpokenText(said: Double(lengthSaid), unsaid: primary ? 0.4 : 0.5))
+                    .animation(.linear(duration: 0.12), value: lengthSaid)
+            } else {
+                Text(original)
+                    .font(font)
+                    .foregroundStyle(primary ? HierarchicalShapeStyle.primary : .secondary)
+                    .opacity(primary && dimmed ? 0.55 : 1)
+            }
+        }
+    }
+}
+
+/// Draws a line with what's been said of it lit and the rest at `unsaid`: `said` is how far in
+/// that goes, in UTF-16 units, and animates, so a word lights from its first character to its last.
+private struct SpokenText: TextRenderer {
+    var said: Double
+    let unsaid: Double
+
+    var animatableData: Double {
+        get { said }
+        set { said = newValue }
+    }
+
+    func draw(layout: Text.Layout, in context: inout GraphicsContext) {
+        // A character's place is only told relative to another's: count from the first drawn.
+        let first = layout.first?.first?.characterIndices.first
+        for line in layout {
+            for run in line {
+                let characters = run.characterIndices
+                for index in run.indices {
+                    let place = first.map { Double($0.distance(to: characters[index])) } ?? 0
+                    var glyph = context
+                    glyph.opacity = unsaid + (1 - unsaid) * min(max(said - place, 0), 1)
+                    glyph.draw(run[index])
+                }
+            }
+        }
     }
 }
 

@@ -73,6 +73,8 @@ public final class LiveSession {
     public private(set) var timeOffset: TimeInterval = 0
     /// The captions of the listening this session continues, shown before its own.
     private var earlier: [Line] = []
+    /// How many of `transcript.retimed` are in `captions`.
+    private var retimedApplied = 0
 
     /// Keep the audio, so it can be played back with the captions after stopping.
     public var recordingEnabled = true
@@ -307,13 +309,14 @@ public final class LiveSession {
     /// one property aren't invalidated by changes to another.
     private func publish() {
         let shown = captions.count - earlier.count
+        // A caption cut from speech in progress gets its exact times when the result is final.
+        if retimedApplied > transcript.retimed.count { retimedApplied = 0 }
+        for index in transcript.retimed[retimedApplied...] where index < shown {
+            captions[earlier.count + index] = onListeningClock(transcript.lines[index])
+        }
+        retimedApplied = transcript.retimed.count
         if shown < transcript.shownCount {
-            captions.append(contentsOf: transcript.lines[shown..<transcript.shownCount].map { line in
-                var line = line
-                line.start += timeOffset
-                line.end += timeOffset
-                return line
-            })
+            captions.append(contentsOf: transcript.lines[shown..<transcript.shownCount].map(onListeningClock))
         }
         let pending = transcript.pendingText
         if pending != pendingText {
@@ -325,6 +328,16 @@ public final class LiveSession {
             }
             draftPending()
         }
+    }
+
+    /// A line of this session, timed from where the listening it continues began.
+    private func onListeningClock(_ line: Line) -> Line {
+        guard timeOffset != 0 else { return line }
+        var line = line
+        line.start += timeOffset
+        line.end += timeOffset
+        line.pieces = line.pieces?.map { Word(text: $0.text, start: $0.start + timeOffset, end: $0.end + timeOffset) }
+        return line
     }
 
     /// Keeps `pendingTranslation` up with `pendingText`, one request at a time: whatever arrived

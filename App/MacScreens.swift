@@ -150,7 +150,7 @@ struct SavedScreen: View {
             // its recording is loaded in place of the last one's.
             .onChange(of: Recording(listening), initial: true) {
                 player?.stop()
-                player = listening.hasAudio ? Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }) : nil
+                player = listening.hasAudio ? Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }, words: library.words(for: listening)) : nil
                 ui.player = player
             }
             .onDisappear {

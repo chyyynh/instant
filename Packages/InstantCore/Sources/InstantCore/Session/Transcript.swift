@@ -11,15 +11,22 @@ public struct Line: Identifiable, Sendable, Equatable {
     /// estimated to about a second for in-progress ones (see `AppleProvider`).
     public var start: TimeInterval = 0
     public var end: TimeInterval = 0
+    /// What it was recognized as, piece by piece with their times, when the recognizer's times
+    /// for it are exact (`Word.words` makes its words of them).
+    public var pieces: [Word]?
 }
 
 public extension Line {
     /// A caption from elsewhere, such as a saved listening that a session continues.
-    init(id: Int, source: String, translation: String?, start: TimeInterval, end: TimeInterval) {
+    init(id: Int, source: String, translation: String?, start: TimeInterval, end: TimeInterval, pieces: [Word]? = nil) {
         self.init(id: id, source: source, translation: translation, isFinal: true)
         self.start = start
         self.end = end
+        self.pieces = pieces
     }
+
+    /// Its words and when each was said, if that's known.
+    var words: [Word]? { pieces.flatMap { Word.words(of: source, from: $0) } }
 }
 
 /// The running transcript, split into segments.
@@ -53,6 +60,10 @@ public struct Transcript: Sendable {
     private var locked: [Segment] = []
     private var translations: [String: String] = [:]
     private var inFlight: Set<String> = []
+    /// Shown lines that got their exact times after they were shown, in the order they did: their
+    /// text and place are as shown, only `start`, `end` and `pieces` changed. Only added to, so
+    /// whoever copied the shown lines can keep count of how far it has caught up.
+    public private(set) var retimed: [Int] = []
 
     public init() {}
 
@@ -89,7 +100,8 @@ public struct Transcript: Sendable {
             let text = Segmenter.text(tokens)
             if !text.isEmpty {
                 translations[text] = translation
-                replaceCurrentResult(with: [Segment(text: text, start: tokens.first?.start ?? 0, end: tokens.last?.end ?? 0)],
+                replaceCurrentResult(with: [Segment(text: text, start: tokens.first?.start ?? 0, end: tokens.last?.end ?? 0,
+                                                    pieces: Segmenter.pieces(tokens))],
                                      isFinal: true)
             } else {
                 replaceCurrentResult(with: [], isFinal: true)
@@ -98,6 +110,7 @@ public struct Transcript: Sendable {
             locked = []
             tail = nil
         case .final(let tokens, nil):
+            timeLocked(from: tokens)
             let (segments, _) = segmenter.split(unlocked(tokens), isFinal: true)
             replaceCurrentResult(with: locked + segments, isFinal: true)
             finalCount = lines.count
@@ -111,7 +124,7 @@ public struct Transcript: Sendable {
     public mutating func settleTail() {
         guard let tail else { return }
         lines.append(Line(id: lines.count, source: tail.text, translation: translations[tail.text], isFinal: false,
-                          start: tail.start, end: tail.end))
+                          start: tail.start, end: tail.end, pieces: tail.pieces))
         locked = lines[finalCount...].map(Self.segment)
         self.tail = nil
         advanceShown()
@@ -163,7 +176,7 @@ public struct Transcript: Sendable {
         lines.removeSubrange(finalCount...)
         for (offset, segment) in segments.enumerated() {
             lines.append(Line(id: finalCount + offset, source: segment.text, translation: translations[segment.text],
-                              isFinal: isFinal, start: segment.start, end: segment.end))
+                              isFinal: isFinal, start: segment.start, end: segment.end, pieces: segment.pieces))
         }
         if shownCount > lines.count {
             // Shown captions are locked, so this shouldn't happen; if it does, the UI loses lines.
@@ -184,7 +197,81 @@ public struct Transcript: Sendable {
     }
 
     private static func segment(_ line: Line) -> Segment {
-        Segment(text: line.source, start: line.start, end: line.end)
+        Segment(text: line.source, start: line.start, end: line.end, pieces: line.pieces)
+    }
+
+    /// Locked lines were cut from results in progress, whose times are guesses. The final result
+    /// has the exact ones, and each locked line takes those of its part of it: found as the
+    /// later results' text is (`unlocked`), then matched character by character, since the final
+    /// often reads a little differently than the line that was shown.
+    private mutating func timeLocked(from tokens: [Token]) {
+        guard !locked.isEmpty, tokens.allSatisfy(\.isExact) else { return }
+        var rest = Segmenter.characters(tokens)
+        for index in locked.indices {
+            let text = locked[index].text
+            let after = Self.dropPrefix(text, from: rest) ?? Self.dropThroughEnding(of: text, from: rest)
+                ?? Self.drop(count: text.filter { !$0.isWhitespace }.count, from: rest)
+            let own = Array(rest.prefix(rest.count - after.count))
+            rest = after
+            guard locked[index].pieces == nil, let pieces = Self.pieces(of: text, timedBy: own),
+                  let first = pieces.first, let last = pieces.last else { continue }
+            locked[index] = Segment(text: text, start: first.start, end: last.end, pieces: pieces)
+            let line = finalCount + index
+            guard lines.indices.contains(line), lines[line].source == text else { continue }
+            lines[line].start = first.start
+            lines[line].end = last.end
+            lines[line].pieces = pieces
+            if line < shownCount { retimed.append(line) }
+        }
+    }
+
+    /// `text`, character by character, with the times of the tokens that say the same: those of
+    /// its characters the tokens have (the longest run of them in common, in order) take theirs,
+    /// and the ones between share the time between. Nil if less than half are in common, when
+    /// the tokens are other speech.
+    static func pieces(of text: String, timedBy tokens: [Token]) -> [Word]? {
+        let characters = Array(text)
+        let spoken = tokens.filter { !$0.text.allSatisfy(\.isWhitespace) }
+        guard !characters.isEmpty, let firstToken = spoken.first, let lastToken = spoken.last else { return nil }
+        // Longest common subsequence, by length of the rest from each pair of positions on.
+        var common = Array(repeating: Array(repeating: 0, count: spoken.count + 1), count: characters.count + 1)
+        for a in characters.indices.reversed() {
+            for b in spoken.indices.reversed() {
+                common[a][b] = String(characters[a]) == spoken[b].text ? common[a + 1][b + 1] + 1 : max(common[a + 1][b], common[a][b + 1])
+            }
+        }
+        let voiced = characters.filter { !$0.isWhitespace }.count
+        guard common[0][0] * 2 >= voiced else { return nil }
+        var times: [(start: TimeInterval, end: TimeInterval)?] = Array(repeating: nil, count: characters.count)
+        var a = 0, b = 0
+        while a < characters.count, b < spoken.count {
+            if String(characters[a]) == spoken[b].text, common[a][b] == common[a + 1][b + 1] + 1 {
+                times[a] = (spoken[b].start, spoken[b].end)
+                a += 1
+                b += 1
+            } else if common[a + 1][b] >= common[a][b + 1] {
+                a += 1
+            } else {
+                b += 1
+            }
+        }
+        // The characters the tokens don't have, between two that they do, share the time between.
+        var index = 0
+        while index < times.count {
+            guard times[index] == nil else {
+                index += 1
+                continue
+            }
+            let next = times[index...].firstIndex { $0 != nil } ?? times.count
+            let from = index > 0 ? times[index - 1]!.end : firstToken.start
+            let to = max(from, next < times.count ? times[next]!.start : lastToken.end)
+            let step = (to - from) / Double(next - index)
+            for gap in index..<next {
+                times[gap] = (from + step * Double(gap - index), from + step * Double(gap - index + 1))
+            }
+            index = next
+        }
+        return zip(characters, times).map { Word(text: String($0), start: $1!.start, end: $1!.end) }
     }
 
     /// The tokens after the locked lines.

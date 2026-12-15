@@ -5,20 +5,28 @@ public struct Token: Sendable, Equatable {
     public let text: String
     public let start: TimeInterval
     public let end: TimeInterval
-    /// False when the time range was spread evenly over a multi-character run, which says
-    /// nothing about pauses between its characters.
+    /// Whether a long duration means a pause before it. Apple's times are contiguous, so silence
+    /// goes into the token after it; false for a recognizer whose times are the sound alone, and
+    /// when the time range was spread evenly over a multi-character run.
     public let isTimed: Bool
+    /// False when the times are a guess (those of speech still in progress are, to about a
+    /// second): enough to order lines by, not to say when a word was spoken.
+    public let isExact: Bool
+    /// Silence between the token before and this one, where their times leave some. Found by
+    /// `Segmenter.characters`.
+    var gap: TimeInterval = 0
 
-    public init(_ text: String, start: TimeInterval, end: TimeInterval, isTimed: Bool = true) {
+    public init(_ text: String, start: TimeInterval, end: TimeInterval, isTimed: Bool = true, isExact: Bool = true) {
         self.text = text
         self.start = start
         self.end = end
         self.isTimed = isTimed
+        self.isExact = isExact
     }
 
     var duration: TimeInterval { end - start }
-    /// Duration usable as pause evidence: zero for untimed tokens.
-    var pauseEvidence: TimeInterval { isTimed ? duration : 0 }
+    /// How long the speaker paused before it, as far as its times say.
+    var pauseEvidence: TimeInterval { (isTimed ? duration : 0) + gap }
 }
 
 /// A piece of recognized speech and where it sits in the audio (seconds since the session began).
@@ -26,6 +34,8 @@ public struct Segment: Sendable, Equatable {
     public let text: String
     public let start: TimeInterval
     public let end: TimeInterval
+    /// What it was recognized as, piece by piece with their times, when those are exact.
+    public var pieces: [Word]?
 }
 
 /// Splits recognized speech into readable segments.
@@ -33,9 +43,10 @@ public struct Segment: Sendable, Equatable {
 /// Apple's recognizer often omits punctuation in fast conversation, so punctuation alone yields
 /// paragraph-long lines. Its token time ranges are contiguous — silence is absorbed into the
 /// duration of the token that follows it — so a pause shows up as one unusually long token.
-/// Measured on a podcast clip: median token 0.12s, p95 0.36s; pauses run 0.5–1s.
+/// Measured on a podcast clip: median token 0.12s, p95 0.36s; pauses run 0.5–1s. Other
+/// recognizers time the sound alone, and a pause is the gap between two tokens.
 public struct Segmenter: Sendable, Equatable {
-    /// A token lasting longer than this starts a new segment (the speaker paused before it).
+    /// A token after a pause longer than this starts a new segment.
     public var pauseThreshold: TimeInterval = 0.45
     /// Segments longer than this are split again at their longest internal pause. Doubled for
     /// languages written with spaces, whose words are several characters long.
@@ -88,7 +99,13 @@ public struct Segmenter: Sendable, Equatable {
     static func segment(_ tokens: [Token]) -> Segment? {
         let text = text(tokens)
         guard !text.isEmpty, let first = tokens.first, let last = tokens.last else { return nil }
-        return Segment(text: text, start: first.start, end: last.end)
+        return Segment(text: text, start: first.start, end: last.end, pieces: pieces(tokens))
+    }
+
+    /// The tokens as timed pieces of a line, if their times are when they were spoken.
+    static func pieces(_ tokens: [Token]) -> [Word]? {
+        guard !tokens.isEmpty, tokens.allSatisfy(\.isExact) else { return nil }
+        return tokens.map { Word(text: $0.text, start: $0.start, end: $0.end) }
     }
 
     /// Cuts left to right, choosing each cut only from the first `maxLength` characters, so a cut
@@ -177,7 +194,7 @@ public struct Segmenter: Sendable, Equatable {
     /// for the whole text) are spread evenly, which carries no pause information but keeps
     /// punctuation and length handling working.
     static func characters(_ tokens: [Token]) -> [Token] {
-        tokens.flatMap { token -> [Token] in
+        var result = tokens.flatMap { token -> [Token] in
             let characters = Array(token.text)
             guard characters.count > 1 else { return [token] }
             // Volatile results come as one run spanning everything since the last final (seen:
@@ -185,9 +202,14 @@ public struct Segmenter: Sendable, Equatable {
             let step = token.duration / Double(characters.count)
             return characters.enumerated().map { offset, character in
                 let start = token.start + step * Double(offset)
-                return Token(String(character), start: start, end: start + step, isTimed: false)
+                return Token(String(character), start: start, end: start + step, isTimed: false, isExact: token.isExact)
             }
         }
+        // Silence the times leave between two tokens (none in Apple's, which are contiguous).
+        for index in result.indices.dropFirst() where result[index].isExact && result[index - 1].isExact {
+            result[index].gap = max(0, result[index].start - result[index - 1].end)
+        }
+        return result
     }
 
     static func text(_ tokens: [Token]) -> String {

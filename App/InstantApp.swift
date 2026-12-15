@@ -56,7 +56,7 @@ struct InstantApp: App {
                 // A continued listening plays its whole recording, joined, not just the new part.
                 if session.timeOffset > 0, let id, let listening = library.listening(id), listening.hasAudio {
                     ui.player?.stop()
-                    ui.player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) })
+                    ui.player = Player(url: library.audioURL(listening), captions: listening.captions.map { ($0.start, $0.end) }, words: library.words(for: listening))
                 }
                 #endif
                 // At once, not faded over: the listening opens with its captions exactly where they

@@ -7,6 +7,25 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- Playback lights up the words as they're said: in the sentence being played, the original
+  text up to the word at the playhead is at full strength and the rest fainter. For listenings
+  heard from this version on; a sentence whose word times aren't known is marked as a whole,
+  as before.
+- Listenings keep when each word was said, in `words.json` beside `listening.json`: one list a
+  caption, each word as `["word", start, end]` in seconds.
+
+### Changed
+
+- A caption shown before its sentence was final (most are) now takes the exact times once the
+  recognizer's final result arrives, so playing a sentence starts and ends closer to it. Until
+  now it kept the estimate, good to about a second.
+- The sentence cutter also takes a silence between two words as a pause, for recognizers that
+  time the sound alone; Apple's, whose times run on through silences, is cut as before.
+- Tests for how speech is cut into sentences and for the transcript (`swift test` in
+  Packages/InstantCore).
+
 ## [0.2.11] - 2026-12-16
 
 ### Added

@@ -125,6 +125,6 @@ struct VolatileTimeEstimator {
         }
         characters = new
         times = updated
-        return zip(new, updated).map { Token(String($0), start: $1.start, end: $1.end, isTimed: false) }
+        return zip(new, updated).map { Token(String($0), start: $1.start, end: $1.end, isTimed: false, isExact: false) }
     }
 }
