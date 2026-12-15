@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.10</title>
-      <pubDate>Tue, 15 Dec 2026 15:12:29 GMT</pubDate>
-      <sparkle:version>28</sparkle:version>
-      <sparkle:shortVersionString>0.2.10</sparkle:shortVersionString>
+      <title>Instant 0.2.11</title>
+      <pubDate>Tue, 15 Dec 2026 15:35:54 GMT</pubDate>
+      <sparkle:version>30</sparkle:version>
+      <sparkle:shortVersionString>0.2.11</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Added</h3><ul><li>Mac: Sign in with Apple, in Settings › 雲端 › 帳號. It opens Apple's web page in the system's sign-in window (Apple allows the built-in way only in apps from the App Store) and ends up in the same account as on the iPhone: one plan and one month's hours for both. A plan from a code on this Mac moves to the account. As on the iPhone, Instant gets only Apple's id for you.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.10/Instant-0.2.10.dmg" type="application/octet-stream" sparkle:edSignature="kjwsjbiXh3v2b+bDrfPaaXKman8CPsQGzOYRPqDF3gOfEJPLNUgsboRjd7OjgPdu7rxi4HQbpirv9TNK31qRCg==" length="15696819" />
+      <description><![CDATA[<h3>Added</h3><ul><li>Sign in with Google, on Mac and iPhone, next to Sign in with Apple in Settings › 雲端 › 帳號. It opens Google's page in the system's sign-in window, and Instant asks only for Google's id for you: no name, email or picture. An Apple account and a Google account are two accounts, so sign in the same way on each device to share a plan.</li><li>A privacy policy, at instantcaptions.app/privacy (Chinese) and /en/privacy (English).</li></ul><h3>Changed</h3><ul><li>The cloud no longer keeps which app version and system a session was signed in from.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.11/Instant-0.2.11.dmg" type="application/octet-stream" sparkle:edSignature="SK25CGw7D4nAJju3KiP8LVg2EsF4Zx0MRsWQIRdpoFtqL77g8SopX6MWOfqFPrfNU7djWxfHpuZOvEfvdVXuDg==" length="15731258" />
     </item>
   </channel>
 </rss>
