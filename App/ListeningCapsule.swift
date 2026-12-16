@@ -111,7 +111,7 @@ struct ListeningCapsule: View {
                     .font(.body.weight(.semibold).monospacedDigit())
             }
             TimelineView(.animation(minimumInterval: 0.1)) { _ in
-                Image(systemName: "waveform", variableValue: LiveCard.meterValue(session.audioLevel))
+                Image(systemName: "waveform", variableValue: SoundLevel.meterValue(session.audioLevel))
                     .foregroundStyle(.secondary)
                     .accessibilityLabel("音量")
             }

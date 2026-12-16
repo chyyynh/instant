@@ -187,8 +187,7 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 .shot.overlay-scene img { display: block; inline-size: 100%; block-size: auto; border-radius: 1rem; box-shadow: 0 1.25rem 2.5rem -1rem rgb(0 0 0 / 0.45); }
 .shot-stack { display: grid; gap: 1.25rem; min-inline-size: 0; }
 .shot figcaption { position: absolute; inset-block-end: 0.8rem; inset-inline-start: 0.9rem; font-size: 0.8125rem; font-weight: 800; line-height: 1.5; background: var(--card); border-radius: 999px; padding: 0.15rem 0.75rem; box-shadow: var(--soft); }
-.shot-stack .overlay-scene { padding-block: clamp(1.1rem, 0.75rem + 1.5vw, 1.75rem) clamp(2.6rem, 2.25rem + 1.5vw, 3rem); }
-.shot-stack .overlay-scene img { inline-size: 82%; margin-inline: auto; }
+.shot-stack .overlay-scene { container-type: inline-size; padding-block: clamp(1.1rem, 0.75rem + 1.5vw, 1.75rem) clamp(2.6rem, 2.25rem + 1.5vw, 3rem); }
 
 /* The island: the top of a MacBook's screen, close up, with the floating captions hanging out of
    its notch over whatever plays there. Closed, it's the notch a little wider; it opens as someone
@@ -212,7 +211,7 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 .isl-window::before { content: ""; position: absolute; inset-block-start: 0.7em; inset-inline-start: 0.85em; inline-size: 0.6em; block-size: 0.6em; border-radius: 50%; background: #ff5f57; box-shadow: 1em 0 0 #febc2e, 2em 0 0 #28c840; }
 .isl-window::after { content: ""; position: absolute; inset: 2em 0.7em 0; border-radius: 0.5em 0.5em 0 0; background: linear-gradient(160deg, #2b2f42, #54486b); }
 .isl-window span { position: relative; z-index: 1; border-style: solid; border-width: 1em 0 1em 1.7em; border-color: transparent transparent transparent rgb(255 255 255 / 0.85); translate: 0 4.6em; }
-.island { position: absolute; z-index: 2; inset-block-start: 0; inset-inline-start: 50%; translate: -50% 0; inline-size: 23em; block-size: 7.85em; background: #000; color: #fff; border-radius: 0 0 1.2em 1.2em; text-align: start; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif; box-shadow: 0 0.9em 2em -0.7em rgb(0 0 0 / 0.55); }
+.island { position: absolute; z-index: 2; inset-block-start: 0; inset-inline-start: 50%; translate: -50% 0; inline-size: 23em; block-size: 9.05em; background: #000; color: #fff; border-radius: 0 0 1.2em 1.2em; text-align: start; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif; box-shadow: 0 0.9em 2em -0.7em rgb(0 0 0 / 0.55); }
 /* Its top corners curve out into the screen's edge, as a notch's do. */
 .island::before, .island::after { content: ""; position: absolute; inset-block-start: 0; inline-size: 0.4em; block-size: 0.4em; }
 .island::before { inset-inline-end: 100%; background: radial-gradient(circle at 0 100%, transparent 0.4em, #000 calc(0.4em + 0.5px)); }
@@ -234,10 +233,17 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 .isl-tr { font-size: 1.3em; font-weight: 800; line-height: 1.35; }
 .isl-orig { line-height: 2; color: rgb(255 255 255 / 0.62); }
 .isl-orig rt, .isl-prev rt { font-size: 0.42em; }
-/* What's being said now, as the app's last row. */
-.isl-live { display: flex; align-items: center; gap: 0.7em; margin-block-start: 0.45em !important; padding: 0.42em 0.9em; border-radius: 0.8em; background: rgb(255 255 255 / 0.09); font-size: 0.9em; font-weight: 700; line-height: 1.5; }
-.isl-live > span:last-child { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
-.isl-live .isl-wave i { background: rgb(255 255 255 / 0.55); }
+/* The sentence being heard is the last caption, fainter, translated as it goes. */
+.isl-pend { opacity: 0.5; }
+.isl-tr.isl-pend { margin-block-start: 0.2em !important; }
+/* The same captions as a card that's dragged anywhere: dark and mostly opaque, like subtitles'
+   backing, the older lines dim and fading out at its top. */
+.cap-card { inline-size: 25em; max-inline-size: 100%; margin-inline: auto; overflow: hidden; border-radius: 1.1em; background: #151517; color: #fff; text-align: start; font-size: clamp(0.5rem, 2.7cqi, 1rem); font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif; box-shadow: 0 1.25em 2.5em -1em rgb(0 0 0 / 0.5); }
+@container (width < 26em) { .cap-card { font-size: 3.3cqi; } }
+.cap-lines { padding: 0.5em 1.4em 0.7em; font-size: 0.76em; mask-image: linear-gradient(to bottom, transparent, #000 1.9em); }
+.cap-lines p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap-lines .isl-tr { margin-block-start: 0.2em; }
+.isl-dim { opacity: 0.42; }
 @media (prefers-reduced-motion: no-preference) {
   /* Closed, opens with a little spring, stays for the line, closes. */
   .island { animation: isl-open 9s infinite; }
@@ -251,7 +257,7 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 /* Closed: the notch (7.2em) with a wing each side for the waveform and the time. */
 @keyframes isl-open {
   0%, 13% { inline-size: 11.6em; block-size: var(--bar); border-radius: 0 0 0.6em 0.6em; box-shadow: none; animation-timing-function: cubic-bezier(0.3, 1.35, 0.45, 1); }
-  21%, 84% { inline-size: 23em; block-size: 7.85em; border-radius: 0 0 1.2em 1.2em; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  21%, 84% { inline-size: 23em; block-size: 9.05em; border-radius: 0 0 1.2em 1.2em; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
   91%, 100% { inline-size: 11.6em; block-size: var(--bar); border-radius: 0 0 0.6em 0.6em; box-shadow: none; }
 }
 @keyframes isl-show { 0%, 17% { opacity: 0; } 24%, 81% { opacity: 1; } 85%, 100% { opacity: 0; } }

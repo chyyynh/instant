@@ -7,6 +7,15 @@ saved data.
 
 ## [Unreleased]
 
+### Changed
+
+- Mac: the floating captions (the card and the island) show the sentence being heard as their
+  last caption, fainter, translated as it goes and becoming the caption where it stands, as the
+  window does. The glass card that held it under the captions is gone. With translations only
+  and no drafts of one, nothing shows until the sentence is translated, as before.
+- Captions being heard keep the newest line in view as the sentence runs on to another line,
+  not only when one is added.
+
 ## [0.2.16] - 2026-12-16
 
 ### Added

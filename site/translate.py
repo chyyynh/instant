@@ -64,6 +64,7 @@ def build(lang, home, pairs, blocks):
 BENTO = ('        <ul class="bento">', '        </ul>\n      </div>\n    </section>\n\n    <section class="section" id="how"')
 AGENTS = ('          <div class="agent-wins" aria-live="off">', '        <div class="agent-tabs"')
 ISLAND = ('            <div class="island">', '              <figcaption>')
+CARD = ('                <div class="cap-lines">', '              <figcaption>')
 
 JA_RUBY_HARD = '<ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。'
 JA_RUBY_PREV = '<ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストはまだ<ruby>半分<rt>はんぶん</rt></ruby>くらいです。'
@@ -245,7 +246,7 @@ def common(t):
         ('<li>前一句淡淡留著，跟上對話不漏句</li>', f'<li>{t["f1a"]}</li>'),
         ('<li>可以只顯示翻譯，或同時看原文</li>', f'<li>{t["f1b"]}</li>'),
         ('<li>選單列一鍵開始、停止</li>', f'<li>{t["f1c"]}</li>'),
-        ('alt="浮動字幕面板：最近幾句翻譯和原文，底下是正在說的話。"', f'alt="{t["alt_overlay"]}"'),
+        ('aria-label="字幕卡片：最近幾句翻譯和原文，正在說的那句是最後一行，邊聽邊翻。"', f'aria-label="{t["alt_overlay"]}"'),
         ('<h3>手機放桌上，聽身邊的人說話</h3>', f'<h3>{t["f2"]}</h3>'),
         ('<p>上課、開會、問路，用麥克風聽，字幕馬上出現。想學語言，就讓原文當主角：原文放大在上，翻譯縮小在下，日文漢字標上振假名。</p>', f'<p>{t["f2p"]}</p>'),
         ('<li>原文或翻譯，誰在上面由你決定</li>', f'<li>{t["f2a"]}</li>'),
@@ -322,7 +323,7 @@ EN = dict(
     alt_island="The island: a black pill hanging from the top of the screen. It opens downward when someone speaks, showing the translation and the original, and closes when it’s quiet.",
     cap_island="Island", cap_card="Caption card",
     f1a="The previous line stays, faded, so you never lose the thread", f1b="Translation only, or the original too", f1c="Start and stop from the menu bar",
-    alt_overlay="The floating caption panel: the last few translations with their originals, and what’s being said now below.",
+    alt_overlay="The caption card: the last few translations with their originals; the sentence being said is the last line, translated as it’s heard.",
     f2="Put your phone on the table and hear the people around you",
     f2p="Lectures, meetings, asking for directions: it listens with the mic and captions appear right away. Learning a language? Make the original the star: the original large on top, the translation small below, furigana over Japanese kanji.",
     f2a="Original or translation on top: you choose", f2b="Resize captions on the fly, readable from farther away", f2c="The Mac can listen with its mic too",
@@ -360,30 +361,41 @@ EN = dict(
 EN_PAIRS = common(EN) + [
     ('<span class="bubble b2" lang="en">Wait, what?</span>', '<span class="bubble b2" lang="zh-Hant">真的假的？</span>'),
 ]
-def island(pair, prev_lang, prev, tr, orig_lang, orig, live):
-    """The island's lines, as index.html has them, then its closing tags up to the caption."""
-    return f'''            <div class="island">
+def captions(pair, lang, older, now, pending):
+    """The island's lines and the caption card's, as index.html has them, each up to its
+    figure's caption. `older`, `now` and `pending` are (translation, original) in `lang`."""
+    def row(line, more=""):
+        return (f'''                  <p class="isl-tr{more}">{line[0]}</p>
+                  <p class="isl-orig{more}" lang="{lang}">{line[1]}</p>''')
+    island = f'''            <div class="island">
               <i class="isl-cam"></i>
               <div class="isl-clip">
                 <div class="isl-top"><span class="isl-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="isl-pair">{pair}</span><span class="isl-time">0:19</span></div>
                 <div class="isl-body">
-                  <p class="isl-prev" lang="{prev_lang}">{prev}</p>
-                  <p class="isl-tr">{tr}</p>
-                  <p class="isl-orig" lang="{orig_lang}">{orig}</p>
-                  <p class="isl-live"><span class="isl-wave"><i></i><i></i><i></i></span><span lang="{orig_lang}">{live}</span></p>
+                  <p class="isl-prev" lang="{lang}">{older[1]}</p>
+{row(now)}
+{row(pending, " isl-pend")}
                 </div>
               </div>
             </div>
               </div>
               <figcaption>'''
+    card = f'''                <div class="cap-lines">
+{row(older, " isl-dim")}
+{row(now)}
+{row(pending, " isl-pend")}
+                </div>
+              </div>
+              <figcaption>'''
+    return [(*ISLAND, island), (*CARD, card)]
 
 
-JA_ISLAND_PREV = "じゃあ今日中にお願いできますか"
-JA_ISLAND_LIVE = "じゃあ来週の月曜にもう一回確認しましょう"
-JA_ISLAND_ORIG = "ちなみにあれって<ruby>来週<rt>らいしゅう</rt></ruby>のリリースに<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>いそうですか"
+JA_OLDER = "じゃあ<ruby>今日中<rt>きょうじゅう</rt></ruby>にお<ruby>願<rt>ねが</rt></ruby>いできますか"
+JA_NOW = "ちなみにあれって<ruby>来週<rt>らいしゅう</rt></ruby>のリリースに<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>いそうですか"
+JA_PENDING = "<ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストは"
 
 EN_BLOCKS = [
-    (*ISLAND, island("日本語 → English", "ja", JA_ISLAND_PREV, "Will that make next week’s release?", "ja", JA_ISLAND_ORIG, JA_ISLAND_LIVE)),
+    *captions("日本語 → English", "ja", ("Could you do it by the end of today?", JA_OLDER), ("Will that make next week’s release?", JA_NOW), ("Honestly, it’s tight. Testing", JA_PENDING)),
     (*BENTO, bento(dict(
         example="Caption example",
         idol=dict(scene="Idol livestream · Mac Audio", title="Fans", desc="Livestreams, fan meetings and variety shows from K-pop groups, Japanese idols and more: understood now, before the official subtitles are out.",
@@ -435,7 +447,7 @@ JA = dict(
     alt_island="アイランド：画面の上端から下がる黒いピル。誰かが話すと下に開いて翻訳と原文を表示し、静かになると閉じます。",
     cap_island="アイランド", cap_card="字幕カード",
     f1a="直前の文がうっすら残るので、会話を見失わない", f1b="翻訳だけ、または原文も一緒に表示", f1c="メニューバーからワンクリックで開始・停止",
-    alt_overlay="フローティング字幕パネル：最近の翻訳と原文、その下に話している最中の言葉。",
+    alt_overlay="字幕カード：最近の翻訳と原文。話している最中の文が最後の行で、聞きながら翻訳されます。",
     f2="iPhoneを机に置いて、周りの人の話を聞く",
     f2p="授業、会議、道を尋ねるときも、マイクで聞き取ってすぐに字幕を表示。語学学習なら原文を主役に：原文を大きく上に、翻訳を小さく下に表示できます。",
     f2a="原文と翻訳、どちらを上にするか選べる", f2b="字幕サイズはその場で調整、離れていても読みやすい", f2c="Macでもマイクで聞き取れます",
@@ -474,7 +486,7 @@ JA_PAIRS = common(JA) + [
     ('<span class="bubble b3" lang="ja">マジで？</span>', '<span class="bubble b3" lang="zh-Hant">真的假的？</span>'),
 ]
 JA_BLOCKS = [
-    (*ISLAND, island("English → 日本語", "en", "Could you take care of it by the end of today?", "来週のリリースに間に合いそうですか？", "en", "Are we on track for next week’s release?", "Then let’s check again next Monday")),
+    *captions("English → 日本語", "en", ("今日中にお願いできますか？", "Could you take care of it by the end of today?"), ("来週のリリースに間に合いそうですか？", "Are we on track for next week’s release?"), ("正直、厳しいです。テストは", "Honestly, it’s tight. Testing is")),
     (*BENTO, bento(dict(
         example="字幕の例",
         idol=dict(scene="アイドル配信 · Macのサウンド", title="推し活", desc="K-POPグループや海外アーティストの配信、ファンミーティング、バラエティ。公式字幕を待たずに、今すぐわかる。",
@@ -526,7 +538,7 @@ KO = dict(
     alt_island="아일랜드: 화면 위쪽에 걸린 검은 알약 모양. 누군가 말하면 아래로 펼쳐져 번역과 원문을 보여 주고, 조용해지면 닫힙니다.",
     cap_island="아일랜드", cap_card="자막 카드",
     f1a="이전 문장이 흐리게 남아 대화를 놓치지 않아요", f1b="번역만 보거나 원문도 함께", f1c="메뉴 막대에서 한 번에 시작·중지",
-    alt_overlay="플로팅 자막 패널: 최근 번역과 원문, 아래에는 지금 말하고 있는 내용.",
+    alt_overlay="자막 카드: 최근 번역과 원문. 지금 말하고 있는 문장이 마지막 줄이고, 들으면서 번역됩니다.",
     f2="휴대폰을 책상에 두고, 주변 사람의 말을 들어요",
     f2p="수업, 회의, 길을 물을 때도 마이크로 듣고 바로 자막을 보여 줘요. 언어 공부라면 원문을 주인공으로: 원문은 크게 위에, 번역은 작게 아래에, 일본어 한자에는 후리가나까지.",
     f2a="원문과 번역 중 무엇을 위에 둘지 선택", f2b="자막 크기를 바로 조절해 멀리서도 잘 보여요", f2c="Mac에서도 마이크로 들을 수 있어요",
@@ -565,7 +577,7 @@ KO_PAIRS = common(KO) + [
     ('<span class="bubble b1" lang="ko">안녕하세요!</span>', '<span class="bubble b1" lang="zh-Hant">你好！</span>'),
 ]
 KO_BLOCKS = [
-    (*ISLAND, island("日本語 → 한국어", "ja", JA_ISLAND_PREV, "그런데 그거 다음 주 릴리스에 맞출 수 있을 것 같아요?", "ja", JA_ISLAND_ORIG, JA_ISLAND_LIVE)),
+    *captions("日本語 → 한국어", "ja", ("그럼 오늘 중으로 부탁드려도 될까요?", JA_OLDER), ("그런데 그거 다음 주 릴리스에 맞출 수 있을 것 같아요?", JA_NOW), ("솔직히 빠듯해요. 테스트는", JA_PENDING)),
     (*BENTO, bento(dict(
         example="자막 예시",
         idol=dict(scene="아이돌 라이브 · Mac 사운드", title="덕질", desc="일본 아이돌, 해외 아티스트의 라이브 방송, 팬미팅, 예능. 공식 자막이 나오기 전에 지금 바로 알아들어요.",

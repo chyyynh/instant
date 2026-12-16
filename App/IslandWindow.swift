@@ -240,7 +240,7 @@ private struct IslandView: View {
 
     private var meter: some View {
         TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
-            Image(systemName: "waveform", variableValue: LiveCard.meterValue(session.audioLevel))
+            Image(systemName: "waveform", variableValue: SoundLevel.meterValue(session.audioLevel))
                 .foregroundStyle(session.status == .running ? .green : .white.opacity(0.5))
                 .font(.system(size: 12, weight: .semibold))
         }
@@ -290,15 +290,9 @@ private struct IslandView: View {
 
     /// The floating captions' own, rolling up: the newest at the bottom, fading out at the top.
     private var captions: some View {
-        VStack(spacing: 0) {
-            CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: true, player: nil,
-                         languageCode: session.sourceLanguageCode, style: .compact,
-                         hidesOriginal: translationOnly)
-            if session.status == .running, !translationOnly || session.draftsTranslation,
-               !session.captions.isEmpty || !session.pendingText.isEmpty {
-                LiveCard(points: captionPoints, translationOnly: translationOnly)
-            }
-        }
+        CaptionsView(captions: session.captions.map(CaptionsView.Item.init), live: true, player: nil,
+                     languageCode: session.sourceLanguageCode, style: .compact,
+                     hidesOriginal: translationOnly, showsPending: true)
         .mask {
             VStack(spacing: 0) {
                 LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)

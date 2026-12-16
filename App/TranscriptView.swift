@@ -31,7 +31,7 @@ struct CaptionsView: View {
     /// A listening only just heard, shown on as it was while being heard: at its end, the older
     /// lines dimmed until something plays.
     var justHeard = false
-    /// The speech still being heard, as the last row, while the session runs (the window's).
+    /// The speech still being heard, as the last row, while the session runs.
     var showsPending = false
     /// Room kept at the bottom for controls floating over the captions, which fade out under them.
     var floatingInset: CGFloat = 0
@@ -67,7 +67,14 @@ struct CaptionsView: View {
     private var showsTimes: Bool { !compact }
     /// Opens at the newest line.
     private var atEnd: Bool { live || justHeard }
-    private var pendingShown: Bool { showsPending && session.status == .running && !session.pendingText.isEmpty }
+    /// Not where only translations show and there are no drafts of one: the original would be all
+    /// there is to show.
+    private var pendingShown: Bool {
+        showsPending && session.status == .running && !session.pendingText.isEmpty
+            && (!hidesOriginal || session.draftsTranslation)
+    }
+    /// Grows with every word of the sentence being heard, and of its draft translation.
+    private var pendingLength: Int { pendingShown ? session.pendingText.count + session.pendingTranslation.count : 0 }
 
     /// What's being said now, as the caption it will become, only fainter, with a waveform where
     /// its time will be.
@@ -228,6 +235,10 @@ struct CaptionsView: View {
         .onChange(of: pendingShown) {
             guard live, following else { return }
             withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .bottom) }
+        }
+        // And as that speech runs on to another line.
+        .onChange(of: pendingLength) {
+            if live, following { position.scrollTo(edge: .bottom) }
         }
         // Keep the caption being played in view.
         .onChange(of: playing) {
@@ -435,70 +446,8 @@ private struct SpokenText: TextRenderer {
     }
 }
 
-/// Speech not yet captioned, in a glass card pinned under the captions (the window's and floating
-/// captions' alike): a waveform moving with the sound level, then the recognized text on one
-/// sliding line, and its draft translation on another, so the meaning shows while the sentence
-/// is still being spoken.
-struct LiveCard: View {
-    @Environment(LiveSession.self) private var session
-    @AppStorage(Pref.originalFirst) private var originalFirst = false
-    let points: Double
-    /// The draft translation alone (the floating captions without originals).
-    var translationOnly = false
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            TimelineView(.animation(minimumInterval: 0.1, paused: session.status != .running)) { _ in
-                Image(systemName: "waveform", variableValue: Self.meterValue(session.audioLevel))
-                    .symbolEffect(.variableColor.iterative, isActive: session.status == .running && session.pendingText.isEmpty)
-                    .foregroundStyle(.green)
-                    .accessibilityLabel("音量")
-            }
-            if session.pendingText.isEmpty {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("聆聽中…")
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    // Keeps the card as tall as with a draft, so it doesn't jump between sentences.
-                    if drafts && !translationOnly { draftLine.hidden() }
-                }
-            } else if drafts {
-                VStack(alignment: .leading, spacing: 2) {
-                    if translationOnly {
-                        draftLine
-                    } else if originalFirst {
-                        originalLine
-                        draftLine
-                    } else {
-                        draftLine
-                        originalLine
-                    }
-                }
-            } else {
-                originalLine
-            }
-        }
-        .font(CaptionMetrics.originalFont(points))
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18))
-        .padding(.horizontal, 12)
-        .padding(.bottom, 12)
-    }
-
-    private var drafts: Bool { session.draftsTranslation }
-
-    private var originalLine: some View {
-        TickerLine(text: session.pendingText, font: CaptionMetrics.originalFont(points))
-            .foregroundStyle(.secondary)
-    }
-
-    /// Until the first draft arrives (a moment after the speech), an empty line holds its place.
-    private var draftLine: some View {
-        TickerLine(text: session.pendingTranslation.isEmpty ? " " : session.pendingTranslation,
-                   font: CaptionMetrics.originalFont(points).weight(.semibold))
-    }
-
+/// The sound's level, for a waveform symbol's variable value.
+enum SoundLevel {
     /// Maps peak level (dBFS -60…0) to 0…1 so quiet speech still registers.
     static func meterValue(_ level: Float) -> Double {
         let dB = 20 * log10(max(Double(level), 1e-4))
