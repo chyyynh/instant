@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.16</title>
-      <pubDate>Wed, 16 Dec 2026 07:36:06 GMT</pubDate>
-      <sparkle:version>40</sparkle:version>
-      <sparkle:shortVersionString>0.2.16</sparkle:shortVersionString>
+      <title>Instant 0.2.17</title>
+      <pubDate>Wed, 16 Dec 2026 09:48:46 GMT</pubDate>
+      <sparkle:version>42</sparkle:version>
+      <sparkle:shortVersionString>0.2.17</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Added</h3><ul><li>Mac: the floating captions as an island (Settings › 字幕 › 浮動字幕 › 樣式, or the button on either look). It hangs from the top of the screen, over the menu bar, out of the notch on a display with one: small while nothing is said (a waveform and how long it has listened), opening downward for what's being said and closing six seconds into a silence. The pointer over it opens it too, with stop, the input, the card and the window. A first version: seen in snapshots of its own panel, as on a display with a notch too, not yet on a real notch or with a real pointer.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.16/Instant-0.2.16.dmg" type="application/octet-stream" sparkle:edSignature="Wk4GwC+AU2Zmnqc8vw6shc9LfqqNs8RRo7Y+RPvkBIsqectyatmrN9I8PfJyCvfhVoUTod5T3lW3mw0b9JB2Ag==" length="19239388" />
+      <description><![CDATA[<h3>Changed</h3><ul><li>Mac: the floating captions (the card and the island) show the sentence being heard as their last caption, fainter, translated as it goes and becoming the caption where it stands, as the window does. The glass card that held it under the captions is gone. With translations only and no drafts of one, nothing shows until the sentence is translated, as before.</li><li>Captions being heard keep the newest line in view as the sentence runs on to another line, not only when one is added.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.17/Instant-0.2.17.dmg" type="application/octet-stream" sparkle:edSignature="X/cSJvs6UAWujxNN7bIPXWXEp3KeDP1YUeqSx6bK2yyCx98xrwEYcYpAN+m9Qc9t8VE/z+Gi6kvWWgO1OfhfDA==" length="19207176" />
     </item>
   </channel>
 </rss>
