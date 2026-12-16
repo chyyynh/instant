@@ -360,15 +360,17 @@ EN = dict(
 EN_PAIRS = common(EN) + [
     ('<span class="bubble b2" lang="en">Wait, what?</span>', '<span class="bubble b2" lang="zh-Hant">真的假的？</span>'),
 ]
-def island(pair, prev_lang, prev, tr, orig_lang, orig):
+def island(pair, prev_lang, prev, tr, orig_lang, orig, live):
     """The island's lines, as index.html has them, then its closing tags up to the caption."""
     return f'''            <div class="island">
+              <i class="isl-cam"></i>
               <div class="isl-clip">
                 <div class="isl-top"><span class="isl-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="isl-pair">{pair}</span><span class="isl-time">0:19</span></div>
                 <div class="isl-body">
                   <p class="isl-prev" lang="{prev_lang}">{prev}</p>
                   <p class="isl-tr">{tr}</p>
                   <p class="isl-orig" lang="{orig_lang}">{orig}</p>
+                  <p class="isl-live"><span class="isl-wave"><i></i><i></i><i></i></span><span lang="{orig_lang}">{live}</span></p>
                 </div>
               </div>
             </div>
@@ -377,10 +379,11 @@ def island(pair, prev_lang, prev, tr, orig_lang, orig):
 
 
 JA_ISLAND_PREV = "じゃあ今日中にお願いできますか"
+JA_ISLAND_LIVE = "じゃあ来週の月曜にもう一回確認しましょう"
 JA_ISLAND_ORIG = "ちなみにあれって<ruby>来週<rt>らいしゅう</rt></ruby>のリリースに<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>いそうですか"
 
 EN_BLOCKS = [
-    (*ISLAND, island("日本語 → English", "ja", JA_ISLAND_PREV, "Will that make next week’s release?", "ja", JA_ISLAND_ORIG)),
+    (*ISLAND, island("日本語 → English", "ja", JA_ISLAND_PREV, "Will that make next week’s release?", "ja", JA_ISLAND_ORIG, JA_ISLAND_LIVE)),
     (*BENTO, bento(dict(
         example="Caption example",
         idol=dict(scene="Idol livestream · Mac Audio", title="Fans", desc="Livestreams, fan meetings and variety shows from K-pop groups, Japanese idols and more: understood now, before the official subtitles are out.",
@@ -471,7 +474,7 @@ JA_PAIRS = common(JA) + [
     ('<span class="bubble b3" lang="ja">マジで？</span>', '<span class="bubble b3" lang="zh-Hant">真的假的？</span>'),
 ]
 JA_BLOCKS = [
-    (*ISLAND, island("English → 日本語", "en", "Could you take care of it by the end of today?", "来週のリリースに間に合いそうですか？", "en", "Are we on track for next week’s release?")),
+    (*ISLAND, island("English → 日本語", "en", "Could you take care of it by the end of today?", "来週のリリースに間に合いそうですか？", "en", "Are we on track for next week’s release?", "Then let’s check again next Monday")),
     (*BENTO, bento(dict(
         example="字幕の例",
         idol=dict(scene="アイドル配信 · Macのサウンド", title="推し活", desc="K-POPグループや海外アーティストの配信、ファンミーティング、バラエティ。公式字幕を待たずに、今すぐわかる。",
@@ -562,7 +565,7 @@ KO_PAIRS = common(KO) + [
     ('<span class="bubble b1" lang="ko">안녕하세요!</span>', '<span class="bubble b1" lang="zh-Hant">你好！</span>'),
 ]
 KO_BLOCKS = [
-    (*ISLAND, island("日本語 → 한국어", "ja", JA_ISLAND_PREV, "그런데 그거 다음 주 릴리스에 맞출 수 있을 것 같아요?", "ja", JA_ISLAND_ORIG)),
+    (*ISLAND, island("日本語 → 한국어", "ja", JA_ISLAND_PREV, "그런데 그거 다음 주 릴리스에 맞출 수 있을 것 같아요?", "ja", JA_ISLAND_ORIG, JA_ISLAND_LIVE)),
     (*BENTO, bento(dict(
         example="자막 예시",
         idol=dict(scene="아이돌 라이브 · Mac 사운드", title="덕질", desc="일본 아이돌, 해외 아티스트의 라이브 방송, 팬미팅, 예능. 공식 자막이 나오기 전에 지금 바로 알아들어요.",

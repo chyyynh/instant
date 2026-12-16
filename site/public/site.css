@@ -190,40 +190,54 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
 .shot-stack .overlay-scene { padding-block: clamp(1.1rem, 0.75rem + 1.5vw, 1.75rem) clamp(2.6rem, 2.25rem + 1.5vw, 3rem); }
 .shot-stack .overlay-scene img { inline-size: 82%; margin-inline: auto; }
 
-/* The island: the floating captions hanging from the top of a screen, over whatever plays
-   there. It opens as someone speaks and closes in a silence, as the app's does. Drawn here, not
-   a picture, so it can move; sized by the scene's width (em of a font size set from it). */
+/* The island: the top of a MacBook's screen, close up, with the floating captions hanging out of
+   its notch over whatever plays there. Closed, it's the notch a little wider; it opens as someone
+   speaks and closes in a silence, as the app's does. Drawn here, not a picture, so it can move;
+   sized by the scene's width (em of a font size set from it). Its measures follow the app's:
+   about 3 wide to 1 high when open, a wing each side of the notch when closed. */
 .shot.island-scene { container-type: inline-size; }
-.isl-screen { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 1.75rem; background: linear-gradient(135deg, #e0efff, #ffe3ee); font-size: clamp(0.45rem, 2.7cqi, 1rem); }
-.isl-bar { position: absolute; inset: 0 0 auto; block-size: 2em; display: flex; align-items: center; gap: 0.9em; padding-inline: 1.1em; background: rgb(255 255 255 / 0.6); }
-.isl-bar i, .isl-bar b { display: block; block-size: 0.45em; border-radius: 1em; background: rgb(28 26 34 / 0.2); }
-.isl-bar i { inline-size: 2.2em; }
-.isl-bar i:first-child { inline-size: 0.9em; block-size: 0.9em; }
-.isl-bar b { inline-size: 0.9em; block-size: 0.9em; }
+.isl-screen { --bar: 1.7em; position: relative; overflow: hidden; aspect-ratio: 16 / 9; border: 0.8em solid #0b0b0d; border-radius: 1.75rem; background: linear-gradient(135deg, #cfe4ff, #ffd9e8); font-size: clamp(0.5rem, 2.7cqi, 1rem); }
+/* A phone's width shows less of the screen around it, so its words stay readable. */
+@container (width < 26em) { .isl-screen { aspect-ratio: 3 / 2; font-size: 3.3cqi; } }
+.isl-bar { position: absolute; inset: 0 0 auto; block-size: var(--bar); display: flex; align-items: center; gap: 0.85em; padding-inline: 1.2em; background: rgb(255 255 255 / 0.5); }
+.isl-bar i, .isl-bar b { display: block; block-size: 0.4em; border-radius: 1em; background: rgb(28 26 34 / 0.3); }
+.isl-bar i { inline-size: 1.9em; }
+.isl-bar i:first-child { inline-size: 0.75em; block-size: 0.75em; }
+.isl-bar i:nth-child(2) { inline-size: 2.6em; background: rgb(28 26 34 / 0.5); }
+.isl-bar b { inline-size: 0.75em; block-size: 0.75em; }
 .isl-bar b:first-of-type { margin-inline-start: auto; }
-/* Something playing under it. */
-.isl-window { position: absolute; inset: 24% 9% -1px; border-radius: 0.9em 0.9em 0 0; background: rgb(255 255 255 / 0.72); box-shadow: 0 0.6em 2.2em -0.8em rgb(30 20 10 / 0.4); display: grid; place-items: center; }
-.isl-window span { border-style: solid; border-width: 1.2em 0 1.2em 2em; border-color: transparent transparent transparent rgb(28 26 34 / 0.14); translate: 0 3.2em; }
-.island { position: absolute; inset-block-start: 0; inset-inline-start: 50%; translate: -50% 0; inline-size: 33em; block-size: 9.9em; background: #000; color: #fff; border-radius: 0 0 1.5em 1.5em; text-align: start; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif; box-shadow: 0 0.8em 2em -0.6em rgb(0 0 0 / 0.45); }
+.isl-bar b:last-child { inline-size: 2.4em; block-size: 0.4em; }
+/* Something playing under it: a window with a video. */
+.isl-window { position: absolute; inset: calc(var(--bar) + 1.1em) 9% -1px; border-radius: 0.8em 0.8em 0 0; background: #fff; box-shadow: 0 0.6em 2.2em -0.6em rgb(30 20 10 / 0.35); display: grid; place-items: center; }
+.isl-window::before { content: ""; position: absolute; inset-block-start: 0.7em; inset-inline-start: 0.85em; inline-size: 0.6em; block-size: 0.6em; border-radius: 50%; background: #ff5f57; box-shadow: 1em 0 0 #febc2e, 2em 0 0 #28c840; }
+.isl-window::after { content: ""; position: absolute; inset: 2em 0.7em 0; border-radius: 0.5em 0.5em 0 0; background: linear-gradient(160deg, #2b2f42, #54486b); }
+.isl-window span { position: relative; z-index: 1; border-style: solid; border-width: 1em 0 1em 1.7em; border-color: transparent transparent transparent rgb(255 255 255 / 0.85); translate: 0 4.6em; }
+.island { position: absolute; z-index: 2; inset-block-start: 0; inset-inline-start: 50%; translate: -50% 0; inline-size: 23em; block-size: 7.85em; background: #000; color: #fff; border-radius: 0 0 1.2em 1.2em; text-align: start; font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans", "Noto Sans TC", sans-serif; box-shadow: 0 0.9em 2em -0.7em rgb(0 0 0 / 0.55); }
 /* Its top corners curve out into the screen's edge, as a notch's do. */
-.island::before, .island::after { content: ""; position: absolute; inset-block-start: 0; inline-size: 0.5em; block-size: 0.5em; }
-.island::before { inset-inline-end: 100%; background: radial-gradient(circle at 0 100%, transparent 0.5em, #000 calc(0.5em + 0.5px)); }
-.island::after { inset-inline-start: 100%; background: radial-gradient(circle at 100% 100%, transparent 0.5em, #000 calc(0.5em + 0.5px)); }
-.isl-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
-.isl-top { display: flex; align-items: center; gap: 0.7em; block-size: 2.78em; padding-inline: 1.5em; font-size: 0.72em; font-weight: 700; color: rgb(255 255 255 / 0.78); white-space: nowrap; }
+.island::before, .island::after { content: ""; position: absolute; inset-block-start: 0; inline-size: 0.4em; block-size: 0.4em; }
+.island::before { inset-inline-end: 100%; background: radial-gradient(circle at 0 100%, transparent 0.4em, #000 calc(0.4em + 0.5px)); }
+.island::after { inset-inline-start: 100%; background: radial-gradient(circle at 100% 100%, transparent 0.4em, #000 calc(0.4em + 0.5px)); }
+/* The camera, in the notch. */
+.isl-cam { position: absolute; inset-block-start: 0.5em; inset-inline-start: 50%; translate: -50% 0; inline-size: 0.42em; block-size: 0.42em; border-radius: 50%; background: #1b2030; box-shadow: 0 0 0 0.09em #23252d; }
+.isl-clip { position: relative; block-size: 100%; overflow: hidden; border-radius: inherit; }
+/* Level with the menu bar: what's each side of the notch. */
+.isl-top { display: flex; align-items: center; gap: 0.75em; block-size: calc(1.7em / 0.58); padding-inline: 1.4em; font-size: 0.58em; font-weight: 700; color: rgb(255 255 255 / 0.8); white-space: nowrap; }
 .isl-pair { min-inline-size: 0; overflow: hidden; }
 .isl-time { margin-inline-start: auto; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.isl-wave { flex-shrink: 0; }
-.isl-wave { display: inline-flex; align-items: center; gap: 0.16em; block-size: 1.1em; }
+.isl-wave { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.16em; block-size: 1.15em; }
 .isl-wave i { inline-size: 0.17em; block-size: 100%; border-radius: 1em; background: #30d158; scale: 1 0.45; }
 .isl-wave i:nth-child(2), .isl-wave i:nth-child(4) { scale: 1 0.8; }
 .isl-wave i:nth-child(3) { scale: 1 1; }
-.isl-body { inline-size: 33em; padding: 0.3em 1.5em 0; }
+.isl-body { inline-size: calc(23em / 0.68); padding: 0.1em 1.3em 0; font-size: 0.68em; }
 .isl-body p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.isl-prev { opacity: 0.36; font-size: 0.95em; line-height: 1.5; margin-block-end: 0.55em !important; mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.25), #000); }
-.isl-tr { font-size: 1.32em; font-weight: 800; line-height: 1.35; }
-.isl-orig { font-size: 1em; line-height: 2.1; color: rgb(255 255 255 / 0.62); }
-.isl-orig rt, .isl-prev rt { font-size: 0.5em; }
+.isl-prev { opacity: 0.38; font-size: 0.95em; line-height: 1.5; margin-block-end: 0.35em !important; mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.3), #000); }
+.isl-tr { font-size: 1.3em; font-weight: 800; line-height: 1.35; }
+.isl-orig { line-height: 2; color: rgb(255 255 255 / 0.62); }
+.isl-orig rt, .isl-prev rt { font-size: 0.42em; }
+/* What's being said now, as the app's last row. */
+.isl-live { display: flex; align-items: center; gap: 0.7em; margin-block-start: 0.45em !important; padding: 0.42em 0.9em; border-radius: 0.8em; background: rgb(255 255 255 / 0.09); font-size: 0.9em; font-weight: 700; line-height: 1.5; }
+.isl-live > span:last-child { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.isl-live .isl-wave i { background: rgb(255 255 255 / 0.55); }
 @media (prefers-reduced-motion: no-preference) {
   /* Closed, opens with a little spring, stays for the line, closes. */
   .island { animation: isl-open 9s infinite; }
@@ -234,10 +248,11 @@ h2 { font-size: clamp(2.1rem, 1.4rem + 2.8vw, 3.5rem); line-height: 1.2; margin:
   .isl-wave i:nth-child(4) { animation-delay: -0.6s; }
   .isl-wave i:nth-child(5) { animation-delay: -0.3s; }
 }
+/* Closed: the notch (7.2em) with a wing each side for the waveform and the time. */
 @keyframes isl-open {
-  0%, 13% { inline-size: 9.6em; block-size: 2em; border-radius: 0 0 0.85em 0.85em; animation-timing-function: cubic-bezier(0.3, 1.35, 0.45, 1); }
-  21%, 84% { inline-size: 33em; block-size: 9.9em; border-radius: 0 0 1.5em 1.5em; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  91%, 100% { inline-size: 9.6em; block-size: 2em; border-radius: 0 0 0.85em 0.85em; }
+  0%, 13% { inline-size: 11.6em; block-size: var(--bar); border-radius: 0 0 0.6em 0.6em; box-shadow: none; animation-timing-function: cubic-bezier(0.3, 1.35, 0.45, 1); }
+  21%, 84% { inline-size: 23em; block-size: 7.85em; border-radius: 0 0 1.2em 1.2em; animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
+  91%, 100% { inline-size: 11.6em; block-size: var(--bar); border-radius: 0 0 0.6em 0.6em; box-shadow: none; }
 }
 @keyframes isl-show { 0%, 17% { opacity: 0; } 24%, 81% { opacity: 1; } 85%, 100% { opacity: 0; } }
 @keyframes isl-wave { from { scale: 1 0.3; } to { scale: 1 1; } }
