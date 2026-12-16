@@ -23,6 +23,10 @@ import ScreenCaptureKit
 /// - Mac: INSTANT_SNAPSHOT=<prefix> with INSTANT_SNAPSHOT_AT=<s,s,…> captures the main window, plus
 ///   the floating captions (-overlay), Settings (-settings) and the menu bar window (-menubar) when
 ///   open, and writes the transcript as .txt. INSTANT_OVERLAY=1 and
+///   INSTANT_ISLAND=1 shows the floating captions as the island (0 as the card) without saving
+///   that, INSTANT_NOTCH=<w>x<h> draws it as on a display with a notch that size, and
+///   INSTANT_ISLAND_HOVER=1 as with the pointer over it. INSTANT_ISLAND_SWITCH_AT=<s,s,…> switches
+///   to the other look then (set INSTANT_ISLAND too, so that isn't saved).
 ///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|cloud|ai picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
 ///   stand-in window. INSTANT_APPEARANCE=dark|light. INSTANT_CLICK=<x>,<y> clicks the main window
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
@@ -109,6 +113,13 @@ enum DevAutomation {
                 frame.origin.y += frame.height - parts[1]
                 frame.size = NSSize(width: parts[0], height: parts[1])
                 window.setFrame(frame, display: true)
+            }
+        }
+        for at in env["INSTANT_ISLAND_SWITCH_AT"]?.split(separator: ",").compactMap({ Double($0) }) ?? [] {
+            // The other look of the floating captions, as their own button switches to it.
+            Task {
+                try? await Task.sleep(for: .seconds(at))
+                ui.overlayIsland.toggle()
             }
         }
         for at in env["INSTANT_WINDOW_KEY_AT"]?.split(separator: ",").compactMap({ Double($0) }) ?? [] {

@@ -1428,6 +1428,90 @@
         }
       }
     },
+    "動態島": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Island"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランド"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵动岛"
+          }
+        }
+      }
+    },
+    "卡片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カード"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片"
+          }
+        }
+      }
+    },
+    "卡片可以拖到任何地方、調整大小。動態島掛在螢幕頂端（有瀏海的螢幕就在瀏海上），有人說話時才往下展開。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The card can be dragged anywhere and resized. The island hangs from the top of the screen (out of the notch, on a display with one) and opens downward only while someone is speaking."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードは好きな場所にドラッグでき、大きさも変えられます。アイランドは画面の上端（ノッチのあるディスプレイではノッチ）から下がり、誰かが話している間だけ下に開きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드는 어디로든 끌어 옮기고 크기를 조절할 수 있습니다. 아일랜드는 화면 위쪽(노치가 있는 화면에서는 노치)에 걸려 있다가 누군가 말할 때만 아래로 펼쳐집니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片可以拖到任何地方、调整大小。灵动岛挂在屏幕顶端（有刘海的屏幕就在刘海上），有人说话时才往下展开。"
+          }
+        }
+      }
+    },
     "即時翻譯": {
       "localizations": {
         "en": {
@@ -2800,6 +2884,118 @@
         }
       }
     },
+    "改成動態島": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show as Island"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드로 바꾸기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改成灵动岛"
+          }
+        }
+      }
+    },
+    "改成卡片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show as Card"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カードにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카드로 바꾸기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改成卡片"
+          }
+        }
+      }
+    },
+    "改成可以移動的字幕卡片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the captions on a card you can move"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移動できる字幕カードにします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "옮길 수 있는 자막 카드로 바꿉니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改成可以移动的字幕卡片"
+          }
+        }
+      }
+    },
+    "改成掛在螢幕頂端的動態島": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hang the captions from the top of the screen"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "字幕を画面上端のアイランドにします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자막을 화면 위쪽의 아일랜드로 바꿉니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "改成挂在屏幕顶端的灵动岛"
+          }
+        }
+      }
+    },
     "放大字幕": {
       "localizations": {
         "en": {
@@ -3244,6 +3440,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "模型没有下载完成"
+          }
+        }
+      }
+    },
+    "樣式": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Style"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スタイル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "스타일"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "样式"
           }
         }
       }

@@ -7,6 +7,16 @@ saved data.
 
 ## [Unreleased]
 
+### Added
+
+- Mac: the floating captions as an island (Settings › 字幕 › 浮動字幕 › 樣式, or the button on
+  either look). It hangs from the top of the screen, over the menu bar, out of the notch on a
+  display with one: small while nothing is said (a waveform and how long it has listened), opening
+  downward for what's being said and closing six seconds into a silence. The pointer over it
+  opens it too, with stop, the input, the card and the window. A first version: seen in
+  snapshots of its own panel, as on a display with a notch too, not yet on a real notch or with
+  a real pointer.
+
 ## [0.2.15] - 2026-12-16
 
 ### Fixed

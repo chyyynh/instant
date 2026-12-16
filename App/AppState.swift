@@ -17,18 +17,51 @@ final class AppUI {
             if overlayShown {
                 overlayShownAt = .now
                 let window = mainWindow.flatMap { $0.isVisible ? $0 : nil }
-                overlayPanel.show(session: session, ui: self, replacing: window?.frame)
+                showOverlay(session, replacing: window?.frame)
                 window?.orderOut(nil)
             } else {
                 overlayPanel.hide()
+                islandPanel.hide()
                 showMainWindow()
             }
             #endif
         }
     }
     #if os(macOS)
+    /// Mac: the floating captions hang from the top of the screen, out of the notch where there
+    /// is one (`IslandPanel`), rather than being a card to put anywhere (`OverlayPanel`).
+    var overlayIsland = AppUI.forcedIsland ?? UserDefaults.standard.bool(forKey: Pref.overlayIsland) {
+        didSet {
+            guard overlayIsland != oldValue else { return }
+            if Self.forcedIsland == nil { UserDefaults.standard.set(overlayIsland, forKey: Pref.overlayIsland) }
+            // Where the other one was: on that screen.
+            if overlayShown, let session { showOverlay(session, replacing: overlayPanel.frame ?? islandPanel.frame) }
+        }
+    }
+
+    /// INSTANT_ISLAND=1 or 0 (DevAutomation): that look for this run, without saving it.
+    private static let forcedIsland: Bool? = {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["INSTANT_ISLAND"].map { $0 == "1" }
+        #else
+        nil
+        #endif
+    }()
+
+    private func showOverlay(_ session: LiveSession, replacing frame: NSRect?) {
+        if overlayIsland {
+            overlayPanel.hide()
+            islandPanel.show(session: session, ui: self, replacing: frame)
+        } else {
+            islandPanel.hide()
+            overlayPanel.show(session: session, ui: self, replacing: frame.flatMap { $0.height > 200 ? $0 : nil })
+        }
+    }
+    #endif
+    #if os(macOS)
     @ObservationIgnored weak var session: LiveSession?
     @ObservationIgnored private let overlayPanel = OverlayPanel()
+    @ObservationIgnored private let islandPanel = IslandPanel()
     /// When the floating captions last took the main window's place.
     @ObservationIgnored private var overlayShownAt: ContinuousClock.Instant?
     /// Opens the main window if it has been closed; set by the main window.
@@ -95,6 +128,7 @@ enum Pref {
     static let furigana = "furigana"
     static let originalFirst = "originalFirst"
     static let overlayTranslationOnly = "overlayTranslationOnly"
+    static let overlayIsland = "overlayIsland"
     static let speechEngine = "speechEngine"
     static let cloudAccount = "cloudAccount"
     static let recordingEnabled = "recordingEnabled"

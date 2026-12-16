@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0148E686D7040C6EE871B958 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63CC483FCE2C36648F15AB40 /* SettingsView.swift */; };
+		09E50EB5B683670100EE5DF4 /* IslandWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 965B88AC6F4BAC57FDB7FE7B /* IslandWindow.swift */; };
 		196275BBD6DCBD70922CACF7 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 384E601EAC6EC423297CD2CA /* ContentView.swift */; };
 		1CB903FD917EF6EA10E110CA /* Furigana.swift in Sources */ = {isa = PBXBuildFile; fileRef = E77F61BF109033ADFCA3D716 /* Furigana.swift */; };
 		22A3CC44272915EEEF0D415D /* TranscriptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88F8C7BD56A062D128D9B9C7 /* TranscriptView.swift */; };
@@ -96,6 +97,7 @@
 		6FA0302EE808D458C11F107F /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		80910333689F6A7D60B92493 /* Drawer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Drawer.swift; sourceTree = "<group>"; };
 		88F8C7BD56A062D128D9B9C7 /* TranscriptView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TranscriptView.swift; sourceTree = "<group>"; };
+		965B88AC6F4BAC57FDB7FE7B /* IslandWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IslandWindow.swift; sourceTree = "<group>"; };
 		972601DA00AF2C0AA7B1F704 /* instant-mcp */ = {isa = PBXFileReference; includeInIndex = 0; path = "instant-mcp"; sourceTree = BUILT_PRODUCTS_DIR; };
 		9D95709C1DAE1EEB3B78CE2C /* UpdateViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateViews.swift; sourceTree = "<group>"; };
 		ABD812F102E9F1051447383C /* DevAutomation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DevAutomation.swift; sourceTree = "<group>"; };
@@ -217,6 +219,7 @@
 				43435012040D3927D129F482 /* InfoPlist.xcstrings */,
 				2E6B902880FFE70FA2AFD519 /* Instant.entitlements */,
 				69F40C58569389C616E5EBDF /* InstantApp.swift */,
+				965B88AC6F4BAC57FDB7FE7B /* IslandWindow.swift */,
 				3D3CA0877D75B65B9A930665 /* LanguageMenu.swift */,
 				F770DD89C73E549254120FD7 /* Library.swift */,
 				3B18644C936B5A14886278DE /* ListeningCapsule.swift */,
@@ -364,6 +367,7 @@
 				6687342FC98F7BBD396A7D0E /* Drawer.swift in Sources */,
 				1CB903FD917EF6EA10E110CA /* Furigana.swift in Sources */,
 				E4CB1C989E0A300AF3968FC7 /* InstantApp.swift in Sources */,
+				09E50EB5B683670100EE5DF4 /* IslandWindow.swift in Sources */,
 				3B41FB3C886E1985534D3CD4 /* LanguageMenu.swift in Sources */,
 				E1CB0CF05221456E278840F8 /* Library.swift in Sources */,
 				5D788F8C1AF93901689DC719 /* ListeningCapsule.swift in Sources */,

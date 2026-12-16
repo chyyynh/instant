@@ -374,6 +374,9 @@ private struct CaptionSettings: View {
     @AppStorage(Pref.furigana) private var furigana = true
     @AppStorage(Pref.originalFirst) private var originalFirst = false
     @AppStorage(Pref.overlayTranslationOnly) private var overlayTranslationOnly = false
+    #if os(macOS)
+    @Environment(AppUI.self) private var ui
+    #endif
 
     var body: some View {
         Section {
@@ -408,8 +411,16 @@ private struct CaptionSettings: View {
             #endif
         }
         #if os(macOS)
-        Section("浮動字幕") {
+        Section {
+            Picker("樣式", selection: Binding(get: { ui.overlayIsland }, set: { ui.overlayIsland = $0 })) {
+                Text("卡片").tag(false)
+                Text("動態島").tag(true)
+            }
             Toggle("只顯示翻譯", isOn: $overlayTranslationOnly)
+        } header: {
+            Text("浮動字幕")
+        } footer: {
+            Text("卡片可以拖到任何地方、調整大小。動態島掛在螢幕頂端（有瀏海的螢幕就在瀏海上），有人說話時才往下展開。")
         }
         #endif
     }

@@ -34,6 +34,9 @@ final class OverlayPanel {
         panel?.orderOut(nil)
     }
 
+    /// Where the captions are, while they show.
+    var frame: NSRect? { panel.flatMap { $0.isVisible ? $0.frame : nil } }
+
     /// Moves the panel with the mouse. The SwiftUI content covers the whole panel, so AppKit's
     /// move-by-background never sees the drag.
     func drag(ended: Bool) {
@@ -226,6 +229,10 @@ private struct OverlayView: View {
             InputMenu()
                 .menuIndicator(.hidden)
                 .fixedSize()
+            Button { ui.overlayIsland = true } label: {
+                Label("改成動態島", systemImage: "capsule.tophalf.filled")
+            }
+            .help("改成掛在螢幕頂端的動態島")
             Button { ui.overlayShown = false } label: {
                 Label("回到視窗", systemImage: "macwindow")
             }
