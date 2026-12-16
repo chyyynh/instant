@@ -14,6 +14,7 @@ import SwiftUI
 @MainActor
 final class OverlayPanel {
     private var panel: NSPanel?
+    private let pointer = PanelPointer()
     private var dragStart: (mouse: NSPoint, origin: NSPoint)?
     /// Where the card was before the drag under way.
     private var restFrame: NSRect?
@@ -60,6 +61,7 @@ final class OverlayPanel {
     /// `restoring`: back where it was before the drag that ends by docking it.
     func hide(restoring: Bool = false) {
         panel?.orderOut(nil)
+        pointer.stop()
         if restoring, let restFrame { panel?.setFrame(restFrame, display: false) }
         restFrame = nil
         dragStart = nil
@@ -118,7 +120,9 @@ final class OverlayPanel {
     static let defaultSize = NSSize(width: 500, height: 250)
 
     private func makePanel(session: LiveSession, ui: AppUI) -> NSPanel {
-        let hosting = NSHostingView(rootView: OverlayView(panel: self).environment(session).environment(ui))
+        let hosting = PointerHostingView(rootView: OverlayView(panel: self, pointer: pointer).environment(session).environment(ui))
+        hosting.pointer = pointer
+        pointer.region = { [weak self] in self?.frame ?? .zero }
         hosting.sizingOptions = []
         let panel = NSPanel(contentRect: NSRect(origin: .zero, size: Self.defaultSize),
                             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
@@ -153,11 +157,14 @@ final class OverlayPanel {
 
 private struct OverlayView: View {
     let panel: OverlayPanel
+    let pointer: PanelPointer
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.overlayTranslationOnly) private var translationOnly = false
-    @State private var hovering = OverlayView.startsHovered
+
+    /// The pointer is over the panel, whatever app is in front.
+    private var hovering: Bool { pointer.inside || Self.startsHovered }
 
     /// INSTANT_OVERLAY_HOVER=1 (DevAutomation): as with the pointer over it, to see its controls
     /// and the marks of its corners.
@@ -182,7 +189,6 @@ private struct OverlayView: View {
         }
         // Only the card and the controls over it: the rest of the panel is clear.
         .contentShape(.rect)
-        .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.2), value: controlsShown)
         // Light text on the dark backing whatever the system's appearance.
         .environment(\.colorScheme, .dark)
@@ -351,6 +357,84 @@ struct ResizeCorners: Shape {
             path.addArc(center: center, radius: r, startAngle: .degrees(start), endAngle: .degrees(start + 66), clockwise: false)
         }
         return path
+    }
+}
+
+/// Whether the pointer is over a floating panel, whatever app is in front. SwiftUI's own hover
+/// goes by the key window, and a panel that never brings its app forward gets it late or loses
+/// it: the island opened under the pointer and closed again while the pointer stayed.
+@MainActor
+@Observable
+final class PanelPointer {
+    private(set) var inside = false
+    /// What counts as over it, in the screen's coordinates: the island's own outline, which is
+    /// smaller than its panel while it closes.
+    @ObservationIgnored var region: () -> NSRect = { .zero }
+    @ObservationIgnored private var watch: Task<Void, Never>?
+
+    /// The pointer has moved over the panel, come onto it or left it.
+    func moved() {
+        let now = region().contains(NSEvent.mouseLocation)
+        if now != inside { inside = now }
+        guard now, watch == nil else { return }
+        // Leaving can go unreported (the panel changes size under the pointer): look again while
+        // it's taken to be inside.
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(300))
+                guard let self, !Task.isCancelled else { return }
+                if !self.region().contains(NSEvent.mouseLocation) {
+                    self.inside = false
+                    self.watch = nil
+                    return
+                }
+            }
+        }
+    }
+
+    func stop() {
+        watch?.cancel()
+        watch = nil
+        if inside { inside = false }
+    }
+}
+
+/// A hosting view that reports the pointer over it to a `PanelPointer`, through a tracking area
+/// that's active whatever app is in front.
+final class PointerHostingView<Content: View>: NSHostingView<Content> {
+    var pointer: PanelPointer?
+    private var area: NSTrackingArea?
+
+    required init(rootView: Content) {
+        super.init(rootView: rootView)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("not from a nib")
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let area { removeTrackingArea(area) }
+        let area = NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect], owner: self)
+        addTrackingArea(area)
+        self.area = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        super.mouseEntered(with: event)
+        pointer?.moved()
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        pointer?.moved()
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        pointer?.moved()
     }
 }
 

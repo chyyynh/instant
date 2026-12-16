@@ -7,6 +7,17 @@ saved data.
 
 ## [Unreleased]
 
+### Fixed
+
+- Mac: with another app in front, the island opened as the pointer came onto it and closed
+  again while the pointer stayed, and the card's controls came and went the same way. The
+  pointer over the floating captions is now followed by a tracking area that's active whatever
+  app is in front, against the island's own outline, not by SwiftUI's hover, which goes by the
+  key window and loses a panel that never brings its app forward. Not seen with a real pointer
+  here; the docking, pulling and closing checks pass as before.
+- Mac: a drag of the card, or of the island pulled off as it, is followed to the button's
+  release whatever becomes of the gesture that began it, so it can't be left half docked.
+
 ## [0.2.18] - 2026-12-16
 
 ### Changed

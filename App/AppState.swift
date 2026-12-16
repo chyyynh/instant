@@ -25,6 +25,8 @@ final class AppUI {
                 dockHint.hide()
                 overlayDocking = false
                 overlayPulled = false
+                if let dragMonitor { NSEvent.removeMonitor(dragMonitor) }
+                dragMonitor = nil
                 showMainWindow()
             }
             #endif
@@ -84,12 +86,33 @@ final class AppUI {
         guard overlayShown, overlayIsland, !overlayPulled, let session else { return }
         overlayPulled = true
         overlayPanel.show(session: session, ui: self, under: mouse)
+        followDrag()
+    }
+
+    /// The drag goes on to the button's release, whatever becomes of the gesture that began it:
+    /// a gesture that's cancelled (its view changes under it) never says it ended, which would
+    /// leave the card half docked, or the island unseen.
+    private func followDrag() {
+        guard dragMonitor == nil else { return }
+        dragMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDragged, .leftMouseUp]) { [weak self] event in
+            let released = event.type == .leftMouseUp
+            MainActor.assumeIsolated { self?.dragOverlay(ended: released) }
+            return event
+        }
     }
 
     /// The card goes with the pointer. Let go at the top middle of a screen (`DockZone`), it docks
     /// there as the island; anywhere else, it stays, and a card pulled off the island is one from
     /// then on.
     func dragOverlay(ended: Bool, mouse: NSPoint = NSEvent.mouseLocation) {
+        if ended {
+            // Once: the release is reported by the gesture and by the monitor.
+            guard let dragMonitor else { return }
+            NSEvent.removeMonitor(dragMonitor)
+            self.dragMonitor = nil
+        } else {
+            followDrag()
+        }
         overlayPanel.drag(ended: ended, mouse: mouse)
         let screen = DockZone.screen(at: mouse)
         guard ended else {
@@ -143,6 +166,8 @@ final class AppUI {
     @ObservationIgnored private let overlayPanel = OverlayPanel()
     @ObservationIgnored private let islandPanel = IslandPanel()
     @ObservationIgnored private let dockHint = DockHint()
+    /// Follows a drag of the card to its end (`followDrag`).
+    @ObservationIgnored private var dragMonitor: Any?
     /// The screen the card was let go at the top of, for the island about to show.
     @ObservationIgnored private var dockPlace: NSRect?
     /// When the floating captions last took the main window's place.

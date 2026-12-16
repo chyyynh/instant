@@ -17,6 +17,9 @@ import SwiftUI
 @MainActor
 final class IslandPanel {
     private var panel: NSPanel?
+    private let pointer = PanelPointer()
+    /// As its view last said: open, or closed (or closing).
+    private var open = false
     private weak var ui: AppUI?
     private var metrics = IslandMetrics(screen: nil)
     private var shrinking: Task<Void, Never>?
@@ -46,6 +49,7 @@ final class IslandPanel {
 
     func hide() {
         shrinking?.cancel()
+        pointer.stop()
         panel?.orderOut(nil)
         panel = nil
         if let screens { NotificationCenter.default.removeObserver(screens) }
@@ -54,6 +58,7 @@ final class IslandPanel {
 
     /// The panel follows the island: larger at once as it opens, smaller only when it has closed.
     fileprivate func resize(expanded: Bool) {
+        open = expanded
         shrinking?.cancel()
         if expanded {
             place(metrics.expanded(ui?.islandSize ?? .zero))
@@ -74,7 +79,14 @@ final class IslandPanel {
     }
 
     private func makePanel(session: LiveSession, ui: AppUI) -> NSPanel {
-        let hosting = NSHostingView(rootView: IslandView(panel: self, metrics: metrics).environment(session).environment(ui))
+        let hosting = PointerHostingView(rootView: IslandView(panel: self, metrics: metrics, pointer: pointer).environment(session).environment(ui))
+        hosting.pointer = pointer
+        // Over the island itself, which is smaller than its panel while it closes.
+        pointer.region = { [weak self] in
+            guard let self, self.panel != nil, let screen = (self.metrics.screen ?? NSScreen.main)?.frame else { return .zero }
+            let size = self.open ? self.metrics.expanded(self.ui?.islandSize ?? .zero) : self.metrics.collapsed
+            return NSRect(x: screen.midX - size.width / 2, y: screen.maxY - size.height, width: size.width, height: size.height + 2)
+        }
         hosting.sizingOptions = []
         let panel = NSPanel(contentRect: NSRect(origin: .zero, size: metrics.collapsed),
                             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
@@ -230,11 +242,13 @@ private struct DockHintView: View {
 private struct IslandView: View {
     let panel: IslandPanel
     let metrics: IslandMetrics
+    let pointer: PanelPointer
     @Environment(LiveSession.self) private var session
     @Environment(AppUI.self) private var ui
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.overlayTranslationOnly) private var translationOnly = false
-    @State private var hovering = IslandView.startsHovered
+    /// The pointer is over it, whatever app is in front.
+    private var hovering: Bool { pointer.inside || Self.startsHovered }
     /// Nothing new has been heard for a while.
     @State private var quiet = true
     /// Where a drag on it began: pulled down far enough from there, it comes off as the card.
@@ -293,7 +307,6 @@ private struct IslandView: View {
         .animation(.easeOut(duration: 0.12), value: ui.overlayPulled)
         .contentShape(shape)
         .gesture(pull)
-        .onHover { hovering = $0 }
         // From the top middle, where the notch is, whatever size the panel is just then.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.spring(response: Self.closing, dampingFraction: 0.82), value: expanded)
