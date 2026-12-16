@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.20</title>
-      <pubDate>Wed, 16 Dec 2026 10:53:18 GMT</pubDate>
-      <sparkle:version>48</sparkle:version>
-      <sparkle:shortVersionString>0.2.20</sparkle:shortVersionString>
+      <title>Instant 0.2.21</title>
+      <pubDate>Wed, 16 Dec 2026 11:08:10 GMT</pubDate>
+      <sparkle:version>50</sparkle:version>
+      <sparkle:shortVersionString>0.2.21</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Changed</h3><ul><li><code>script/testflight.sh</code> gives each build it uploads to the outside testers (the public link's): <code>script/testflight-external.py</code> waits for Apple to process it, gives it the last reviewed build's "What to Test", adds it to their group and sends it to Beta App Review. App Store Connect only does that by itself for internal testers. <code>--internal</code> leaves it out.</li><li>Website: the iPhone button joins the public TestFlight beta, which passed Apple's review.</li></ul><h3>Fixed</h3><ul><li>Mac: the island jumped as it opened: closed, it showed for a moment in the middle of where it would be open, and grew from there instead of from the top of the screen. Its panel was resized as it opened and closed, a step ahead of what it holds. The panel now stays as large as the island is open, the island grows out of its top, and clicks pass through it wherever the island isn't.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.20/Instant-0.2.20.dmg" type="application/octet-stream" sparkle:edSignature="2HoCV1uxZnG7iIhvoA76gpTNBWhUhTtBFzyjkZ8A4+UGkS8ZmKFHBL4C56XWsboKYq93YhL2rOuPsuNKTOb8Aw==" length="19172614" />
+      <description><![CDATA[<h3>Fixed</h3><ul><li>Mac: the pointer didn't take the look of resizing over the edges and corners of the floating captions. SwiftUI's pointer styles go by the key window, which a panel that doesn't take the keyboard never is, so the pointer's look is now set from where it is. And the edge or corner under the pointer shows it: its mark goes brighter, and an edge shows a bar at its middle.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.21/Instant-0.2.21.dmg" type="application/octet-stream" sparkle:edSignature="/81CHy7PvSEOY/u5zp14bgb/Pa28Rne7GKQ+h/jKrmZDVC3fxaxwyw5iMoGMsPFKVFKYQ9fobiLXvb8xd7lJAQ==" length="19178269" />
     </item>
   </channel>
 </rss>
