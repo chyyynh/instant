@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.20] - 2026-12-16
+
 ### Changed
 
 - `script/testflight.sh` gives each build it uploads to the outside testers (the public link's):
@@ -419,7 +421,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.19...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.20...HEAD
+[0.2.20]: https://github.com/chyyynh/instant/compare/v0.2.19...v0.2.20
 [0.2.19]: https://github.com/chyyynh/instant/compare/v0.2.18...v0.2.19
 [0.2.18]: https://github.com/chyyynh/instant/compare/v0.2.17...v0.2.18
 [0.2.17]: https://github.com/chyyynh/instant/compare/v0.2.16...v0.2.17
