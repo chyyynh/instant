@@ -8,14 +8,21 @@ import SwiftUI
 /// clicking it never takes focus from the app you're watching; it floats on every Space and over
 /// full-screen apps.
 ///
-/// A card to put anywhere and make any size. Dragged to the top middle of a screen it docks
-/// there as the island (`IslandPanel`), which is the same captions; pulled down, the island
-/// comes off as this card again (`AppUI.dragOverlay`).
+/// A card to put anywhere and make any size. The system moves and resizes it, as any window:
+/// its pointers over the edges, whatever app is in front (a panel without a title bar gets
+/// neither, and an app that isn't in front can't set the pointer itself). Dragged to the top
+/// middle of a screen it docks there as the island (`IslandPanel`), which is the same captions;
+/// pulled down, the island comes off as this card again (`AppUI.dragOverlay`).
 @MainActor
 final class OverlayPanel {
     private var panel: NSPanel?
+    private weak var ui: AppUI?
     private let pointer = PanelPointer()
     private var dragStart: (mouse: NSPoint, origin: NSPoint)?
+    /// Pulled off the island: the drag on the island moves it, not the system.
+    private var carried = false
+    /// A drag of the card under way, watched to its release.
+    private var following: Timer?
     /// Where the card was before the drag under way.
     private var restFrame: NSRect?
     /// How far under the panel's top the pointer holds a card pulled off the island: past the
@@ -50,6 +57,7 @@ final class OverlayPanel {
         let origin = NSPoint(x: mouse.x - panel.frame.width / 2, y: mouse.y + Self.grip - panel.frame.height)
         panel.setFrameOrigin(origin)
         dragStart = (mouse, origin)
+        carried = true
         panel.alphaValue = 0
         panel.orderFrontRegardless()
         NSAnimationContext.runAnimationGroup { context in
@@ -60,94 +68,107 @@ final class OverlayPanel {
 
     /// `restoring`: back where it was before the drag that ends by docking it.
     func hide(restoring: Bool = false) {
+        stopFollowing()
         panel?.orderOut(nil)
         pointer.stop()
         if restoring, let restFrame { panel?.setFrame(restFrame, display: false) }
         restFrame = nil
         dragStart = nil
+        carried = false
     }
 
     /// Where the captions are, while they show.
     var frame: NSRect? { panel.flatMap { $0.isVisible ? $0.frame : nil } }
     #if DEBUG
-    /// The resize handle the pointer is over; and as with the pointer at a point of the card,
-    /// from its bottom left corner (DevAutomation).
-    var handle: ResizeHandle? { pointer.handle }
-    func hover(at offset: CGPoint) {
-        guard let frame else { return }
-        pointer.force(at: NSPoint(x: frame.minX + offset.x, y: frame.minY + offset.y))
+    /// What a click at a point of the card would meet, from its top right corner (DevAutomation):
+    /// SwiftUI's content, or the window's frame.
+    func hitAt(fromTopRight offset: CGPoint) -> String {
+        guard let panel, let frameView = panel.contentView?.superview else { return "no card" }
+        let point = NSPoint(x: panel.frame.width - offset.x, y: panel.frame.height - offset.y)
+        let hit = frameView.hitTest(frameView.convert(point, from: nil))
+        var names: [String] = [], view = hit
+        while let shown = view, names.count < 3 { names.append(String(describing: type(of: shown))); view = shown.superview }
+        return names.joined(separator: " < ")
     }
     #endif
 
-    /// Moves the panel with the mouse. The SwiftUI content covers the whole panel, so AppKit's
-    /// move-by-background never sees the drag.
+    /// The drag under way, as `AppUI.dragOverlay` follows it. A card pulled off the island goes
+    /// with the pointer from here; one the user drags, the system moves.
     func drag(ended: Bool, mouse: NSPoint) {
         guard let panel else { return }
         if ended {
             dragStart = nil
+            carried = false
             return
         }
         if dragStart == nil {
             dragStart = (mouse, panel.frame.origin)
             restFrame = panel.frame
         }
-        guard let start = dragStart else { return }
+        guard carried, let start = dragStart else { return }
         panel.setFrameOrigin(NSPoint(x: start.origin.x + mouse.x - start.mouse.x,
                                      y: start.origin.y + mouse.y - start.mouse.y))
     }
 
-    /// Resizes the panel by its card's `edge` (or corner) with the mouse, the opposite edges
-    /// staying put, as a window's frame does. The panel has no frame of its own to resize by.
-    func resize(_ edge: Edge.Set, ended: Bool) {
-        guard let panel else { return }
-        let mouse = NSEvent.mouseLocation
-        if ended {
-            resizeStart = nil
-            return
+    /// The user drags the card and the system moves it: the drag is followed to its release, for
+    /// docking (`AppUI.dragOverlay`). AppKit keeps a window drag's events to itself, and the card
+    /// stops under the menu bar while the pointer goes on up, so it's the pointer that's watched.
+    private func follow() {
+        guard following == nil, !carried, NSEvent.pressedMouseButtons & 1 != 0, let ui else { return }
+        ui.dragOverlay(ended: false)
+        let timer = Timer(timeInterval: 1.0 / 60, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.followed() }
         }
-        if resizeStart == nil { resizeStart = (mouse, panel.frame) }
-        guard let (start, frame) = resizeStart else { return }
-        let dx = mouse.x - start.x, dy = mouse.y - start.y
-        var new = frame
-        if edge.contains(.trailing) { new.size.width = frame.width + dx }
-        if edge.contains(.leading) { new.size.width = frame.width - dx }
-        if edge.contains(.top) { new.size.height = frame.height + dy }
-        if edge.contains(.bottom) { new.size.height = frame.height - dy }
-        new.size.width = max(new.width, Self.minSize.width)
-        new.size.height = max(new.height, Self.minSize.height)
-        // The edges not dragged stay where they were.
-        if edge.contains(.leading) { new.origin.x = frame.maxX - new.width }
-        if edge.contains(.bottom) { new.origin.y = frame.maxY - new.height }
-        panel.setFrame(new, display: true, animate: false)
+        RunLoop.main.add(timer, forMode: .common)
+        following = timer
     }
 
-    private var resizeStart: (mouse: NSPoint, frame: NSRect)?
+    private func followed() {
+        guard let ui else { return stopFollowing() }
+        if NSEvent.pressedMouseButtons & 1 == 0 {
+            stopFollowing()
+            ui.dragOverlay(ended: true)
+        } else {
+            ui.dragOverlay(ended: false)
+        }
+    }
+
+    private func stopFollowing() {
+        following?.invalidate()
+        following = nil
+    }
 
     static let minSize = NSSize(width: 320, height: 130)
-    /// How far in from its edges the card resizes, and how large its corners' squares are.
-    static let resizeEdge: CGFloat = 8, resizeCorner: CGFloat = 22
     /// The first size, before the user sets one: about 22 characters of Chinese a line at the
     /// standard caption size and two captions high.
     static let defaultSize = NSSize(width: 500, height: 250)
 
     private func makePanel(session: LiveSession, ui: AppUI) -> NSPanel {
         let hosting = PointerHostingView(rootView: OverlayView(panel: self, pointer: pointer).environment(session).environment(ui))
+        self.ui = ui
         hosting.pointer = pointer
         pointer.region = { [weak self] in self?.frame ?? .zero }
-        // Its handles are the card's, under the row of controls at the panel's top.
-        pointer.handleAt = { [weak self] point in
-            (self?.frame).flatMap { frame in
-                let card = NSRect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height - OverlayView.cardTop)
-                return ResizeHandle.at(point, in: card, edge: Self.resizeEdge, corner: Self.resizeCorner)
-            }
-        }
         hosting.sizingOptions = []
-        let panel = NSPanel(contentRect: NSRect(origin: .zero, size: Self.defaultSize),
-                            styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
-                            backing: .buffered, defer: false)
+        // Titled, with the title bar hidden, so the system resizes it by its edges and shows its
+        // pointers there; and resizable.
+        let panel = CardPanel(contentRect: NSRect(origin: .zero, size: Self.defaultSize),
+                              styleMask: [.nonactivatingPanel, .titled, .resizable, .fullSizeContentView],
+                              backing: .buffered, defer: false)
+        panel.titlebarAppearsTransparent = true
+        panel.titleVisibility = .hidden
+        for button in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            panel.standardWindowButton(button)?.isHidden = true
+        }
+        // Nor anything of the title bar: the card's controls are where it would be.
+        panel.standardWindowButton(.closeButton)?.superview?.superview?.isHidden = true
         panel.identifier = NSUserInterfaceItemIdentifier(WindowID.overlay)
         panel.title = String(localized: "浮動字幕")
         panel.contentView = hosting
+        for name in [NSWindow.willMoveNotification, NSWindow.didMoveNotification] {
+            NotificationCenter.default.addObserver(forName: name, object: panel, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.follow() }
+            }
+        }
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -199,17 +220,26 @@ private struct OverlayView: View {
     private var controlsShown: Bool { hovering || session.status != .running }
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: Self.gap) {
-            controls
-                .opacity(controlsShown ? 1 : 0)
-                .allowsHitTesting(controlsShown)
-            card
-        }
-        // Only the card and the controls over it: the rest of the panel is clear.
-        .contentShape(.rect)
-        .animation(.easeOut(duration: 0.2), value: controlsShown)
-        // Light text on the dark backing whatever the system's appearance.
-        .environment(\.colorScheme, .dark)
+        card
+            .overlay(alignment: .topTrailing) {
+                controls
+                    .padding(8)
+                    .opacity(controlsShown ? 1 : 0)
+                    .allowsHitTesting(controlsShown)
+            }
+            .animation(.easeOut(duration: 0.2), value: controlsShown)
+            // Moved by the system, from anywhere on it but its buttons; as it is, without being
+            // brought forward first.
+            .gesture(WindowDragGesture())
+            .allowsWindowActivationEvents(true)
+            // About to dock: it draws up toward the top of the screen.
+            .scaleEffect(ui.overlayDocking ? 0.86 : 1, anchor: .top)
+            .opacity(ui.overlayDocking ? 0.5 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: ui.overlayDocking)
+            // Light text on the dark backing whatever the system's appearance.
+            .environment(\.colorScheme, .dark)
+            // Up to the window's top, where its hidden title bar is.
+            .ignoresSafeArea()
     }
 
     private static let backing = Color(white: 0.08).opacity(0.82)
@@ -233,62 +263,16 @@ private struct OverlayView: View {
             .background(.ultraThinMaterial, in: .rect(cornerRadius: 18))
             .clipShape(.rect(cornerRadius: 18))
             .contentShape(.rect(cornerRadius: 18))
-            .gesture(drag)
-            .overlay { resizeHandles }
-            // The corners that resize it show while the pointer is over it.
-            .overlay {
-                ResizeMarks(radius: 18, over: pointer.handle)
-                    .opacity(hovering && !ui.overlayDocking ? 1 : 0)
-                    .allowsHitTesting(false)
-            }
-            // About to dock: it draws up toward the top of the screen.
-            .scaleEffect(ui.overlayDocking ? 0.86 : 1, anchor: .top)
-            .opacity(ui.overlayDocking ? 0.5 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: ui.overlayDocking)
-    }
-
-    /// Strips along the card's edges and squares at its corners that resize the panel, with the
-    /// system's resize pointers.
-    private var resizeHandles: some View {
-        let edge = OverlayPanel.resizeEdge, corner = OverlayPanel.resizeCorner
-        return ZStack {
-            handle(.top, .top).frame(height: edge).frame(maxHeight: .infinity, alignment: .top).padding(.horizontal, corner)
-            handle(.bottom, .bottom).frame(height: edge).frame(maxHeight: .infinity, alignment: .bottom).padding(.horizontal, corner)
-            handle(.leading, .leading).frame(width: edge).frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, corner)
-            handle(.trailing, .trailing).frame(width: edge).frame(maxWidth: .infinity, alignment: .trailing).padding(.vertical, corner)
-            handle([.top, .leading], .topLeading).frame(width: corner, height: corner).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            handle([.top, .trailing], .topTrailing).frame(width: corner, height: corner).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            handle([.bottom, .leading], .bottomLeading).frame(width: corner, height: corner).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            handle([.bottom, .trailing], .bottomTrailing).frame(width: corner, height: corner).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-        }
-    }
-
-    private func handle(_ edges: Edge.Set, _ position: FrameResizePosition) -> some View {
-        Color.clear
-            .contentShape(.rect)
-            .pointerStyle(.frameResize(position: position))
-            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                .onChanged { _ in panel.resize(edges, ended: false) }
-                .onEnded { _ in panel.resize(edges, ended: true) })
-    }
-
-    private var drag: some Gesture {
-        DragGesture(minimumDistance: 2)
-            .onChanged { _ in ui.dragOverlay(ended: false) }
-            .onEnded { _ in ui.dragOverlay(ended: true) }
     }
 
     // MARK: Size
 
     private static let inset: CGFloat = 18
-    private static let gap: CGFloat = 6
     private static let controlsHeight: CGFloat = 30
-    /// How far under the panel's top the card begins: under the controls.
-    static let cardTop = controlsHeight + gap
 
     // MARK: Controls
 
-    /// Over the card's top right, on its own pill, as a video's picture-in-picture controls are.
+    /// At the card's top right, on their own pill, as a video's picture-in-picture controls are.
     private var controls: some View {
         HStack(spacing: 10) {
             Text(session.languagesShown)
@@ -324,7 +308,6 @@ private struct OverlayView: View {
         .frame(height: Self.controlsHeight)
         .background(Self.backing, in: .capsule)
         .contentShape(.capsule)
-        .gesture(drag)
     }
 
     // MARK: Captions
@@ -360,145 +343,6 @@ private struct OverlayView: View {
 /// Quarter-circles just inside a rounded rectangle's corners: the mark of a corner that resizes
 /// what it's on, as a window's on iPad. `corners` count round from the bottom trailing one:
 /// bottom leading, top leading, top trailing.
-/// A place that resizes a floating panel: an edge, or a corner.
-enum ResizeHandle: Hashable, CaseIterable {
-    case top, bottom, leading, trailing, topLeading, topTrailing, bottomLeading, bottomTrailing
-
-    var edges: Edge.Set {
-        switch self {
-        case .top: .top
-        case .bottom: .bottom
-        case .leading: .leading
-        case .trailing: .trailing
-        case .topLeading: [.top, .leading]
-        case .topTrailing: [.top, .trailing]
-        case .bottomLeading: [.bottom, .leading]
-        case .bottomTrailing: [.bottom, .trailing]
-        }
-    }
-
-    var alignment: Alignment {
-        switch self {
-        case .top: .top
-        case .bottom: .bottom
-        case .leading: .leading
-        case .trailing: .trailing
-        case .topLeading: .topLeading
-        case .topTrailing: .topTrailing
-        case .bottomLeading: .bottomLeading
-        case .bottomTrailing: .bottomTrailing
-        }
-    }
-
-    var position: FrameResizePosition {
-        switch self {
-        case .top: .top
-        case .bottom: .bottom
-        case .leading: .leading
-        case .trailing: .trailing
-        case .topLeading: .topLeading
-        case .topTrailing: .topTrailing
-        case .bottomLeading: .bottomLeading
-        case .bottomTrailing: .bottomTrailing
-        }
-    }
-
-    /// The pointer over it.
-    var cursor: NSCursor {
-        let position: NSCursor.FrameResizePosition = switch self {
-        case .top: .top
-        case .bottom: .bottom
-        case .leading: .left
-        case .trailing: .right
-        case .topLeading: .topLeft
-        case .topTrailing: .topRight
-        case .bottomLeading: .bottomLeft
-        case .bottomTrailing: .bottomRight
-        }
-        return .frameResize(position: position, directions: .all)
-    }
-
-    var isCorner: Bool { edges != .top && edges != .bottom && edges != .leading && edges != .trailing }
-    /// Its place in `ResizeCorners`.
-    var corner: Int {
-        switch self {
-        case .bottomTrailing: 0
-        case .bottomLeading: 1
-        case .topLeading: 2
-        default: 3
-        }
-    }
-
-    /// The one of `handles` at a point of the screen, for a panel whose outline there is `rect`:
-    /// squares `corner` wide at its corners, and strips `edge` wide along its edges between
-    /// them (the sides' only lower than `top` under the outline's top).
-    static func at(_ point: NSPoint, in rect: NSRect, edge: CGFloat, corner: CGFloat,
-                   among handles: [ResizeHandle] = allCases, sidesBelow top: CGFloat = 0) -> ResizeHandle? {
-        guard rect.contains(point) else { return nil }
-        let left = point.x - rect.minX, right = rect.maxX - point.x
-        let down = point.y - rect.minY, up = rect.maxY - point.y
-        let found: ResizeHandle? = if down < corner, left < corner { .bottomLeading }
-            else if down < corner, right < corner { .bottomTrailing }
-            else if up < corner, left < corner { .topLeading }
-            else if up < corner, right < corner { .topTrailing }
-            else if down < edge { .bottom }
-            else if up < edge { .top }
-            else if left < edge, up >= top { .leading }
-            else if right < edge, up >= top { .trailing }
-            else { nil }
-        return found.flatMap { handles.contains($0) ? $0 : nil }
-    }
-}
-
-/// The marks of a panel's resize handles: an arc inside each corner, and a bar at the middle of
-/// the edge the pointer is over (of `bars`, always). The one under the pointer is brighter.
-struct ResizeMarks: View {
-    var radius: CGFloat
-    var handles: [ResizeHandle] = ResizeHandle.allCases
-    var bars: [ResizeHandle] = []
-    var over: ResizeHandle?
-
-    var body: some View {
-        ZStack {
-            ForEach(handles.filter(\.isCorner), id: \.self) { handle in
-                ResizeCorners(radius: radius, corners: [handle.corner])
-                    .stroke(.white.opacity(handle == over ? 1 : 0.5),
-                            style: StrokeStyle(lineWidth: handle == over ? 3.5 : 2.5, lineCap: .round))
-            }
-            ForEach(handles.filter { !$0.isCorner }, id: \.self) { handle in
-                let flat = handle == .top || handle == .bottom
-                Capsule()
-                    .fill(.white.opacity(handle == over ? 1 : 0.4))
-                    .frame(width: flat ? 36 : 4, height: flat ? 4 : 36)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: handle.alignment)
-                    .padding(4)
-                    .opacity(handle == over || bars.contains(handle) ? 1 : 0)
-            }
-        }
-        .animation(.easeOut(duration: 0.12), value: over)
-        .allowsHitTesting(false)
-    }
-}
-
-struct ResizeCorners: Shape {
-    var radius: CGFloat
-    var inset: CGFloat = 5
-    var corners: [Int]
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        let r = max(radius - inset, 4)
-        for corner in corners {
-            let center = CGPoint(x: corner == 0 || corner == 3 ? rect.maxX - inset - r : rect.minX + inset + r,
-                                 y: corner < 2 ? rect.maxY - inset - r : rect.minY + inset + r)
-            let start = Double(corner) * 90 + 12
-            path.move(to: CGPoint(x: center.x + r * cos(start * .pi / 180), y: center.y + r * sin(start * .pi / 180)))
-            path.addArc(center: center, radius: r, startAngle: .degrees(start), endAngle: .degrees(start + 66), clockwise: false)
-        }
-        return path
-    }
-}
-
 /// Whether the pointer is over a floating panel, whatever app is in front. SwiftUI's own hover
 /// goes by the key window, and a panel that never brings its app forward gets it late or loses
 /// it: the island opened under the pointer and closed again while the pointer stayed.
@@ -511,14 +355,7 @@ final class PanelPointer {
     @ObservationIgnored var region: () -> NSRect = { .zero }
     /// Told when it comes over or leaves.
     @ObservationIgnored var changed: (Bool) -> Void = { _ in }
-    /// The place that resizes the panel which the pointer is over: its mark shows brighter, and
-    /// the pointer takes the look of resizing that way.
-    private(set) var handle: ResizeHandle?
-    /// Which one is at a point of the screen.
-    @ObservationIgnored var handleAt: (NSPoint) -> ResizeHandle? = { _ in nil }
     @ObservationIgnored private var watch: Task<Void, Never>?
-    /// The pointer has the look this gave it.
-    @ObservationIgnored private var styled = false
 
     private func set(_ now: Bool) {
         guard now != inside else { return }
@@ -526,21 +363,6 @@ final class PanelPointer {
         changed(now)
     }
 
-    /// SwiftUI's pointerStyle goes by the key window, as its hover does, so it never shows over
-    /// a panel that doesn't take the keyboard: the pointer's look is set here.
-    private func over(_ now: ResizeHandle?) {
-        if now != handle { handle = now }
-        #if DEBUG
-        if forced { return }
-        #endif
-        if let now {
-            now.cursor.set()
-            styled = true
-        } else if styled {
-            NSCursor.arrow.set()
-            styled = false
-        }
-    }
 
     /// The pointer has moved over the panel, come onto it or left it; or what counts as over it
     /// has changed.
@@ -552,7 +374,6 @@ final class PanelPointer {
         #endif
         let now = region().contains(NSEvent.mouseLocation)
         set(now)
-        over(now ? handleAt(NSEvent.mouseLocation) : nil)
         guard now, watch == nil else { return }
         // Leaving can go unreported (the panel changes size under the pointer): look again while
         // it's taken to be inside.
@@ -562,7 +383,6 @@ final class PanelPointer {
                 guard let self, !Task.isCancelled else { return }
                 if NSEvent.pressedMouseButtons == 0, !self.region().contains(NSEvent.mouseLocation) {
                     self.set(false)
-                    self.over(nil)
                     self.watch = nil
                     return
                 }
@@ -574,7 +394,6 @@ final class PanelPointer {
         watch?.cancel()
         watch = nil
         set(false)
-        over(nil)
     }
 
     #if DEBUG
@@ -584,12 +403,6 @@ final class PanelPointer {
         watch = nil
         forced = true
         set(inside)
-        if !inside { over(nil) }
-    }
-    /// As with the pointer at a point of the screen (DevAutomation).
-    func force(at point: NSPoint) {
-        force(region().contains(point))
-        over(inside ? handleAt(point) : nil)
     }
     /// Said by DevAutomation, whatever the real pointer does.
     @ObservationIgnored private var forced = false
@@ -598,6 +411,12 @@ final class PanelPointer {
 
 /// A hosting view that reports the pointer over it to a `PanelPointer`, through a tracking area
 /// that's active whatever app is in front.
+/// The card's window: never zoomed (there's no title bar to double-click, but the system may
+/// still be asked to).
+final class CardPanel: NSPanel {
+    override func zoom(_ sender: Any?) {}
+}
+
 final class PointerHostingView<Content: View>: NSHostingView<Content> {
     var pointer: PanelPointer?
     private var area: NSTrackingArea?
@@ -610,6 +429,9 @@ final class PointerHostingView<Content: View>: NSHostingView<Content> {
     required init?(coder: NSCoder) {
         fatalError("not from a nib")
     }
+
+    /// A click on a panel of an app that isn't in front acts at once, as on any floating panel.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()

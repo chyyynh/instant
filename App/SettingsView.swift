@@ -374,6 +374,9 @@ private struct CaptionSettings: View {
     @AppStorage(Pref.furigana) private var furigana = true
     @AppStorage(Pref.originalFirst) private var originalFirst = false
     @AppStorage(Pref.overlayTranslationOnly) private var overlayTranslationOnly = false
+    #if os(macOS)
+    @Environment(AppUI.self) private var ui
+    #endif
 
     var body: some View {
         Section {
@@ -410,12 +413,38 @@ private struct CaptionSettings: View {
         #if os(macOS)
         Section {
             Toggle("只顯示翻譯", isOn: $overlayTranslationOnly)
+            let metrics = IslandMetrics(screen: NSScreen.main)
+            Slider(value: islandSide(\.width, metrics), in: metrics.widths) {
+                Text("動態島寬度")
+            } onEditingChanged: { ui.islandPreviewing = $0 }
+            Slider(value: islandSide(\.height, metrics), in: metrics.heights) {
+                Text("動態島高度")
+            } onEditingChanged: { ui.islandPreviewing = $0 }
+            Button("動態島回到原本的大小") { ui.islandSize = .zero }
+                .disabled(ui.islandSize == .zero)
         } header: {
             Text("浮動字幕")
         } footer: {
-            Text("浮動字幕是一張可以拖到任何地方的卡片。拖到螢幕頂端中間，它會停靠成動態島（有瀏海的螢幕就在瀏海上），有人說話時才往下展開；往下拖就取下來。兩種都能從邊緣和角落調整大小。")
+            Text("浮動字幕是一張可以拖到任何地方的卡片，從邊緣和角落調整大小。拖到螢幕頂端中間，它會停靠成動態島（有瀏海的螢幕就在瀏海上），有人說話時才往下展開；往下拖就取下來。動態島的大小在這裡調，拖動滑桿時它會展開給你看。")
         }
         #endif
     }
+
+    #if os(macOS)
+    /// One side of the island's size open: its own until the user sets it, and both set at once
+    /// then (a zero side would be its own again).
+    private func islandSide(_ side: WritableKeyPath<CGSize, CGFloat>, _ metrics: IslandMetrics) -> Binding<CGFloat> {
+        Binding {
+            let size = ui.islandSize
+            return size[keyPath: side] > 0 ? size[keyPath: side] : metrics.standard[keyPath: side]
+        } set: { value in
+            var size = ui.islandSize
+            if size.width <= 0 { size.width = metrics.standard.width }
+            if size.height <= 0 { size.height = metrics.standard.height }
+            size[keyPath: side] = (value / 10).rounded() * 10
+            ui.islandSize = size
+        }
+    }
+    #endif
 }
 

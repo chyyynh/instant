@@ -88,14 +88,6 @@ final class IslandPanel {
     #if DEBUG
     /// As with the pointer over it, or away (DevAutomation).
     func hover(_ on: Bool) { pointer.force(on) }
-    var handle: ResizeHandle? { pointer.handle }
-    /// As with the pointer at a point of the island open, from its bottom left corner.
-    func hover(at offset: CGPoint) {
-        guard let frame = panel?.frame else { return }
-        pointer.force(true)
-        open = true
-        pointer.force(at: NSPoint(x: frame.minX + IslandMetrics.ear + offset.x, y: frame.minY + offset.y))
-    }
     #endif
     /// The screen it's at the top of, while it shows.
     var screen: NSScreen? { panel == nil ? nil : metrics.screen ?? NSScreen.main }
@@ -136,15 +128,6 @@ final class IslandPanel {
             let size = self.open ? self.metrics.expanded(self.ui?.islandSize ?? .zero) : self.metrics.collapsed
             return NSRect(x: screen.midX - size.width / 2, y: screen.maxY - size.height, width: size.width, height: size.height + 2)
         }
-        // Its handles are at the island's own edges, inside the panel's by its ears, while it's open.
-        pointer.handleAt = { [weak self] point in
-            guard let self, self.open, let screen = (self.metrics.screen ?? NSScreen.main)?.frame else { return nil }
-            let size = self.metrics.expanded(self.ui?.islandSize ?? .zero)
-            let rect = NSRect(x: screen.midX - size.width / 2 + IslandMetrics.ear, y: screen.maxY - size.height,
-                              width: size.width - 2 * IslandMetrics.ear, height: size.height)
-            return ResizeHandle.at(point, in: rect, edge: IslandMetrics.resizeEdge, corner: IslandMetrics.resizeCorner,
-                                   among: IslandMetrics.handles, sidesBelow: self.metrics.barHeight)
-        }
         hosting.sizingOptions = []
         let panel = NSPanel(contentRect: NSRect(origin: .zero, size: metrics.collapsed),
                             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
@@ -178,10 +161,6 @@ struct IslandMetrics {
     static let wing: CGFloat = 46
     /// How far the top corners curve out into the screen's edge.
     static let ear: CGFloat = 7
-    /// Where it resizes: not at its top, which is the screen's. How far in from its edges, and
-    /// how large its corners' squares are.
-    static let handles: [ResizeHandle] = [.bottom, .leading, .trailing, .bottomLeading, .bottomTrailing]
-    static let resizeEdge: CGFloat = 9, resizeCorner: CGFloat = 26
 
     init(screen: NSScreen?) {
         self.screen = screen
@@ -218,6 +197,15 @@ struct IslandMetrics {
         let size = clamped(CGSize(width: custom.width > 0 ? custom.width : max(580, notchWidth + 360),
                                   height: custom.height > 0 ? custom.height : 172))
         return CGSize(width: size.width + 2 * Self.ear, height: barHeight + size.height)
+    }
+
+    /// The sizes Settings offers, under the top row: from the smallest it can be to the largest,
+    /// and its own.
+    var widths: ClosedRange<CGFloat> { clamped(.zero).width...clamped(CGSize(width: 10_000, height: 0)).width }
+    var heights: ClosedRange<CGFloat> { clamped(.zero).height...clamped(CGSize(width: 0, height: 10_000)).height }
+    var standard: CGSize {
+        let open = expanded(.zero)
+        return CGSize(width: open.width - 2 * Self.ear, height: open.height - barHeight)
     }
 
     /// A size it can be, open, under its top row: wide enough for that row's controls each side
@@ -315,7 +303,6 @@ private struct IslandView: View {
     @State private var quiet = true
     /// Where a drag on it began: pulled down far enough from there, it comes off as the card.
     @State private var pullStart: NSPoint?
-    @State private var resizeStart: (mouse: NSPoint, size: CGSize)?
 
     /// INSTANT_ISLAND_HOVER=1 (DevAutomation): as with the pointer over it, to see its controls.
     private static let startsHovered: Bool = {
@@ -334,7 +321,8 @@ private struct IslandView: View {
     /// only unseen, till the card is let go: nothing changes under the drag.)
     private var expanded: Bool {
         if ui.overlayPulled { return true }
-        if hovering || resizeStart != nil { return true }
+        // And while its size is being set in Settings, to show it.
+        if hovering || ui.islandPreviewing { return true }
         if case .failed = session.status { return true }
         if case .preparing = session.status { return true }
         return session.status == .running && !quiet
@@ -358,9 +346,6 @@ private struct IslandView: View {
         }
         .padding(.horizontal, IslandMetrics.ear)
         .frame(width: size.width, height: size.height, alignment: .top)
-        .overlay {
-            if expanded { resizeHandles.padding(.horizontal, IslandMetrics.ear) }
-        }
         .background(.black, in: shape)
         .clipShape(shape)
         // Unseen while its card is out, but still there for the drag that took it out.
@@ -412,61 +397,6 @@ private struct IslandView: View {
     }
 
     private static let pullDistance: CGFloat = 18
-
-    // MARK: Size
-
-    /// Its bottom edge makes it higher, its sides wider (both at once, as it stays at the
-    /// middle), its bottom corners both. They show while the pointer is over it: the corners'
-    /// marks, and a bar at the bottom edge. Clicked twice, any of them gives it its own size back.
-    private var resizeHandles: some View {
-        let edge = IslandMetrics.resizeEdge, corner = IslandMetrics.resizeCorner
-        return ZStack {
-            ResizeMarks(radius: Self.corner, handles: IslandMetrics.handles, bars: [.bottom], over: pointer.handle)
-                .opacity(hovering || resizeStart != nil ? 1 : 0)
-            handle(.bottom, .bottom).frame(height: edge).frame(maxHeight: .infinity, alignment: .bottom).padding(.horizontal, corner)
-            handle(.leading, .leading).frame(width: edge).frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, metrics.barHeight).padding(.bottom, corner)
-            handle(.trailing, .trailing).frame(width: edge).frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.top, metrics.barHeight).padding(.bottom, corner)
-            handle([.bottom, .leading], .bottomLeading).frame(width: corner, height: corner)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
-            handle([.bottom, .trailing], .bottomTrailing).frame(width: corner, height: corner)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-        }
-    }
-
-    private func handle(_ edges: Edge.Set, _ position: FrameResizePosition) -> some View {
-        Color.clear
-            .contentShape(.rect)
-            .pointerStyle(.frameResize(position: position))
-            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                .onChanged { _ in resize(edges, ended: false) }
-                .onEnded { _ in resize(edges, ended: true) })
-            .onTapGesture(count: 2) {
-                ui.islandSize = .zero
-                panel.sized()
-            }
-            .help("拖曳調整大小，按兩下回到原本的大小")
-    }
-
-    private func resize(_ edges: Edge.Set, ended: Bool) {
-        if ended {
-            resizeStart = nil
-            return
-        }
-        let mouse = NSEvent.mouseLocation
-        if resizeStart == nil {
-            resizeStart = (mouse, CGSize(width: open.width - 2 * IslandMetrics.ear, height: open.height - metrics.barHeight))
-        }
-        guard let start = resizeStart else { return }
-        var size = start.size
-        // Both sides move: it stays at the middle of the screen.
-        if edges.contains(.trailing) { size.width += 2 * (mouse.x - start.mouse.x) }
-        if edges.contains(.leading) { size.width -= 2 * (mouse.x - start.mouse.x) }
-        if edges.contains(.bottom) { size.height += start.mouse.y - mouse.y }
-        ui.islandSize = metrics.clamped(size)
-        panel.sized()
-    }
 
     // MARK: Top row
 

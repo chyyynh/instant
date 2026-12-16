@@ -7,6 +7,18 @@ saved data.
 
 ## [Unreleased]
 
+### Changed
+
+- Mac: the system moves and resizes the floating captions' card, as any window. Its edges and
+  corners resize it with the system's pointers, whatever app is in front; 0.2.21's pointers
+  didn't show with another app in front, since an app that isn't in front can't set the
+  pointer, and a panel without a title bar gets no resize pointers from the system. The card
+  is now a panel with its title bar hidden. Its controls are at its top right, inside it, and
+  the marks at its corners are gone.
+- Mac: the island's size is set in Settings › Captions, by its width and height, and it opens
+  to show it while a slider moves. It no longer resizes by dragging its edges, which showed no
+  pointer, as no app's island does.
+
 ## [0.2.21] - 2026-12-16
 
 ### Fixed

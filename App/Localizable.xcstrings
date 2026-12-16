@@ -1484,6 +1484,90 @@
         }
       }
     },
+    "動態島回到原本的大小": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset Island Size"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドを元のサイズに戻す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드 크기 되돌리기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵动岛恢复原来的大小"
+          }
+        }
+      }
+    },
+    "動態島寬度": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Island width"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドの幅"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드 너비"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵动岛宽度"
+          }
+        }
+      }
+    },
+    "動態島高度": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Island height"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アイランドの高さ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아일랜드 높이"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "灵动岛高度"
+          }
+        }
+      }
+    },
     "即時翻譯": {
       "localizations": {
         "en": {
@@ -2432,34 +2516,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "把手机放在说话的人附近，%@会实时翻成%@字幕。"
-          }
-        }
-      }
-    },
-    "拖曳調整大小，按兩下回到原本的大小": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Drag to resize. Double-click for its own size."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ドラッグでサイズを変更。ダブルクリックで元のサイズに戻ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "드래그해서 크기를 조절합니다. 두 번 클릭하면 원래 크기로 돌아갑니다."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拖动调整大小，双击回到原本的大小"
           }
         }
       }
@@ -3556,30 +3612,30 @@
         }
       }
     },
-    "浮動字幕是一張可以拖到任何地方的卡片。拖到螢幕頂端中間，它會停靠成動態島（有瀏海的螢幕就在瀏海上），有人說話時才往下展開；往下拖就取下來。兩種都能從邊緣和角落調整大小。": {
+    "浮動字幕是一張可以拖到任何地方的卡片，從邊緣和角落調整大小。拖到螢幕頂端中間，它會停靠成動態島（有瀏海的螢幕就在瀏海上），有人說話時才往下展開；往下拖就取下來。動態島的大小在這裡調，拖動滑桿時它會展開給你看。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The floating captions are a card you can drag anywhere. Dragged to the top middle of the screen, it docks there as an island (out of the notch, on a display with one) that opens downward only while someone is speaking; drag it down to take it off. Either can be resized by its edges and corners."
+            "value": "Floating captions are a card you can drag anywhere and resize by its edges and corners. Drag it to the top middle of the screen and it docks as an island (on the notch, if the screen has one), opening down only when someone speaks; drag it down to take it off. Set the island’s size here: it opens to show you while you drag a slider."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "フローティング字幕は、好きな場所にドラッグできるカードです。画面の上端中央までドラッグすると、アイランドとしてドッキングし（ノッチのあるディスプレイではノッチに）、誰かが話している間だけ下に開きます。下にドラッグすると外れます。どちらも端や角でサイズを変えられます。"
+            "value": "フローティング字幕は、好きな場所にドラッグでき、端や角でサイズを変えられるカードです。画面上部の中央までドラッグすると、アイランドとして固定されます（ノッチのある画面ではノッチの上）。誰かが話しているときだけ下に開きます。下にドラッグすると外れます。アイランドのサイズはここで調整します。スライダーを動かしている間は開いて表示されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "플로팅 자막은 어디로든 끌어 옮길 수 있는 카드입니다. 화면 위쪽 가운데로 끌면 아일랜드로 고정되어(노치가 있는 화면에서는 노치에) 누군가 말할 때만 아래로 펼쳐지고, 아래로 끌면 떼어집니다. 둘 다 가장자리와 모서리로 크기를 조절할 수 있습니다."
+            "value": "플로팅 자막은 어디로든 드래그할 수 있고 가장자리와 모서리로 크기를 조절하는 카드예요. 화면 위쪽 가운데로 드래그하면 아일랜드로 고정돼요(노치가 있는 화면에서는 노치 위에). 누군가 말할 때만 아래로 펼쳐지고, 아래로 드래그하면 떼어져요. 아일랜드 크기는 여기서 조절해요. 슬라이더를 움직이는 동안 펼쳐서 보여 줘요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浮动字幕是一张可以拖到任何地方的卡片。拖到屏幕顶端中间，它会停靠成灵动岛（有刘海的屏幕就在刘海上），有人说话时才往下展开；往下拖就取下来。两种都能从边缘和角落调整大小。"
+            "value": "浮动字幕是一张可以拖到任何地方的卡片，可从边缘和角落调整大小。拖到屏幕顶端中间，它会停靠成灵动岛（有刘海的屏幕就在刘海上），有人说话时才往下展开；往下拖就取下来。灵动岛的大小在这里调，拖动滑块时它会展开给你看。"
           }
         }
       }

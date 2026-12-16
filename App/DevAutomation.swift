@@ -27,14 +27,14 @@ import ScreenCaptureKit
 ///   that, INSTANT_NOTCH=<w>x<h> draws it as on a display with a notch that size, and
 ///   INSTANT_ISLAND_HOVER=1 as with the pointer over it (INSTANT_OVERLAY_HOVER=1 for the card);
 ///   INSTANT_ISLAND_HOVER_AT=<s,s,…> as with the pointer coming onto it then, leaving it at the
-///   next time, and so on. INSTANT_POINTER=<x>,<y> as with the pointer there after 4 s, measured
-///   from the bottom left corner of the card, or of the island open: over which resize handle. INSTANT_ISLAND_SWITCH_AT=<s,s,…> docks
+///   next time, and so on. INSTANT_CARD_HIT=<x>,<y> says what a click there would meet after 4 s,
+///   measured from the card's top right corner. INSTANT_ISLAND_SWITCH_AT=<s,s,…> docks
 ///   or undocks then, as their buttons do (set INSTANT_ISLAND too, so that isn't saved).
 ///   INSTANT_DOCK_AT=<s> drags the card to the top middle of the screen then, holds it there a
 ///   second (the hint shows) and lets go; INSTANT_PULL_AT=<s> pulls the island off as the card,
 ///   down to the middle of the screen, and lets go there, or back at the top with
 ///   INSTANT_PULL_BACK=1. INSTANT_ISLAND_SIZE=<w>x<h> is the island's size open, under its top row.
-///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|cloud|ai picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
+///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|cloud|ai picks the tab, INSTANT_SETTINGS_SCROLL=1 scrolls it to its end); INSTANT_MENUBAR=1 shows the menu bar window's content in a
 ///   stand-in window. INSTANT_APPEARANCE=dark|light. INSTANT_CLICK=<x>,<y> clicks the main window
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
 ///   would, without moving it; INSTANT_CLICK_AT=<s,s,…> says when (3 s after launch otherwise), and
@@ -106,6 +106,22 @@ enum DevAutomation {
         }
         if env["INSTANT_OVERLAY"] == "1" { ui.overlayShown = true }
         if env["INSTANT_SETTINGS"] == "1" { openSettings() }
+        if env["INSTANT_SETTINGS_SCROLL"] == "1" {
+            // Scrolled, not made taller: the settings window's size is saved in the settings
+            // this copy shares with the installed app.
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                for window in NSApp.windows where window.identifier?.rawValue.hasPrefix("com_apple_SwiftUI_Settings") == true {
+                    func scroll(_ view: NSView) {
+                        if let scroller = view as? NSScrollView, let document = scroller.documentView {
+                            document.scroll(NSPoint(x: 0, y: document.isFlipped ? document.bounds.maxY : 0))
+                        }
+                        view.subviews.forEach(scroll)
+                    }
+                    window.contentView.map(scroll)
+                }
+            }
+        }
         if env["INSTANT_MENUBAR"] == "1" { openMenuBarPreview(session: session, ui: ui) }
         // A size for the main window or the floating captions, for screenshots. The window stops
         // saving its frame first, so the installed app's saved one stays as it is.
@@ -129,10 +145,10 @@ enum DevAutomation {
                 ui.hoverIsland(index % 2 == 0)
             }
         }
-        if let parts = env["INSTANT_POINTER"]?.split(separator: ",").compactMap({ Double($0) }), parts.count == 2 {
+        if let parts = env["INSTANT_CARD_HIT"]?.split(separator: ",").compactMap({ Double($0) }), parts.count == 2 {
             Task {
                 try? await Task.sleep(for: .seconds(4))
-                note("pointer \(parts[0]),\(parts[1]): over \(ui.hoverCaptions(at: CGPoint(x: parts[0], y: parts[1])))")
+                note("card hit \(parts[0]),\(parts[1]): \(ui.cardHit(fromTopRight: CGPoint(x: parts[0], y: parts[1])))")
             }
         }
         if let parts = env["INSTANT_ISLAND_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), parts.count == 2 {

@@ -69,6 +69,8 @@ final class AppUI {
             UserDefaults.standard.set(islandSize.height, forKey: Pref.islandHeight)
         }
     }
+    /// Its size is being set in Settings: the island stays open to show it.
+    var islandPreviewing = false
 
     /// Not in a test copy kept apart from the installed app (DevAutomation), which shares its
     /// settings.
@@ -83,12 +85,8 @@ final class AppUI {
     #if DEBUG
     /// The island as with the pointer over it, or away (DevAutomation).
     func hoverIsland(_ on: Bool) { islandPanel.hover(on) }
-    /// The pointer as at a point of the floating captions, from their bottom left corner: over
-    /// which of their resize handles that is.
-    func hoverCaptions(at offset: CGPoint) -> String {
-        if overlayIsland { islandPanel.hover(at: offset) } else { overlayPanel.hover(at: offset) }
-        return "\((overlayIsland ? islandPanel.handle : overlayPanel.handle).map { "\($0)" } ?? "none")"
-    }
+    /// What a click at a point of the card would meet, from its top right corner.
+    func cardHit(fromTopRight offset: CGPoint) -> String { overlayPanel.hitAt(fromTopRight: offset) }
     /// Whether a click at each point of the island's panel would be the island's: its top
     /// middle, and its bottom left corner (the island's only while it's open).
     var islandTakesMouse: String {
