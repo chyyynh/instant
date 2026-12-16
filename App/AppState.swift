@@ -15,6 +15,7 @@ final class AppUI {
             #if os(macOS)
             guard overlayShown != oldValue, let session else { return }
             if overlayShown {
+                overlayShownAt = .now
                 let window = mainWindow.flatMap { $0.isVisible ? $0 : nil }
                 overlayPanel.show(session: session, ui: self, replacing: window?.frame)
                 window?.orderOut(nil)
@@ -28,6 +29,8 @@ final class AppUI {
     #if os(macOS)
     @ObservationIgnored weak var session: LiveSession?
     @ObservationIgnored private let overlayPanel = OverlayPanel()
+    /// When the floating captions last took the main window's place.
+    @ObservationIgnored private var overlayShownAt: ContinuousClock.Instant?
     /// Opens the main window if it has been closed; set by the main window.
     @ObservationIgnored var openMainWindow: (() -> Void)?
 
@@ -43,8 +46,18 @@ final class AppUI {
 
     /// The main window came forward some other way (the Dock icon, the menu bar): it replaces the
     /// floating captions.
+    ///
+    /// Not just after the floating captions took its place, though. A click on their button from
+    /// another app is acted on first and brings Instant forward after: the window the click was
+    /// in, put away by then, comes back with it, and would have the captions gone again as if
+    /// the button did nothing. That one is put away again.
     func mainWindowBecameKey(_ window: NSWindow) {
         guard overlayShown, window.identifier?.rawValue.hasPrefix(WindowID.main) == true else { return }
+        if let overlayShownAt, ContinuousClock.now - overlayShownAt < .seconds(1) {
+            window.orderOut(nil)
+            return
+        }
+        guard window.isVisible else { return }
         overlayShown = false
     }
     #endif

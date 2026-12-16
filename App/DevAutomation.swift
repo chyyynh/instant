@@ -26,7 +26,10 @@ import ScreenCaptureKit
 ///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|cloud|ai picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
 ///   stand-in window. INSTANT_APPEARANCE=dark|light. INSTANT_CLICK=<x>,<y> clicks the main window
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
-///   would, without moving it. INSTANT_WINDOW_SIZE=<w>x<h> and INSTANT_OVERLAY_SIZE=<w>x<h> size the
+///   would, without moving it; INSTANT_CLICK_AT=<s,s,…> says when (3 s after launch otherwise), and
+///   INSTANT_OVERLAY_OFF_AT=<s> goes back from the floating captions to the window.
+///   INSTANT_WINDOW_KEY_AT=<s,s,…> has the main window come forward and become key then.
+///   INSTANT_HIT_ROW=<y> prints which views the pointer would meet along that row. INSTANT_WINDOW_SIZE=<w>x<h> and INSTANT_OVERLAY_SIZE=<w>x<h> size the
 ///   main window and the floating captions, without saving those frames.
 /// - INSTANT_CYCLE_SELECTION=<s> opens the listenings one after another, every <s> seconds.
 /// - INSTANT_CONTINUE_AT=<s> then listens on into that listening (接著錄), playing INSTANT_DEMO_AUDIO
@@ -108,12 +111,49 @@ enum DevAutomation {
                 window.setFrame(frame, display: true)
             }
         }
+        for at in env["INSTANT_WINDOW_KEY_AT"]?.split(separator: ",").compactMap({ Double($0) }) ?? [] {
+            // The main window comes forward and becomes key, as when the app is brought forward:
+            // by the Dock, or by the click that reached it from another app, a moment after
+            // that click was acted on. (A test copy in the background can't be brought forward.)
+            Task {
+                try? await Task.sleep(for: .seconds(at))
+                guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(WindowID.main) == true }) else { return }
+                window.orderFront(nil)
+                NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+                try? await Task.sleep(for: .seconds(0.4))
+                FileHandle.standardError.write(Data("window key at \(at)s: floating captions \(ui.overlayShown ? "shown" : "not shown"), window \(window.isVisible ? "shown" : "not shown")\n".utf8))
+            }
+        }
+        if let row = env["INSTANT_HIT_ROW"].flatMap(Double.init) {
+            // What the pointer would meet along the row that far below the main window's top:
+            // where the title bar gives way to what's under it.
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(WindowID.main) == true }),
+                      let frame = window.contentView?.superview else { return }
+                var last = "", line = "hit row \(row) of \(Int(window.frame.width))x\(Int(window.frame.height)):"
+                for x in stride(from: 1.0, to: window.frame.width, by: 2) {
+                    let hit = frame.hitTest(NSPoint(x: x, y: window.frame.height - row))
+                    let name = hit.map { String(String(describing: Swift.type(of: $0)).prefix(28)) } ?? "nothing"
+                    if name != last { line += " \(Int(x)):\(name)"; last = name }
+                }
+                FileHandle.standardError.write(Data((line + "\n").utf8))
+            }
+        }
         if let click = env["INSTANT_CLICK"] {
             // A click at "x,y" from the window's top-left, through the window as a real one goes:
             // to check what the pointer can reach, without moving it.
             let parts = click.split(separator: ",").compactMap { Double($0) }
-            Task {
-                try? await Task.sleep(for: .seconds(3))
+            let times = env["INSTANT_CLICK_AT"]?.split(separator: ",").compactMap { Double($0) } ?? [3]
+            let started = ContinuousClock.now
+            if let off = env["INSTANT_OVERLAY_OFF_AT"].flatMap(Double.init) {
+                Task {
+                    try? await Task.sleep(until: started + .seconds(off))
+                    ui.overlayShown = false
+                }
+            }
+            for time in times { Task {
+                try? await Task.sleep(until: started + .seconds(time))
                 guard parts.count == 2,
                       let window = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(WindowID.main) == true }) else { return }
                 let x = parts[0] < 0 ? window.frame.width + parts[0] : parts[0]
@@ -121,11 +161,16 @@ enum DevAutomation {
                 for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
                     if let event = NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                                                       windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1) {
+                        // What a real click would meet there, and whether it would act on the
+                        // click that brings the app forward (sent this way, a click always does).
+                        if type == .leftMouseDown, let hit = window.contentView?.superview?.hitTest(point) {
+                            FileHandle.standardError.write(Data("hit \(String(describing: Swift.type(of: hit))), first mouse \(hit.acceptsFirstMouse(for: event)), app active \(NSApp.isActive)\n".utf8))
+                        }
                         window.sendEvent(event)
                     }
                 }
-                FileHandle.standardError.write(Data("clicked \(point)\n".utf8))
-            }
+                FileHandle.standardError.write(Data("clicked \(point) at \(time)s, floating captions \(ui.overlayShown ? "shown" : "not shown") after\n".utf8))
+            } }
         }
         if let path = env["INSTANT_SNAPSHOT"] {
             let times = (env["INSTANT_SNAPSHOT_AT"] ?? "2").split(separator: ",").compactMap { Double($0) }

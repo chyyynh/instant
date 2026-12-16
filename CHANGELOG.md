@@ -7,6 +7,15 @@ saved data.
 
 ## [Unreleased]
 
+### Fixed
+
+- Mac: the floating captions button sometimes seemed to do nothing when Instant wasn't the app
+  in front. The click was acted on (the captions shown, the window put away), then Instant came
+  forward and the window with it, which was taken as asking for the window back. A window that
+  comes forward within a second of the floating captions taking its place is put away again.
+  Reproduced by having the window come forward just after the click, not with a real click from
+  another app.
+
 ## [0.2.14] - 2026-12-16
 
 ### Added

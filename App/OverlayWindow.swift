@@ -105,6 +105,11 @@ final class OverlayPanel {
             let size = Self.defaultSize
             panel.setFrame(NSRect(x: screen.midX - size.width / 2, y: screen.minY + 60, width: size.width, height: size.height), display: false)
         }
+        #if DEBUG
+        // A test copy kept apart from the installed app (DevAutomation) still shares its
+        // settings: it leaves the saved frame as it is.
+        if ProcessInfo.processInfo.environment["INSTANT_LIBRARY_DIR"] != nil { return panel }
+        #endif
         panel.setFrameAutosaveName("overlay")
         return panel
     }
