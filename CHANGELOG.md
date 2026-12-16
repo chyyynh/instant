@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-12-16
+
 ### Fixed
 
 - Mac: the floating captions button sometimes seemed to do nothing when Instant wasn't the app
@@ -344,7 +346,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.14...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.15...HEAD
+[0.2.15]: https://github.com/chyyynh/instant/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/chyyynh/instant/compare/v0.2.13...v0.2.14
 [0.2.13]: https://github.com/chyyynh/instant/compare/v0.2.12...v0.2.13
 [0.2.12]: https://github.com/chyyynh/instant/compare/v0.2.11...v0.2.12
