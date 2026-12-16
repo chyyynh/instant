@@ -7,6 +7,13 @@ saved data.
 
 ## [Unreleased]
 
+### Fixed
+
+- Mac: the pointer didn't take the look of resizing over the edges and corners of the floating
+  captions. SwiftUI's pointer styles go by the key window, which a panel that doesn't take the
+  keyboard never is, so the pointer's look is now set from where it is. And the edge or corner
+  under the pointer shows it: its mark goes brighter, and an edge shows a bar at its middle.
+
 ## [0.2.20] - 2026-12-16
 
 ### Changed

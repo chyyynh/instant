@@ -27,7 +27,8 @@ import ScreenCaptureKit
 ///   that, INSTANT_NOTCH=<w>x<h> draws it as on a display with a notch that size, and
 ///   INSTANT_ISLAND_HOVER=1 as with the pointer over it (INSTANT_OVERLAY_HOVER=1 for the card);
 ///   INSTANT_ISLAND_HOVER_AT=<s,s,…> as with the pointer coming onto it then, leaving it at the
-///   next time, and so on. INSTANT_ISLAND_SWITCH_AT=<s,s,…> docks
+///   next time, and so on. INSTANT_POINTER=<x>,<y> as with the pointer there after 4 s, measured
+///   from the bottom left corner of the card, or of the island open: over which resize handle. INSTANT_ISLAND_SWITCH_AT=<s,s,…> docks
 ///   or undocks then, as their buttons do (set INSTANT_ISLAND too, so that isn't saved).
 ///   INSTANT_DOCK_AT=<s> drags the card to the top middle of the screen then, holds it there a
 ///   second (the hint shows) and lets go; INSTANT_PULL_AT=<s> pulls the island off as the card,
@@ -126,6 +127,12 @@ enum DevAutomation {
             Task {
                 try? await Task.sleep(for: .seconds(at))
                 ui.hoverIsland(index % 2 == 0)
+            }
+        }
+        if let parts = env["INSTANT_POINTER"]?.split(separator: ",").compactMap({ Double($0) }), parts.count == 2 {
+            Task {
+                try? await Task.sleep(for: .seconds(4))
+                note("pointer \(parts[0]),\(parts[1]): over \(ui.hoverCaptions(at: CGPoint(x: parts[0], y: parts[1])))")
             }
         }
         if let parts = env["INSTANT_ISLAND_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), parts.count == 2 {

@@ -88,6 +88,14 @@ final class IslandPanel {
     #if DEBUG
     /// As with the pointer over it, or away (DevAutomation).
     func hover(_ on: Bool) { pointer.force(on) }
+    var handle: ResizeHandle? { pointer.handle }
+    /// As with the pointer at a point of the island open, from its bottom left corner.
+    func hover(at offset: CGPoint) {
+        guard let frame = panel?.frame else { return }
+        pointer.force(true)
+        open = true
+        pointer.force(at: NSPoint(x: frame.minX + IslandMetrics.ear + offset.x, y: frame.minY + offset.y))
+    }
     #endif
     /// The screen it's at the top of, while it shows.
     var screen: NSScreen? { panel == nil ? nil : metrics.screen ?? NSScreen.main }
@@ -128,6 +136,15 @@ final class IslandPanel {
             let size = self.open ? self.metrics.expanded(self.ui?.islandSize ?? .zero) : self.metrics.collapsed
             return NSRect(x: screen.midX - size.width / 2, y: screen.maxY - size.height, width: size.width, height: size.height + 2)
         }
+        // Its handles are at the island's own edges, inside the panel's by its ears, while it's open.
+        pointer.handleAt = { [weak self] point in
+            guard let self, self.open, let screen = (self.metrics.screen ?? NSScreen.main)?.frame else { return nil }
+            let size = self.metrics.expanded(self.ui?.islandSize ?? .zero)
+            let rect = NSRect(x: screen.midX - size.width / 2 + IslandMetrics.ear, y: screen.maxY - size.height,
+                              width: size.width - 2 * IslandMetrics.ear, height: size.height)
+            return ResizeHandle.at(point, in: rect, edge: IslandMetrics.resizeEdge, corner: IslandMetrics.resizeCorner,
+                                   among: IslandMetrics.handles, sidesBelow: self.metrics.barHeight)
+        }
         hosting.sizingOptions = []
         let panel = NSPanel(contentRect: NSRect(origin: .zero, size: metrics.collapsed),
                             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
@@ -161,6 +178,10 @@ struct IslandMetrics {
     static let wing: CGFloat = 46
     /// How far the top corners curve out into the screen's edge.
     static let ear: CGFloat = 7
+    /// Where it resizes: not at its top, which is the screen's. How far in from its edges, and
+    /// how large its corners' squares are.
+    static let handles: [ResizeHandle] = [.bottom, .leading, .trailing, .bottomLeading, .bottomTrailing]
+    static let resizeEdge: CGFloat = 9, resizeCorner: CGFloat = 26
 
     init(screen: NSScreen?) {
         self.screen = screen
@@ -398,19 +419,10 @@ private struct IslandView: View {
     /// middle), its bottom corners both. They show while the pointer is over it: the corners'
     /// marks, and a bar at the bottom edge. Clicked twice, any of them gives it its own size back.
     private var resizeHandles: some View {
-        let edge: CGFloat = 9, corner: CGFloat = 26
+        let edge = IslandMetrics.resizeEdge, corner = IslandMetrics.resizeCorner
         return ZStack {
-            Group {
-                ResizeCorners(radius: Self.corner, corners: [0, 1])
-                    .stroke(.white.opacity(0.5), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                Capsule()
-                    .fill(.white.opacity(0.4))
-                    .frame(width: 36, height: 4)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 4)
-            }
-            .opacity(hovering || resizeStart != nil ? 1 : 0)
-            .allowsHitTesting(false)
+            ResizeMarks(radius: Self.corner, handles: IslandMetrics.handles, bars: [.bottom], over: pointer.handle)
+                .opacity(hovering || resizeStart != nil ? 1 : 0)
             handle(.bottom, .bottom).frame(height: edge).frame(maxHeight: .infinity, alignment: .bottom).padding(.horizontal, corner)
             handle(.leading, .leading).frame(width: edge).frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, metrics.barHeight).padding(.bottom, corner)

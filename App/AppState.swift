@@ -83,6 +83,12 @@ final class AppUI {
     #if DEBUG
     /// The island as with the pointer over it, or away (DevAutomation).
     func hoverIsland(_ on: Bool) { islandPanel.hover(on) }
+    /// The pointer as at a point of the floating captions, from their bottom left corner: over
+    /// which of their resize handles that is.
+    func hoverCaptions(at offset: CGPoint) -> String {
+        if overlayIsland { islandPanel.hover(at: offset) } else { overlayPanel.hover(at: offset) }
+        return "\((overlayIsland ? islandPanel.handle : overlayPanel.handle).map { "\($0)" } ?? "none")"
+    }
     /// Whether a click at each point of the island's panel would be the island's: its top
     /// middle, and its bottom left corner (the island's only while it's open).
     var islandTakesMouse: String {
