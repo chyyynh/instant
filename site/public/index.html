@@ -175,20 +175,41 @@
           <div class="feature-text reveal">
             <p class="tag">01 · Mac</p>
             <h3>字幕浮在所有視窗上，<br>連全螢幕也是</h3>
-            <p>YouTube、直播、Podcast、線上會議，任何 app 播出的聲音都能翻，不用另外接線。字幕條拖到哪裡都行，點它也不會搶走影片的焦點。</p>
+            <p>YouTube、直播、Podcast、線上會議，任何 app 播出的聲音都能翻，不用另外接線。字幕可以掛在螢幕頂端的動態島，也可以是一張拖到哪裡都行的卡片，點它也不會搶走影片的焦點。</p>
             <ul class="points">
+              <li>動態島有人說話才展開，安靜了就收回去</li>
               <li>前一句淡淡留著，跟上對話不漏句</li>
               <li>可以只顯示翻譯，或同時看原文</li>
               <li>選單列一鍵開始、停止</li>
             </ul>
           </div>
-          <figure class="shot overlay-scene reveal">
-            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
-            <picture>
-              <source type="image/avif" srcset="images/overlay.avif 1x, images/overlay-2x.avif 2x">
-              <img src="images/overlay.png" width="500" height="214" loading="lazy" alt="浮動字幕面板：最近幾句翻譯和原文，底下是正在說的話。">
-            </picture>
-          </figure>
+          <div class="shot-stack reveal">
+            <figure class="shot island-scene">
+              <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
+              <div class="isl-screen" role="img" aria-label="動態島：掛在螢幕頂端的黑色膠囊，有人說話時往下展開，顯示翻譯和原文，安靜後收回去。">
+                <div class="isl-bar"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
+                <div class="isl-window"><span></span></div>
+            <div class="island">
+              <div class="isl-clip">
+                <div class="isl-top"><span class="isl-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="isl-pair">日本語 → 中文</span><span class="isl-time">0:19</span></div>
+                <div class="isl-body">
+                  <p class="isl-prev" lang="ja">じゃあ今日中にお願いできますか</p>
+                  <p class="isl-tr">順便一提，那個趕得上下週的發布嗎？</p>
+                  <p class="isl-orig" lang="ja">ちなみにあれって<ruby>来週<rt>らいしゅう</rt></ruby>のリリースに<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>いそうですか</p>
+                </div>
+              </div>
+            </div>
+              </div>
+              <figcaption>動態島</figcaption>
+            </figure>
+            <figure class="shot overlay-scene">
+              <picture>
+                <source type="image/avif" srcset="images/overlay.avif 1x, images/overlay-2x.avif 2x">
+                <img src="images/overlay.png" width="500" height="214" loading="lazy" alt="浮動字幕面板：最近幾句翻譯和原文，底下是正在說的話。">
+              </picture>
+              <figcaption>字幕卡片</figcaption>
+            </figure>
+          </div>
         </div>
         <div class="feature flip">
           <div class="feature-text reveal">

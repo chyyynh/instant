@@ -175,20 +175,41 @@
           <div class="feature-text reveal">
             <p class="tag">01 · Mac</p>
             <h3>字幕はすべてのウインドウの上に。<br>フルスクリーンでも</h3>
-            <p>YouTube、配信、ポッドキャスト、オンライン会議。どのアプリの音でも翻訳でき、配線も不要です。字幕バーは好きな場所に置けて、クリックしても動画のフォーカスを奪いません。</p>
+            <p>YouTube、配信、ポッドキャスト、オンライン会議。どのアプリの音でも翻訳でき、配線も不要です。字幕は画面上端のアイランドにも、好きな場所に置けるカードにもでき、クリックしても動画のフォーカスを奪いません。</p>
             <ul class="points">
+              <li>アイランドは誰かが話すと開き、静かになると閉じる</li>
               <li>直前の文がうっすら残るので、会話を見失わない</li>
               <li>翻訳だけ、または原文も一緒に表示</li>
               <li>メニューバーからワンクリックで開始・停止</li>
             </ul>
           </div>
-          <figure class="shot overlay-scene reveal">
-            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
-            <picture>
-              <source type="image/avif" srcset="/images/ja/overlay.avif 1x, /images/ja/overlay-2x.avif 2x">
-              <img src="/images/ja/overlay.png" width="500" height="214" loading="lazy" alt="フローティング字幕パネル：最近の翻訳と原文、その下に話している最中の言葉。">
-            </picture>
-          </figure>
+          <div class="shot-stack reveal">
+            <figure class="shot island-scene">
+              <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
+              <div class="isl-screen" role="img" aria-label="アイランド：画面の上端から下がる黒いピル。誰かが話すと下に開いて翻訳と原文を表示し、静かになると閉じます。">
+                <div class="isl-bar"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
+                <div class="isl-window"><span></span></div>
+            <div class="island">
+              <div class="isl-clip">
+                <div class="isl-top"><span class="isl-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="isl-pair">English → 日本語</span><span class="isl-time">0:19</span></div>
+                <div class="isl-body">
+                  <p class="isl-prev" lang="en">Could you take care of it by the end of today?</p>
+                  <p class="isl-tr">来週のリリースに間に合いそうですか？</p>
+                  <p class="isl-orig" lang="en">Are we on track for next week’s release?</p>
+                </div>
+              </div>
+            </div>
+              </div>
+              <figcaption>アイランド</figcaption>
+            </figure>
+            <figure class="shot overlay-scene">
+              <picture>
+                <source type="image/avif" srcset="/images/ja/overlay.avif 1x, /images/ja/overlay-2x.avif 2x">
+                <img src="/images/ja/overlay.png" width="500" height="214" loading="lazy" alt="フローティング字幕パネル：最近の翻訳と原文、その下に話している最中の言葉。">
+              </picture>
+              <figcaption>字幕カード</figcaption>
+            </figure>
+          </div>
         </div>
         <div class="feature flip">
           <div class="feature-text reveal">

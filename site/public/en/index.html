@@ -175,20 +175,41 @@
           <div class="feature-text reveal">
             <p class="tag">01 · Mac</p>
             <h3>Captions float above every window,<br>even full screen</h3>
-            <p>YouTube, livestreams, podcasts, online meetings: whatever any app plays can be translated, with no extra cables. Drag the caption bar anywhere; clicking it doesn’t take focus from the video.</p>
+            <p>YouTube, livestreams, podcasts, online meetings: whatever any app plays can be translated, with no extra cables. The captions hang from the top of the screen as an island, or sit on a card you drag anywhere; clicking them doesn’t take focus from the video.</p>
             <ul class="points">
+              <li>The island opens when someone speaks and closes when it’s quiet</li>
               <li>The previous line stays, faded, so you never lose the thread</li>
               <li>Translation only, or the original too</li>
               <li>Start and stop from the menu bar</li>
             </ul>
           </div>
-          <figure class="shot overlay-scene reveal">
-            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
-            <picture>
-              <source type="image/avif" srcset="/images/en/overlay.avif 1x, /images/en/overlay-2x.avif 2x">
-              <img src="/images/en/overlay.png" width="500" height="214" loading="lazy" alt="The floating caption panel: the last few translations with their originals, and what’s being said now below.">
-            </picture>
-          </figure>
+          <div class="shot-stack reveal">
+            <figure class="shot island-scene">
+              <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
+              <div class="isl-screen" role="img" aria-label="The island: a black pill hanging from the top of the screen. It opens downward when someone speaks, showing the translation and the original, and closes when it’s quiet.">
+                <div class="isl-bar"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
+                <div class="isl-window"><span></span></div>
+            <div class="island">
+              <div class="isl-clip">
+                <div class="isl-top"><span class="isl-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="isl-pair">日本語 → English</span><span class="isl-time">0:19</span></div>
+                <div class="isl-body">
+                  <p class="isl-prev" lang="ja">じゃあ今日中にお願いできますか</p>
+                  <p class="isl-tr">Will that make next week’s release?</p>
+                  <p class="isl-orig" lang="ja">ちなみにあれって<ruby>来週<rt>らいしゅう</rt></ruby>のリリースに<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>いそうですか</p>
+                </div>
+              </div>
+            </div>
+              </div>
+              <figcaption>Island</figcaption>
+            </figure>
+            <figure class="shot overlay-scene">
+              <picture>
+                <source type="image/avif" srcset="/images/en/overlay.avif 1x, /images/en/overlay-2x.avif 2x">
+                <img src="/images/en/overlay.png" width="500" height="214" loading="lazy" alt="The floating caption panel: the last few translations with their originals, and what’s being said now below.">
+              </picture>
+              <figcaption>Caption card</figcaption>
+            </figure>
+          </div>
         </div>
         <div class="feature flip">
           <div class="feature-text reveal">

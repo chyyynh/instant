@@ -63,6 +63,7 @@ def build(lang, home, pairs, blocks):
 # Blocks: from the first marker to the second, inclusive.
 BENTO = ('        <ul class="bento">', '        </ul>\n      </div>\n    </section>\n\n    <section class="section" id="how"')
 AGENTS = ('          <div class="agent-wins" aria-live="off">', '        <div class="agent-tabs"')
+ISLAND = ('            <div class="island">', '              <figcaption>')
 
 JA_RUBY_HARD = '<ruby>正直<rt>しょうじき</rt></ruby>、<ruby>厳<rt>きび</rt></ruby>しいですね。'
 JA_RUBY_PREV = '<ruby>正直<rt>しょうじき</rt></ruby><ruby>厳<rt>きび</rt></ruby>しいですね。テストはまだ<ruby>半分<rt>はんぶん</rt></ruby>くらいです。'
@@ -236,7 +237,11 @@ def common(t):
         ('<h3>聽完以後</h3><p>每一場都留下來，點哪句就從哪句重聽。</p>', f'<h3>{t["m2"]}</h3><p>{t["m2p"]}</p>'),
         ('<h3>問 AI</h3><p>讓你的 AI 讀字幕，邊聽邊問。</p>', f'<h3>{t["m3"]}</h3><p>{t["m3p"]}</p>'),
         ('<h3>字幕浮在所有視窗上，<br>連全螢幕也是</h3>', f'<h3>{t["f1"]}</h3>'),
-        ('<p>YouTube、直播、Podcast、線上會議，任何 app 播出的聲音都能翻，不用另外接線。字幕條拖到哪裡都行，點它也不會搶走影片的焦點。</p>', f'<p>{t["f1p"]}</p>'),
+        ('<p>YouTube、直播、Podcast、線上會議，任何 app 播出的聲音都能翻，不用另外接線。字幕可以掛在螢幕頂端的動態島，也可以是一張拖到哪裡都行的卡片，點它也不會搶走影片的焦點。</p>', f'<p>{t["f1p"]}</p>'),
+        ('<li>動態島有人說話才展開，安靜了就收回去</li>', f'<li>{t["f1d"]}</li>'),
+        ('aria-label="動態島：掛在螢幕頂端的黑色膠囊，有人說話時往下展開，顯示翻譯和原文，安靜後收回去。"', f'aria-label="{t["alt_island"]}"'),
+        ('<figcaption>動態島</figcaption>', f'<figcaption>{t["cap_island"]}</figcaption>'),
+        ('<figcaption>字幕卡片</figcaption>', f'<figcaption>{t["cap_card"]}</figcaption>'),
         ('<li>前一句淡淡留著，跟上對話不漏句</li>', f'<li>{t["f1a"]}</li>'),
         ('<li>可以只顯示翻譯，或同時看原文</li>', f'<li>{t["f1b"]}</li>'),
         ('<li>選單列一鍵開始、停止</li>', f'<li>{t["f1c"]}</li>'),
@@ -312,7 +317,10 @@ EN = dict(
     m2="Afterwards", m2p="Every session is kept. Tap a line to replay from there.",
     m3="Ask AI", m3p="Let your AI read the captions, and ask as you listen.",
     f1="Captions float above every window,<br>even full screen",
-    f1p="YouTube, livestreams, podcasts, online meetings: whatever any app plays can be translated, with no extra cables. Drag the caption bar anywhere; clicking it doesn’t take focus from the video.",
+    f1p="YouTube, livestreams, podcasts, online meetings: whatever any app plays can be translated, with no extra cables. The captions hang from the top of the screen as an island, or sit on a card you drag anywhere; clicking them doesn’t take focus from the video.",
+    f1d="The island opens when someone speaks and closes when it’s quiet",
+    alt_island="The island: a black pill hanging from the top of the screen. It opens downward when someone speaks, showing the translation and the original, and closes when it’s quiet.",
+    cap_island="Island", cap_card="Caption card",
     f1a="The previous line stays, faded, so you never lose the thread", f1b="Translation only, or the original too", f1c="Start and stop from the menu bar",
     alt_overlay="The floating caption panel: the last few translations with their originals, and what’s being said now below.",
     f2="Put your phone on the table and hear the people around you",
@@ -352,7 +360,27 @@ EN = dict(
 EN_PAIRS = common(EN) + [
     ('<span class="bubble b2" lang="en">Wait, what?</span>', '<span class="bubble b2" lang="zh-Hant">真的假的？</span>'),
 ]
+def island(pair, prev_lang, prev, tr, orig_lang, orig):
+    """The island's lines, as index.html has them, then its closing tags up to the caption."""
+    return f'''            <div class="island">
+              <div class="isl-clip">
+                <div class="isl-top"><span class="isl-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="isl-pair">{pair}</span><span class="isl-time">0:19</span></div>
+                <div class="isl-body">
+                  <p class="isl-prev" lang="{prev_lang}">{prev}</p>
+                  <p class="isl-tr">{tr}</p>
+                  <p class="isl-orig" lang="{orig_lang}">{orig}</p>
+                </div>
+              </div>
+            </div>
+              </div>
+              <figcaption>'''
+
+
+JA_ISLAND_PREV = "じゃあ今日中にお願いできますか"
+JA_ISLAND_ORIG = "ちなみにあれって<ruby>来週<rt>らいしゅう</rt></ruby>のリリースに<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>いそうですか"
+
 EN_BLOCKS = [
+    (*ISLAND, island("日本語 → English", "ja", JA_ISLAND_PREV, "Will that make next week’s release?", "ja", JA_ISLAND_ORIG)),
     (*BENTO, bento(dict(
         example="Caption example",
         idol=dict(scene="Idol livestream · Mac Audio", title="Fans", desc="Livestreams, fan meetings and variety shows from K-pop groups, Japanese idols and more: understood now, before the official subtitles are out.",
@@ -399,7 +427,10 @@ JA = dict(
     m2="聞いたあと", m2p="毎回記録が残り、どの文からでも聞き直せます。",
     m3="AIに聞く", m3p="AIに字幕を読ませて、聞きながら質問。",
     f1="字幕はすべてのウインドウの上に。<br>フルスクリーンでも",
-    f1p="YouTube、配信、ポッドキャスト、オンライン会議。どのアプリの音でも翻訳でき、配線も不要です。字幕バーは好きな場所に置けて、クリックしても動画のフォーカスを奪いません。",
+    f1p="YouTube、配信、ポッドキャスト、オンライン会議。どのアプリの音でも翻訳でき、配線も不要です。字幕は画面上端のアイランドにも、好きな場所に置けるカードにもでき、クリックしても動画のフォーカスを奪いません。",
+    f1d="アイランドは誰かが話すと開き、静かになると閉じる",
+    alt_island="アイランド：画面の上端から下がる黒いピル。誰かが話すと下に開いて翻訳と原文を表示し、静かになると閉じます。",
+    cap_island="アイランド", cap_card="字幕カード",
     f1a="直前の文がうっすら残るので、会話を見失わない", f1b="翻訳だけ、または原文も一緒に表示", f1c="メニューバーからワンクリックで開始・停止",
     alt_overlay="フローティング字幕パネル：最近の翻訳と原文、その下に話している最中の言葉。",
     f2="iPhoneを机に置いて、周りの人の話を聞く",
@@ -440,6 +471,7 @@ JA_PAIRS = common(JA) + [
     ('<span class="bubble b3" lang="ja">マジで？</span>', '<span class="bubble b3" lang="zh-Hant">真的假的？</span>'),
 ]
 JA_BLOCKS = [
+    (*ISLAND, island("English → 日本語", "en", "Could you take care of it by the end of today?", "来週のリリースに間に合いそうですか？", "en", "Are we on track for next week’s release?")),
     (*BENTO, bento(dict(
         example="字幕の例",
         idol=dict(scene="アイドル配信 · Macのサウンド", title="推し活", desc="K-POPグループや海外アーティストの配信、ファンミーティング、バラエティ。公式字幕を待たずに、今すぐわかる。",
@@ -486,7 +518,10 @@ KO = dict(
     m2="듣고 난 뒤", m2p="매번 기록이 남고, 원하는 문장부터 다시 들어요.",
     m3="AI에게 묻기", m3p="AI가 자막을 읽게 하고, 들으면서 물어보세요.",
     f1="자막이 모든 창 위에,<br>전체 화면에서도",
-    f1p="YouTube, 라이브 방송, 팟캐스트, 온라인 회의. 어떤 앱에서 나오는 소리든 번역하고, 따로 연결할 필요도 없어요. 자막 바는 어디든 옮길 수 있고, 클릭해도 영상의 포커스를 빼앗지 않아요.",
+    f1p="YouTube, 라이브 방송, 팟캐스트, 온라인 회의. 어떤 앱에서 나오는 소리든 번역하고, 따로 연결할 필요도 없어요. 자막은 화면 위쪽의 아일랜드로도, 어디든 옮길 수 있는 카드로도 볼 수 있고, 클릭해도 영상의 포커스를 빼앗지 않아요.",
+    f1d="아일랜드는 누군가 말하면 펼쳐지고 조용해지면 닫혀요",
+    alt_island="아일랜드: 화면 위쪽에 걸린 검은 알약 모양. 누군가 말하면 아래로 펼쳐져 번역과 원문을 보여 주고, 조용해지면 닫힙니다.",
+    cap_island="아일랜드", cap_card="자막 카드",
     f1a="이전 문장이 흐리게 남아 대화를 놓치지 않아요", f1b="번역만 보거나 원문도 함께", f1c="메뉴 막대에서 한 번에 시작·중지",
     alt_overlay="플로팅 자막 패널: 최근 번역과 원문, 아래에는 지금 말하고 있는 내용.",
     f2="휴대폰을 책상에 두고, 주변 사람의 말을 들어요",
@@ -527,6 +562,7 @@ KO_PAIRS = common(KO) + [
     ('<span class="bubble b1" lang="ko">안녕하세요!</span>', '<span class="bubble b1" lang="zh-Hant">你好！</span>'),
 ]
 KO_BLOCKS = [
+    (*ISLAND, island("日本語 → 한국어", "ja", JA_ISLAND_PREV, "그런데 그거 다음 주 릴리스에 맞출 수 있을 것 같아요?", "ja", JA_ISLAND_ORIG)),
     (*BENTO, bento(dict(
         example="자막 예시",
         idol=dict(scene="아이돌 라이브 · Mac 사운드", title="덕질", desc="일본 아이돌, 해외 아티스트의 라이브 방송, 팬미팅, 예능. 공식 자막이 나오기 전에 지금 바로 알아들어요.",

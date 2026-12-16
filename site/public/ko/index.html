@@ -175,20 +175,41 @@
           <div class="feature-text reveal">
             <p class="tag">01 · Mac</p>
             <h3>자막이 모든 창 위에,<br>전체 화면에서도</h3>
-            <p>YouTube, 라이브 방송, 팟캐스트, 온라인 회의. 어떤 앱에서 나오는 소리든 번역하고, 따로 연결할 필요도 없어요. 자막 바는 어디든 옮길 수 있고, 클릭해도 영상의 포커스를 빼앗지 않아요.</p>
+            <p>YouTube, 라이브 방송, 팟캐스트, 온라인 회의. 어떤 앱에서 나오는 소리든 번역하고, 따로 연결할 필요도 없어요. 자막은 화면 위쪽의 아일랜드로도, 어디든 옮길 수 있는 카드로도 볼 수 있고, 클릭해도 영상의 포커스를 빼앗지 않아요.</p>
             <ul class="points">
+              <li>아일랜드는 누군가 말하면 펼쳐지고 조용해지면 닫혀요</li>
               <li>이전 문장이 흐리게 남아 대화를 놓치지 않아요</li>
               <li>번역만 보거나 원문도 함께</li>
               <li>메뉴 막대에서 한 번에 시작·중지</li>
             </ul>
           </div>
-          <figure class="shot overlay-scene reveal">
-            <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
-            <picture>
-              <source type="image/avif" srcset="/images/ko/overlay.avif 1x, /images/ko/overlay-2x.avif 2x">
-              <img src="/images/ko/overlay.png" width="500" height="214" loading="lazy" alt="플로팅 자막 패널: 최근 번역과 원문, 아래에는 지금 말하고 있는 내용.">
-            </picture>
-          </figure>
+          <div class="shot-stack reveal">
+            <figure class="shot island-scene">
+              <span class="emo" style="--r:10deg" aria-hidden="true">🍿</span>
+              <div class="isl-screen" role="img" aria-label="아일랜드: 화면 위쪽에 걸린 검은 알약 모양. 누군가 말하면 아래로 펼쳐져 번역과 원문을 보여 주고, 조용해지면 닫힙니다.">
+                <div class="isl-bar"><i></i><i></i><i></i><i></i><b></b><b></b><b></b></div>
+                <div class="isl-window"><span></span></div>
+            <div class="island">
+              <div class="isl-clip">
+                <div class="isl-top"><span class="isl-wave"><i></i><i></i><i></i><i></i><i></i></span><span class="isl-pair">日本語 → 한국어</span><span class="isl-time">0:19</span></div>
+                <div class="isl-body">
+                  <p class="isl-prev" lang="ja">じゃあ今日中にお願いできますか</p>
+                  <p class="isl-tr">그런데 그거 다음 주 릴리스에 맞출 수 있을 것 같아요?</p>
+                  <p class="isl-orig" lang="ja">ちなみにあれって<ruby>来週<rt>らいしゅう</rt></ruby>のリリースに<ruby>間<rt>ま</rt></ruby>に<ruby>合<rt>あ</rt></ruby>いそうですか</p>
+                </div>
+              </div>
+            </div>
+              </div>
+              <figcaption>아일랜드</figcaption>
+            </figure>
+            <figure class="shot overlay-scene">
+              <picture>
+                <source type="image/avif" srcset="/images/ko/overlay.avif 1x, /images/ko/overlay-2x.avif 2x">
+                <img src="/images/ko/overlay.png" width="500" height="214" loading="lazy" alt="플로팅 자막 패널: 최근 번역과 원문, 아래에는 지금 말하고 있는 내용.">
+              </picture>
+              <figcaption>자막 카드</figcaption>
+            </figure>
+          </div>
         </div>
         <div class="feature flip">
           <div class="feature-text reveal">
