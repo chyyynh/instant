@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.18</title>
-      <pubDate>Wed, 16 Dec 2026 10:12:11 GMT</pubDate>
-      <sparkle:version>44</sparkle:version>
-      <sparkle:shortVersionString>0.2.18</sparkle:shortVersionString>
+      <title>Instant 0.2.19</title>
+      <pubDate>Wed, 16 Dec 2026 10:30:41 GMT</pubDate>
+      <sparkle:version>46</sparkle:version>
+      <sparkle:shortVersionString>0.2.19</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Changed</h3><ul><li>Mac: the floating captions are one thing in two places, not two looks to choose between. The card dragged to the top middle of a screen docks there as the island (its outline shows there while the card is over it, and the card draws up toward it); the island dragged down comes off as the card, under the pointer, which goes on moving it. The card keeps the place it had for when it's next taken off. Settings › 字幕 no longer has a 樣式 choice; each still has a button for the other place.</li><li>Mac: the island can be made wider and higher, by its sides (both move, as it stays at the middle), its bottom edge and its bottom corners; clicked twice, any of them gives it its own size back. No narrower than its controls need, no larger than most of the screen.</li><li>Mac: the corners that resize the floating captions show while the pointer is over them, as quarter-circles (and a bar at the island's bottom edge), and take the pointer from further in. They were only a change of pointer within a few points of the edge.</li></ul><p>Checked in a copy with the drags played to it (the card to the top and let go, the island pulled</p><p>off and let go, and put back) and in snapshots of the panels; not yet with a real pointer or on</p><p>a real notch.</p>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.18/Instant-0.2.18.dmg" type="application/octet-stream" sparkle:edSignature="o30OUFna2fjOXN70h5dYYj8u+8DCk9GU0BFvhThGqmLEzOe5tYIb3DjK/163X++6THdI02qu0off9SGGujggAw==" length="19255649" />
+      <description><![CDATA[<h3>Fixed</h3><ul><li>Mac: with another app in front, the island opened as the pointer came onto it and closed again while the pointer stayed, and the card's controls came and went the same way. The pointer over the floating captions is now followed by a tracking area that's active whatever app is in front, against the island's own outline, not by SwiftUI's hover, which goes by the key window and loses a panel that never brings its app forward. Not seen with a real pointer here; the docking, pulling and closing checks pass as before.</li><li>Mac: a drag of the card, or of the island pulled off as it, is followed to the button's release whatever becomes of the gesture that began it, so it can't be left half docked.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.19/Instant-0.2.19.dmg" type="application/octet-stream" sparkle:edSignature="F04ha0AXYzg2uJAgmDQbMcGH7LVelcpWe/i0VuCb21XkMPbmmt8rFecePz9DUmVNK6u5k4QhN5pZvsURpnGtCg==" length="19262606" />
     </item>
   </channel>
 </rss>
