@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.15</title>
-      <pubDate>Wed, 16 Dec 2026 07:24:10 GMT</pubDate>
-      <sparkle:version>38</sparkle:version>
-      <sparkle:shortVersionString>0.2.15</sparkle:shortVersionString>
+      <title>Instant 0.2.16</title>
+      <pubDate>Wed, 16 Dec 2026 07:36:06 GMT</pubDate>
+      <sparkle:version>40</sparkle:version>
+      <sparkle:shortVersionString>0.2.16</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Fixed</h3><ul><li>Mac: the floating captions button sometimes seemed to do nothing when Instant wasn't the app in front. The click was acted on (the captions shown, the window put away), then Instant came forward and the window with it, which was taken as asking for the window back. A window that comes forward within a second of the floating captions taking its place is put away again. Reproduced by having the window come forward just after the click, not with a real click from another app.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.15/Instant-0.2.15.dmg" type="application/octet-stream" sparkle:edSignature="SKuTxrLrmqhr/agqYbNSOIMAkxA+uxu256A8ha6oJhWtexvs4eNY+plAaKzJHdEFymXZhtybTVpQH3s/ZvnxCQ==" length="19174748" />
+      <description><![CDATA[<h3>Added</h3><ul><li>Mac: the floating captions as an island (Settings › 字幕 › 浮動字幕 › 樣式, or the button on either look). It hangs from the top of the screen, over the menu bar, out of the notch on a display with one: small while nothing is said (a waveform and how long it has listened), opening downward for what's being said and closing six seconds into a silence. The pointer over it opens it too, with stop, the input, the card and the window. A first version: seen in snapshots of its own panel, as on a display with a notch too, not yet on a real notch or with a real pointer.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.16/Instant-0.2.16.dmg" type="application/octet-stream" sparkle:edSignature="Wk4GwC+AU2Zmnqc8vw6shc9LfqqNs8RRo7Y+RPvkBIsqectyatmrN9I8PfJyCvfhVoUTod5T3lW3mw0b9JB2Ag==" length="19239388" />
     </item>
   </channel>
 </rss>
