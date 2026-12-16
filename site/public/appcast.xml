@@ -4,13 +4,13 @@
     <title>Instant</title>
     <link>https://instantcaptions.app/appcast.xml</link>
     <item>
-      <title>Instant 0.2.21</title>
-      <pubDate>Wed, 16 Dec 2026 11:08:10 GMT</pubDate>
-      <sparkle:version>50</sparkle:version>
-      <sparkle:shortVersionString>0.2.21</sparkle:shortVersionString>
+      <title>Instant 0.2.22</title>
+      <pubDate>Wed, 16 Dec 2026 17:17:03 GMT</pubDate>
+      <sparkle:version>52</sparkle:version>
+      <sparkle:shortVersionString>0.2.22</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<h3>Fixed</h3><ul><li>Mac: the pointer didn't take the look of resizing over the edges and corners of the floating captions. SwiftUI's pointer styles go by the key window, which a panel that doesn't take the keyboard never is, so the pointer's look is now set from where it is. And the edge or corner under the pointer shows it: its mark goes brighter, and an edge shows a bar at its middle.</li></ul>]]></description>
-      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.21/Instant-0.2.21.dmg" type="application/octet-stream" sparkle:edSignature="/81CHy7PvSEOY/u5zp14bgb/Pa28Rne7GKQ+h/jKrmZDVC3fxaxwyw5iMoGMsPFKVFKYQ9fobiLXvb8xd7lJAQ==" length="19178269" />
+      <description><![CDATA[<h3>Changed</h3><ul><li>Mac: the system moves and resizes the floating captions' card, as any window. Its edges and corners resize it with the system's pointers, whatever app is in front; 0.2.21's pointers didn't show with another app in front, since an app that isn't in front can't set the pointer, and a panel without a title bar gets no resize pointers from the system. The card is now a panel with its title bar hidden. Its controls are at its top right, inside it, and the marks at its corners are gone.</li><li>Mac: the island's size is set in Settings › Captions, by its width and height, and it opens to show it while a slider moves. It no longer resizes by dragging its edges, which showed no pointer, as no app's island does.</li></ul>]]></description>
+      <enclosure url="https://github.com/chyyynh/instant/releases/download/v0.2.22/Instant-0.2.22.dmg" type="application/octet-stream" sparkle:edSignature="hvpZSo8+t8aMifNuXtJIZLUcGbbJ25edNILVVJlYMGwwRVuWNwOgxfjt5fRiGV/E0HX9KkyTzSadnCVaPaayAg==" length="19258464" />
     </item>
   </channel>
 </rss>
