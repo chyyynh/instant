@@ -7,6 +7,8 @@ saved data.
 
 ## [Unreleased]
 
+## [0.2.16] - 2026-12-16
+
 ### Added
 
 - Mac: the floating captions as an island (Settings › 字幕 › 浮動字幕 › 樣式, or the button on
@@ -356,7 +358,8 @@ Traditional Chinese.
   audio and the Claude conversation to a searchable library.
 - `instant-lab` CLI and `script/e2e.sh` for end-to-end runs on real speech, with traces.
 
-[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.15...HEAD
+[Unreleased]: https://github.com/chyyynh/instant/compare/v0.2.16...HEAD
+[0.2.16]: https://github.com/chyyynh/instant/compare/v0.2.15...v0.2.16
 [0.2.15]: https://github.com/chyyynh/instant/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/chyyynh/instant/compare/v0.2.13...v0.2.14
 [0.2.13]: https://github.com/chyyynh/instant/compare/v0.2.12...v0.2.13
