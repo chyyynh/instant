@@ -13,7 +13,11 @@ import SwiftUI
 /// makes it, by its sides and its bottom; its top stays at the top of the screen, at the middle.
 ///
 /// Above the menu bar, which it covers at the middle on a display without a notch. The panel is
-/// only as large as the island is, so nothing around it is kept from the pointer.
+/// always as large as the island is open, and never changes size as it opens and closes: the
+/// island grows out of the top of a panel that stays put. (Sized with the island, the panel and
+/// what it holds went out of step: the closed island showed for a moment in the middle of the
+/// larger panel before it grew.) Clicks pass through the panel wherever the island isn't: it
+/// takes the mouse only while the pointer is over the island's own outline.
 @MainActor
 final class IslandPanel {
     private var panel: NSPanel?
@@ -22,8 +26,20 @@ final class IslandPanel {
     private var open = false
     private weak var ui: AppUI?
     private var metrics = IslandMetrics(screen: nil)
-    private var shrinking: Task<Void, Never>?
     private var screens: NSObjectProtocol?
+    /// The pointer's moves that go to other apps (and to this one's other windows), which a
+    /// panel passing the mouse through doesn't get.
+    private var monitors: [Any] = []
+    /// And a look at where the pointer is, a few times a second: no event says it has come over
+    /// the island when it comes from the menu bar with this app in front.
+    private var watch: Task<Void, Never>?
+    /// The window under a point of the screen is this one (DevAutomation).
+    #if DEBUG
+    func takesMouse(at point: NSPoint) -> Bool {
+        guard let panel else { return false }
+        return NSWindow.windowNumber(at: point, belowWindowWithWindowNumber: 0) == panel.windowNumber
+    }
+    #endif
 
     /// Shows the island at the top of the screen `window` is on (the main window it replaces),
     /// or the main screen.
@@ -35,20 +51,49 @@ final class IslandPanel {
         panel?.orderOut(nil)
         let panel = makePanel(session: session, ui: ui)
         self.panel = panel
-        place(metrics.collapsed)
+        open = false
+        sized()
         panel.orderFrontRegardless()
         screens = NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.place(self?.panel?.frame.size ?? .zero) }
+            MainActor.assumeIsolated { self?.sized() }
         }
+        // The mouse goes through the panel except over the island.
+        pointer.changed = { [weak self] inside in self?.panel?.ignoresMouseEvents = !inside }
+        panel.ignoresMouseEvents = true
+        stopMonitors()
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] _ in
+            MainActor.assumeIsolated { self?.pointer.moved() }
+        }) { monitors.append(global) }
+        if let local = NSEvent.addLocalMonitorForEvents(matching: .mouseMoved, handler: { [weak self] event in
+            MainActor.assumeIsolated { self?.pointer.moved() }
+            return event
+        }) { monitors.append(local) }
+        watch = Task { [weak self] in
+            while !Task.isCancelled {
+                self?.pointer.moved()
+                try? await Task.sleep(for: .milliseconds(80))
+            }
+        }
+    }
+
+    private func stopMonitors() {
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors = []
+        watch?.cancel()
+        watch = nil
     }
 
     /// Where the island is, while it shows.
     var frame: NSRect? { panel?.frame }
+    #if DEBUG
+    /// As with the pointer over it, or away (DevAutomation).
+    func hover(_ on: Bool) { pointer.force(on) }
+    #endif
     /// The screen it's at the top of, while it shows.
     var screen: NSScreen? { panel == nil ? nil : metrics.screen ?? NSScreen.main }
 
     func hide() {
-        shrinking?.cancel()
+        stopMonitors()
         pointer.stop()
         panel?.orderOut(nil)
         panel = nil
@@ -56,19 +101,15 @@ final class IslandPanel {
         screens = nil
     }
 
-    /// The panel follows the island: larger at once as it opens, smaller only when it has closed.
-    fileprivate func resize(expanded: Bool) {
-        open = expanded
-        shrinking?.cancel()
-        if expanded {
-            place(metrics.expanded(ui?.islandSize ?? .zero))
-        } else {
-            shrinking = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(IslandView.closing + 0.1))
-                guard !Task.isCancelled else { return }
-                self?.place(self?.metrics.collapsed ?? .zero)
-            }
-        }
+    /// The island has opened, or closed: what counts as the pointer over it changes with it.
+    fileprivate func opened(_ open: Bool) {
+        self.open = open
+        pointer.moved()
+    }
+
+    /// The panel is as large as the island is open: at first, and when the user gives it a size.
+    fileprivate func sized() {
+        place(metrics.expanded(ui?.islandSize ?? .zero))
     }
 
     /// At the top middle of its screen, over the menu bar.
@@ -265,7 +306,6 @@ private struct IslandView: View {
     }()
 
     /// How long closing takes; the panel shrinks after it.
-    static let closing = 0.4
     /// It closes this long after the last word.
     private static let lingers: Duration = .seconds(6)
 
@@ -309,8 +349,9 @@ private struct IslandView: View {
         .gesture(pull)
         // From the top middle, where the notch is, whatever size the panel is just then.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .animation(.spring(response: Self.closing, dampingFraction: 0.82), value: expanded)
-        .onChange(of: expanded, initial: true) { _, expanded in panel.resize(expanded: expanded) }
+        .animation(.spring(response: 0.4, dampingFraction: 0.82), value: expanded)
+        .onChange(of: expanded, initial: true) { _, expanded in panel.opened(expanded) }
+        .onChange(of: ui.islandSize) { panel.sized() }
         .task(id: heard) {
             guard session.status == .running, !session.captions.isEmpty || !session.pendingText.isEmpty else { return }
             quiet = false
@@ -391,7 +432,7 @@ private struct IslandView: View {
                 .onEnded { _ in resize(edges, ended: true) })
             .onTapGesture(count: 2) {
                 ui.islandSize = .zero
-                panel.resize(expanded: true)
+                panel.sized()
             }
             .help("拖曳調整大小，按兩下回到原本的大小")
     }
@@ -412,7 +453,7 @@ private struct IslandView: View {
         if edges.contains(.leading) { size.width -= 2 * (mouse.x - start.mouse.x) }
         if edges.contains(.bottom) { size.height += start.mouse.y - mouse.y }
         ui.islandSize = metrics.clamped(size)
-        panel.resize(expanded: true)
+        panel.sized()
     }
 
     // MARK: Top row

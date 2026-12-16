@@ -80,6 +80,19 @@ final class AppUI {
         #endif
     }()
 
+    #if DEBUG
+    /// The island as with the pointer over it, or away (DevAutomation).
+    func hoverIsland(_ on: Bool) { islandPanel.hover(on) }
+    /// Whether a click at each point of the island's panel would be the island's: its top
+    /// middle, and its bottom left corner (the island's only while it's open).
+    var islandTakesMouse: String {
+        guard let frame = islandPanel.frame else { return "no island" }
+        let top = islandPanel.takesMouse(at: NSPoint(x: frame.midX, y: frame.maxY - 10))
+        let corner = islandPanel.takesMouse(at: NSPoint(x: frame.minX + 30, y: frame.minY + 20))
+        return "top \(top) corner \(corner)"
+    }
+    #endif
+
     /// The island comes off the top as the card, under the pointer, which goes on dragging it
     /// (`dragOverlay`): the island's own drag does, once pulled down a little.
     func pullOverlay(mouse: NSPoint = NSEvent.mouseLocation) {

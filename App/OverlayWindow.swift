@@ -370,12 +370,26 @@ final class PanelPointer {
     /// What counts as over it, in the screen's coordinates: the island's own outline, which is
     /// smaller than its panel while it closes.
     @ObservationIgnored var region: () -> NSRect = { .zero }
+    /// Told when it comes over or leaves.
+    @ObservationIgnored var changed: (Bool) -> Void = { _ in }
     @ObservationIgnored private var watch: Task<Void, Never>?
 
-    /// The pointer has moved over the panel, come onto it or left it.
+    private func set(_ now: Bool) {
+        guard now != inside else { return }
+        inside = now
+        changed(now)
+    }
+
+    /// The pointer has moved over the panel, come onto it or left it; or what counts as over it
+    /// has changed.
     func moved() {
+        // Not in the middle of a drag, which goes where it likes: it's still what it began on.
+        guard NSEvent.pressedMouseButtons == 0 else { return }
+        #if DEBUG
+        if forced { return }
+        #endif
         let now = region().contains(NSEvent.mouseLocation)
-        if now != inside { inside = now }
+        set(now)
         guard now, watch == nil else { return }
         // Leaving can go unreported (the panel changes size under the pointer): look again while
         // it's taken to be inside.
@@ -383,8 +397,8 @@ final class PanelPointer {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .milliseconds(300))
                 guard let self, !Task.isCancelled else { return }
-                if !self.region().contains(NSEvent.mouseLocation) {
-                    self.inside = false
+                if NSEvent.pressedMouseButtons == 0, !self.region().contains(NSEvent.mouseLocation) {
+                    self.set(false)
                     self.watch = nil
                     return
                 }
@@ -395,8 +409,20 @@ final class PanelPointer {
     func stop() {
         watch?.cancel()
         watch = nil
-        if inside { inside = false }
+        set(false)
     }
+
+    #if DEBUG
+    /// As with the pointer over it, or away (DevAutomation).
+    func force(_ inside: Bool) {
+        watch?.cancel()
+        watch = nil
+        forced = true
+        set(inside)
+    }
+    /// Said by DevAutomation, whatever the real pointer does.
+    @ObservationIgnored private var forced = false
+    #endif
 }
 
 /// A hosting view that reports the pointer over it to a `PanelPointer`, through a tracking area

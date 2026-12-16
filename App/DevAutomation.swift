@@ -25,7 +25,9 @@ import ScreenCaptureKit
 ///   open, and writes the transcript as .txt. INSTANT_OVERLAY=1 and
 ///   INSTANT_ISLAND=1 shows the floating captions as the island (0 as the card) without saving
 ///   that, INSTANT_NOTCH=<w>x<h> draws it as on a display with a notch that size, and
-///   INSTANT_ISLAND_HOVER=1 as with the pointer over it (INSTANT_OVERLAY_HOVER=1 for the card). INSTANT_ISLAND_SWITCH_AT=<s,s,…> docks
+///   INSTANT_ISLAND_HOVER=1 as with the pointer over it (INSTANT_OVERLAY_HOVER=1 for the card);
+///   INSTANT_ISLAND_HOVER_AT=<s,s,…> as with the pointer coming onto it then, leaving it at the
+///   next time, and so on. INSTANT_ISLAND_SWITCH_AT=<s,s,…> docks
 ///   or undocks then, as their buttons do (set INSTANT_ISLAND too, so that isn't saved).
 ///   INSTANT_DOCK_AT=<s> drags the card to the top middle of the screen then, holds it there a
 ///   second (the hint shows) and lets go; INSTANT_PULL_AT=<s> pulls the island off as the card,
@@ -117,6 +119,13 @@ enum DevAutomation {
                 frame.origin.y += frame.height - parts[1]
                 frame.size = NSSize(width: parts[0], height: parts[1])
                 window.setFrame(frame, display: true)
+            }
+        }
+        for (index, at) in (env["INSTANT_ISLAND_HOVER_AT"]?.split(separator: ",").compactMap({ Double($0) }) ?? []).enumerated() {
+            // The pointer comes onto the island, then leaves it, and so on.
+            Task {
+                try? await Task.sleep(for: .seconds(at))
+                ui.hoverIsland(index % 2 == 0)
             }
         }
         if let parts = env["INSTANT_ISLAND_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), parts.count == 2 {
@@ -243,6 +252,7 @@ enum DevAutomation {
                         let island = window.level.rawValue > NSWindow.Level.floating.rawValue
                         await snapshot(window, to: "\(path)-\(name)-\(island ? "island" : "overlay").png")
                         note("snapshot \(name): \(island ? "island" : "card") \(window.frame)")
+                        if island { note("snapshot \(name): takes the mouse: \(ui.islandTakesMouse)") }
                     }
                     await snapshot(window: "dock-hint", to: "\(path)-\(name)-dock.png")
                     await snapshot(window: "com_apple_SwiftUI_Settings", to: "\(path)-\(name)-settings.png")

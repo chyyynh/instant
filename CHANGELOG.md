@@ -15,6 +15,14 @@ saved data.
   Connect only does that by itself for internal testers. `--internal` leaves it out.
 - Website: the iPhone button joins the public TestFlight beta, which passed Apple's review.
 
+### Fixed
+
+- Mac: the island jumped as it opened: closed, it showed for a moment in the middle of where it
+  would be open, and grew from there instead of from the top of the screen. Its panel was
+  resized as it opened and closed, a step ahead of what it holds. The panel now stays as large
+  as the island is open, the island grows out of its top, and clicks pass through it wherever
+  the island isn't.
+
 ## [0.2.19] - 2026-12-16
 
 ### Fixed
