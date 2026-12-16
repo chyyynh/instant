@@ -148,7 +148,12 @@ def main():
                  {"data": {"type": "betaBuildLocalizations", "attributes": {"locale": locale, "whatsNew": text},
                            "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
     for group in groups:
-        call("POST", f"/v1/betaGroups/{group['id']}/relationships/builds", {"data": [{"type": "builds", "id": build_id}]})
+        try:
+            call("POST", f"/v1/betaGroups/{group['id']}/relationships/builds", {"data": [{"type": "builds", "id": build_id}]})
+        except RuntimeError:
+            # Just processed, a build can be missing there for a while (404) though it's listed:
+            # the same link, made from the build's side, takes.
+            call("POST", f"/v1/builds/{build_id}/relationships/betaGroups", {"data": [{"type": "betaGroups", "id": group["id"]}]})
     try:
         call("POST", "/v1/betaAppReviewSubmissions",
              {"data": {"type": "betaAppReviewSubmissions", "relationships": {"build": {"data": {"type": "builds", "id": build_id}}}}})
