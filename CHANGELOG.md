@@ -7,6 +7,25 @@ saved data.
 
 ## [Unreleased]
 
+### Changed
+
+- Mac: the floating captions are one thing in two places, not two looks to choose between. The
+  card dragged to the top middle of a screen docks there as the island (its outline shows there
+  while the card is over it, and the card draws up toward it); the island dragged down comes off
+  as the card, under the pointer, which goes on moving it. The card keeps the place it had for
+  when it's next taken off. Settings › 字幕 no longer has a 樣式 choice; each still has a button
+  for the other place.
+- Mac: the island can be made wider and higher, by its sides (both move, as it stays at the
+  middle), its bottom edge and its bottom corners; clicked twice, any of them gives it its own
+  size back. No narrower than its controls need, no larger than most of the screen.
+- Mac: the corners that resize the floating captions show while the pointer is over them, as
+  quarter-circles (and a bar at the island's bottom edge), and take the pointer from further in.
+  They were only a change of pointer within a few points of the edge.
+
+Checked in a copy with the drags played to it (the card to the top and let go, the island pulled
+off and let go, and put back) and in snapshots of the panels; not yet with a real pointer or on
+a real notch.
+
 ## [0.2.17] - 2026-12-16
 
 ### Changed

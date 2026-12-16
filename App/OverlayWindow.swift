@@ -7,10 +7,19 @@ import SwiftUI
 /// one of them is on screen). A non-activating panel (SwiftUI's Window scene can't be one), so
 /// clicking it never takes focus from the app you're watching; it floats on every Space and over
 /// full-screen apps.
+///
+/// A card to put anywhere and make any size. Dragged to the top middle of a screen it docks
+/// there as the island (`IslandPanel`), which is the same captions; pulled down, the island
+/// comes off as this card again (`AppUI.dragOverlay`).
 @MainActor
 final class OverlayPanel {
     private var panel: NSPanel?
     private var dragStart: (mouse: NSPoint, origin: NSPoint)?
+    /// Where the card was before the drag under way.
+    private var restFrame: NSRect?
+    /// How far under the panel's top the pointer holds a card pulled off the island: past the
+    /// controls over the card, a little way into it.
+    private static let grip: CGFloat = 60
 
     /// Shows the captions, at the bottom middle of `window` (the main window they replace, where
     /// its captions were) if there is one, so they don't appear somewhere else on the screen;
@@ -27,11 +36,33 @@ final class OverlayPanel {
             }
             panel.setFrame(frame, display: false)
         }
+        panel.alphaValue = 1
         panel.orderFrontRegardless()
     }
 
-    func hide() {
+    /// Shows the card under the pointer, held there for the drag that goes on (`drag`): the
+    /// island being pulled off the top of the screen.
+    func show(session: LiveSession, ui: AppUI, under mouse: NSPoint) {
+        if panel == nil { panel = makePanel(session: session, ui: ui) }
+        guard let panel else { return }
+        restFrame = panel.frame
+        let origin = NSPoint(x: mouse.x - panel.frame.width / 2, y: mouse.y + Self.grip - panel.frame.height)
+        panel.setFrameOrigin(origin)
+        dragStart = (mouse, origin)
+        panel.alphaValue = 0
+        panel.orderFrontRegardless()
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.15
+            panel.animator().alphaValue = 1
+        }
+    }
+
+    /// `restoring`: back where it was before the drag that ends by docking it.
+    func hide(restoring: Bool = false) {
         panel?.orderOut(nil)
+        if restoring, let restFrame { panel?.setFrame(restFrame, display: false) }
+        restFrame = nil
+        dragStart = nil
     }
 
     /// Where the captions are, while they show.
@@ -39,14 +70,16 @@ final class OverlayPanel {
 
     /// Moves the panel with the mouse. The SwiftUI content covers the whole panel, so AppKit's
     /// move-by-background never sees the drag.
-    func drag(ended: Bool) {
+    func drag(ended: Bool, mouse: NSPoint) {
         guard let panel else { return }
-        let mouse = NSEvent.mouseLocation
         if ended {
             dragStart = nil
             return
         }
-        if dragStart == nil { dragStart = (mouse, panel.frame.origin) }
+        if dragStart == nil {
+            dragStart = (mouse, panel.frame.origin)
+            restFrame = panel.frame
+        }
         guard let start = dragStart else { return }
         panel.setFrameOrigin(NSPoint(x: start.origin.x + mouse.x - start.mouse.x,
                                      y: start.origin.y + mouse.y - start.mouse.y))
@@ -124,8 +157,17 @@ private struct OverlayView: View {
     @Environment(AppUI.self) private var ui
     @AppStorage(Pref.captionPoints) private var captionPoints = CaptionMetrics.standard
     @AppStorage(Pref.overlayTranslationOnly) private var translationOnly = false
-    @State private var hovering = false
+    @State private var hovering = OverlayView.startsHovered
 
+    /// INSTANT_OVERLAY_HOVER=1 (DevAutomation): as with the pointer over it, to see its controls
+    /// and the marks of its corners.
+    private static let startsHovered: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["INSTANT_OVERLAY_HOVER"] == "1"
+        #else
+        false
+        #endif
+    }()
 
     /// The controls show while the pointer is over the captions, and until listening is under
     /// way; otherwise there are only the captions.
@@ -169,12 +211,23 @@ private struct OverlayView: View {
             .contentShape(.rect(cornerRadius: 18))
             .gesture(drag)
             .overlay { resizeHandles }
+            // The corners that resize it show while the pointer is over it.
+            .overlay {
+                ResizeCorners(radius: 18, corners: [0, 1, 2, 3])
+                    .stroke(.white.opacity(0.5), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .opacity(hovering && !ui.overlayDocking ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
+            // About to dock: it draws up toward the top of the screen.
+            .scaleEffect(ui.overlayDocking ? 0.86 : 1, anchor: .top)
+            .opacity(ui.overlayDocking ? 0.5 : 1)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: ui.overlayDocking)
     }
 
     /// Strips along the card's edges and squares at its corners that resize the panel, with the
     /// system's resize pointers.
     private var resizeHandles: some View {
-        let edge: CGFloat = 6, corner: CGFloat = 14
+        let edge: CGFloat = 8, corner: CGFloat = 22
         return ZStack {
             handle(.top, .top).frame(height: edge).frame(maxHeight: .infinity, alignment: .top).padding(.horizontal, corner)
             handle(.bottom, .bottom).frame(height: edge).frame(maxHeight: .infinity, alignment: .bottom).padding(.horizontal, corner)
@@ -198,8 +251,8 @@ private struct OverlayView: View {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: 2)
-            .onChanged { _ in panel.drag(ended: false) }
-            .onEnded { _ in panel.drag(ended: true) }
+            .onChanged { _ in ui.dragOverlay(ended: false) }
+            .onEnded { _ in ui.dragOverlay(ended: true) }
     }
 
     // MARK: Size
@@ -230,9 +283,9 @@ private struct OverlayView: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
             Button { ui.overlayIsland = true } label: {
-                Label("改成動態島", systemImage: "capsule.tophalf.filled")
+                Label("停靠到螢幕頂端", systemImage: "capsule.tophalf.filled")
             }
-            .help("改成掛在螢幕頂端的動態島")
+            .help("停靠到螢幕頂端，變成動態島。也可以直接把卡片拖上去。")
             Button { ui.overlayShown = false } label: {
                 Label("回到視窗", systemImage: "macwindow")
             }
@@ -276,6 +329,28 @@ private struct OverlayView: View {
         case .failed(let message): message
         case .idle: String(localized: "按 ▶︎ 開始即時翻譯")
         }
+    }
+}
+
+/// Quarter-circles just inside a rounded rectangle's corners: the mark of a corner that resizes
+/// what it's on, as a window's on iPad. `corners` count round from the bottom trailing one:
+/// bottom leading, top leading, top trailing.
+struct ResizeCorners: Shape {
+    var radius: CGFloat
+    var inset: CGFloat = 5
+    var corners: [Int]
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let r = max(radius - inset, 4)
+        for corner in corners {
+            let center = CGPoint(x: corner == 0 || corner == 3 ? rect.maxX - inset - r : rect.minX + inset + r,
+                                 y: corner < 2 ? rect.maxY - inset - r : rect.minY + inset + r)
+            let start = Double(corner) * 90 + 12
+            path.move(to: CGPoint(x: center.x + r * cos(start * .pi / 180), y: center.y + r * sin(start * .pi / 180)))
+            path.addArc(center: center, radius: r, startAngle: .degrees(start), endAngle: .degrees(start + 66), clockwise: false)
+        }
+        return path
     }
 }
 

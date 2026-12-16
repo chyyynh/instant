@@ -22,20 +22,99 @@ final class AppUI {
             } else {
                 overlayPanel.hide()
                 islandPanel.hide()
+                dockHint.hide()
+                overlayDocking = false
+                overlayPulled = false
                 showMainWindow()
             }
             #endif
         }
     }
     #if os(macOS)
-    /// Mac: the floating captions hang from the top of the screen, out of the notch where there
-    /// is one (`IslandPanel`), rather than being a card to put anywhere (`OverlayPanel`).
+    /// Mac: the floating captions are docked at the top of a screen, hanging out of the notch
+    /// where there is one (`IslandPanel`), rather than a card put anywhere (`OverlayPanel`). One
+    /// thing in two places: the card dragged to the top middle of a screen docks there, and the
+    /// island pulled down comes off as the card.
     var overlayIsland = AppUI.forcedIsland ?? UserDefaults.standard.bool(forKey: Pref.overlayIsland) {
         didSet {
             guard overlayIsland != oldValue else { return }
             if Self.forcedIsland == nil { UserDefaults.standard.set(overlayIsland, forKey: Pref.overlayIsland) }
-            // Where the other one was: on that screen.
-            if overlayShown, let session { showOverlay(session, replacing: overlayPanel.frame ?? islandPanel.frame) }
+            guard overlayShown, let session else { return }
+            if overlayIsland {
+                // On the screen it was let go at, or the card's.
+                let place = dockPlace ?? overlayPanel.frame
+                dockPlace = nil
+                overlayPanel.hide()
+                islandPanel.show(session: session, ui: self, replacing: place)
+            } else {
+                islandPanel.hide()
+                // Where it's being dragged, if it was pulled off; else where it last was.
+                overlayPanel.show(session: session, ui: self, replacing: nil)
+            }
+        }
+    }
+    /// The card is at the top middle of a screen while being dragged: letting go docks it.
+    private(set) var overlayDocking = false
+    /// The island has been pulled off the top, and its card is still being dragged.
+    private(set) var overlayPulled = false
+    /// The island's size when open, under its top row, where the user has set one (a zero side:
+    /// its own).
+    var islandSize = AppUI.savesLooks ? CGSize(width: UserDefaults.standard.double(forKey: Pref.islandWidth),
+                                               height: UserDefaults.standard.double(forKey: Pref.islandHeight)) : .zero {
+        didSet {
+            guard Self.savesLooks, islandSize != oldValue else { return }
+            UserDefaults.standard.set(islandSize.width, forKey: Pref.islandWidth)
+            UserDefaults.standard.set(islandSize.height, forKey: Pref.islandHeight)
+        }
+    }
+
+    /// Not in a test copy kept apart from the installed app (DevAutomation), which shares its
+    /// settings.
+    private static let savesLooks: Bool = {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["INSTANT_LIBRARY_DIR"] == nil
+        #else
+        true
+        #endif
+    }()
+
+    /// The island comes off the top as the card, under the pointer, which goes on dragging it
+    /// (`dragOverlay`): the island's own drag does, once pulled down a little.
+    func pullOverlay(mouse: NSPoint = NSEvent.mouseLocation) {
+        guard overlayShown, overlayIsland, !overlayPulled, let session else { return }
+        overlayPulled = true
+        overlayPanel.show(session: session, ui: self, under: mouse)
+    }
+
+    /// The card goes with the pointer. Let go at the top middle of a screen (`DockZone`), it docks
+    /// there as the island; anywhere else, it stays, and a card pulled off the island is one from
+    /// then on.
+    func dragOverlay(ended: Bool, mouse: NSPoint = NSEvent.mouseLocation) {
+        overlayPanel.drag(ended: ended, mouse: mouse)
+        let screen = DockZone.screen(at: mouse)
+        guard ended else {
+            if overlayDocking != (screen != nil) { overlayDocking = screen != nil }
+            if let screen { dockHint.show(on: screen) } else { dockHint.hide() }
+            return
+        }
+        overlayDocking = false
+        dockHint.hide()
+        // Once the gesture reporting this has returned: its own panel may be the one to go.
+        DispatchQueue.main.async { [self] in
+            overlayPulled = false
+            guard overlayShown, let session else { return }
+            if let screen {
+                // The card keeps the place it had before this drag, for when it's next taken off.
+                overlayPanel.hide(restoring: true)
+                if !overlayIsland {
+                    dockPlace = screen.frame
+                    overlayIsland = true
+                } else if islandPanel.screen != screen {
+                    islandPanel.show(session: session, ui: self, replacing: screen.frame)
+                }
+            } else if overlayIsland {
+                overlayIsland = false
+            }
         }
     }
 
@@ -48,13 +127,14 @@ final class AppUI {
         #endif
     }()
 
+    /// In the main window's place (`frame`, while it shows).
     private func showOverlay(_ session: LiveSession, replacing frame: NSRect?) {
         if overlayIsland {
             overlayPanel.hide()
             islandPanel.show(session: session, ui: self, replacing: frame)
         } else {
             islandPanel.hide()
-            overlayPanel.show(session: session, ui: self, replacing: frame.flatMap { $0.height > 200 ? $0 : nil })
+            overlayPanel.show(session: session, ui: self, replacing: frame)
         }
     }
     #endif
@@ -62,6 +142,9 @@ final class AppUI {
     @ObservationIgnored weak var session: LiveSession?
     @ObservationIgnored private let overlayPanel = OverlayPanel()
     @ObservationIgnored private let islandPanel = IslandPanel()
+    @ObservationIgnored private let dockHint = DockHint()
+    /// The screen the card was let go at the top of, for the island about to show.
+    @ObservationIgnored private var dockPlace: NSRect?
     /// When the floating captions last took the main window's place.
     @ObservationIgnored private var overlayShownAt: ContinuousClock.Instant?
     /// Opens the main window if it has been closed; set by the main window.
@@ -129,6 +212,8 @@ enum Pref {
     static let originalFirst = "originalFirst"
     static let overlayTranslationOnly = "overlayTranslationOnly"
     static let overlayIsland = "overlayIsland"
+    static let islandWidth = "islandWidth"
+    static let islandHeight = "islandHeight"
     static let speechEngine = "speechEngine"
     static let cloudAccount = "cloudAccount"
     static let recordingEnabled = "recordingEnabled"

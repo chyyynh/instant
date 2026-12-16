@@ -25,8 +25,12 @@ import ScreenCaptureKit
 ///   open, and writes the transcript as .txt. INSTANT_OVERLAY=1 and
 ///   INSTANT_ISLAND=1 shows the floating captions as the island (0 as the card) without saving
 ///   that, INSTANT_NOTCH=<w>x<h> draws it as on a display with a notch that size, and
-///   INSTANT_ISLAND_HOVER=1 as with the pointer over it. INSTANT_ISLAND_SWITCH_AT=<s,s,…> switches
-///   to the other look then (set INSTANT_ISLAND too, so that isn't saved).
+///   INSTANT_ISLAND_HOVER=1 as with the pointer over it (INSTANT_OVERLAY_HOVER=1 for the card). INSTANT_ISLAND_SWITCH_AT=<s,s,…> docks
+///   or undocks then, as their buttons do (set INSTANT_ISLAND too, so that isn't saved).
+///   INSTANT_DOCK_AT=<s> drags the card to the top middle of the screen then, holds it there a
+///   second (the hint shows) and lets go; INSTANT_PULL_AT=<s> pulls the island off as the card,
+///   down to the middle of the screen, and lets go there, or back at the top with
+///   INSTANT_PULL_BACK=1. INSTANT_ISLAND_SIZE=<w>x<h> is the island's size open, under its top row.
 ///   INSTANT_SETTINGS=1 open those first (INSTANT_SETTINGS_TAB=general|captions|cloud|ai picks the tab); INSTANT_MENUBAR=1 shows the menu bar window's content in a
 ///   stand-in window. INSTANT_APPEARANCE=dark|light. INSTANT_CLICK=<x>,<y> clicks the main window
 ///   there (from its top-left; a negative x from its right) through the window, as the pointer
@@ -115,6 +119,48 @@ enum DevAutomation {
                 window.setFrame(frame, display: true)
             }
         }
+        if let parts = env["INSTANT_ISLAND_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), parts.count == 2 {
+            ui.islandSize = CGSize(width: parts[0], height: parts[1])
+        }
+        if let at = env["INSTANT_DOCK_AT"].flatMap(Double.init), let screen = NSScreen.main?.frame {
+            // The card dragged from its middle to the top middle of the screen, as by the pointer.
+            Task {
+                try? await Task.sleep(for: .seconds(at))
+                let top = NSPoint(x: screen.midX, y: screen.maxY - 12)
+                let from = NSPoint(x: screen.midX, y: screen.midY)
+                ui.dragOverlay(ended: false, mouse: from)
+                for step in 1...10 {
+                    try? await Task.sleep(for: .milliseconds(30))
+                    ui.dragOverlay(ended: false, mouse: NSPoint(x: from.x, y: from.y + (top.y - from.y) * Double(step) / 10))
+                }
+                note("dock: hint \(ui.overlayDocking)")
+                try? await Task.sleep(for: .seconds(1))
+                ui.dragOverlay(ended: true, mouse: top)
+                try? await Task.sleep(for: .milliseconds(300))
+                note("dock: island \(ui.overlayIsland)")
+            }
+        }
+        if let at = env["INSTANT_PULL_AT"].flatMap(Double.init), let screen = NSScreen.main?.frame {
+            // The island pulled down off the top, as by a drag on it.
+            Task {
+                try? await Task.sleep(for: .seconds(at))
+                let top = NSPoint(x: screen.midX, y: screen.maxY - 40)
+                let to = env["INSTANT_PULL_BACK"] == "1" ? NSPoint(x: screen.midX, y: screen.maxY - 10) : NSPoint(x: screen.midX - 200, y: screen.midY)
+                ui.pullOverlay(mouse: top)
+                note("pull: pulled \(ui.overlayPulled)")
+                for step in 1...10 {
+                    try? await Task.sleep(for: .milliseconds(30))
+                    ui.dragOverlay(ended: false, mouse: NSPoint(x: top.x - 200 * Double(step) / 10, y: top.y - 300 * Double(step) / 10))
+                }
+                try? await Task.sleep(for: .seconds(1))
+                ui.dragOverlay(ended: false, mouse: to)
+                try? await Task.sleep(for: .milliseconds(600))
+                note("pull: hint \(ui.overlayDocking)")
+                ui.dragOverlay(ended: true, mouse: to)
+                try? await Task.sleep(for: .milliseconds(300))
+                note("pull: island \(ui.overlayIsland) pulled \(ui.overlayPulled)")
+            }
+        }
         for at in env["INSTANT_ISLAND_SWITCH_AT"]?.split(separator: ",").compactMap({ Double($0) }) ?? [] {
             // The other look of the floating captions, as their own button switches to it.
             Task {
@@ -190,8 +236,15 @@ enum DevAutomation {
                 for time in times.sorted() {
                     try? await Task.sleep(until: start + .seconds(time))
                     let name = time == time.rounded() ? "\(Int(time))s" : String(format: "%.2fs", time)
+                    note("snapshot \(name): windows \(NSApp.windows.filter(\.isVisible).map { $0.identifier?.rawValue ?? "-" })")
                     await snapshot(window: WindowID.main, to: "\(path)-\(name).png")
-                    await snapshot(window: WindowID.overlay, to: "\(path)-\(name)-overlay.png")
+                    // The card and the island are both "overlay"; the island is the one over the menu bar.
+                    for window in NSApp.windows where window.isVisible && window.identifier?.rawValue == WindowID.overlay {
+                        let island = window.level.rawValue > NSWindow.Level.floating.rawValue
+                        await snapshot(window, to: "\(path)-\(name)-\(island ? "island" : "overlay").png")
+                        note("snapshot \(name): \(island ? "island" : "card") \(window.frame)")
+                    }
+                    await snapshot(window: "dock-hint", to: "\(path)-\(name)-dock.png")
                     await snapshot(window: "com_apple_SwiftUI_Settings", to: "\(path)-\(name)-settings.png")
                     await snapshot(window: "menubar-preview", to: "\(path)-\(name)-menubar.png")
                     dumpTranscript(session, to: "\(path)-\(name).txt")
@@ -338,9 +391,18 @@ enum DevAutomation {
     }
 
     @MainActor
-    private static func snapshot(window id: String, to path: String) async {
+    /// A line on standard error, which isn't held back as standard output to a file is.
+    private static func note(_ line: String) {
+        FileHandle.standardError.write(Data((line + "\n").utf8))
+    }
+
+    @MainActor private static func snapshot(window id: String, to path: String) async {
         guard let window = NSApp.windows.first(where: { $0.isVisible && $0.identifier?.rawValue.hasPrefix(id) == true })
         else { return }
+        await snapshot(window, to: path)
+    }
+
+    @MainActor private static func snapshot(_ window: NSWindow, to path: String) async {
         // The window server's image of the window, glass and materials included (drawing the view
         // hierarchy misses them). Needs the screen-recording permission Mac audio already uses;
         // falls back to drawing the views.

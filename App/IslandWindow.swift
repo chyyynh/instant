@@ -3,16 +3,21 @@ import AppKit
 import InstantCore
 import SwiftUI
 
-/// The floating captions' other look: hanging from the top of the screen, out of the notch where
-/// the display has one (and as if out of one where it hasn't). Small while nothing is said, a
+/// The floating captions docked: hanging from the top of the screen, out of the notch where the
+/// display has one (and as if out of one where it hasn't). Small while nothing is said, a
 /// waveform and how long it has listened; it opens downward for what's being said, and closes
 /// again a few seconds into a silence. The pointer over it opens it too, with its controls.
+///
+/// The card (`OverlayPanel`) docks here when it's dragged to the top middle of a screen, and
+/// this comes off as the card when it's pulled down. Open, it's as wide and as high as the user
+/// makes it, by its sides and its bottom; its top stays at the top of the screen, at the middle.
 ///
 /// Above the menu bar, which it covers at the middle on a display without a notch. The panel is
 /// only as large as the island is, so nothing around it is kept from the pointer.
 @MainActor
 final class IslandPanel {
     private var panel: NSPanel?
+    private weak var ui: AppUI?
     private var metrics = IslandMetrics(screen: nil)
     private var shrinking: Task<Void, Never>?
     private var screens: NSObjectProtocol?
@@ -22,6 +27,7 @@ final class IslandPanel {
     func show(session: LiveSession, ui: AppUI, replacing window: NSRect?) {
         let screen = window.flatMap { frame in NSScreen.screens.first { $0.frame.intersects(frame) } } ?? NSScreen.main
         metrics = IslandMetrics(screen: screen)
+        self.ui = ui
         // Made again each time: its sizes are the screen's.
         panel?.orderOut(nil)
         let panel = makePanel(session: session, ui: ui)
@@ -35,6 +41,8 @@ final class IslandPanel {
 
     /// Where the island is, while it shows.
     var frame: NSRect? { panel?.frame }
+    /// The screen it's at the top of, while it shows.
+    var screen: NSScreen? { panel == nil ? nil : metrics.screen ?? NSScreen.main }
 
     func hide() {
         shrinking?.cancel()
@@ -48,7 +56,7 @@ final class IslandPanel {
     fileprivate func resize(expanded: Bool) {
         shrinking?.cancel()
         if expanded {
-            place(metrics.expanded)
+            place(metrics.expanded(ui?.islandSize ?? .zero))
         } else {
             shrinking = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(IslandView.closing + 0.1))
@@ -130,10 +138,92 @@ struct IslandMetrics {
         CGSize(width: (hasNotch ? notchWidth + 2 * Self.wing : 132) + 2 * Self.ear, height: barHeight)
     }
 
-    /// Open: the top row, then room for two captions or so at the standard size.
-    var expanded: CGSize {
-        let available = (screen?.frame.width ?? 1440) - 80
-        return CGSize(width: min(max(580, notchWidth + 360), available) + 2 * Self.ear, height: barHeight + 172)
+    /// Open: the top row, then room for two captions or so at the standard size, or the size the
+    /// user has given it (`custom`, under the top row; a zero side is its own).
+    func expanded(_ custom: CGSize) -> CGSize {
+        let size = clamped(CGSize(width: custom.width > 0 ? custom.width : max(580, notchWidth + 360),
+                                  height: custom.height > 0 ? custom.height : 172))
+        return CGSize(width: size.width + 2 * Self.ear, height: barHeight + size.height)
+    }
+
+    /// A size it can be, open, under its top row: wide enough for that row's controls each side
+    /// of the notch and high enough for a caption, within the screen.
+    func clamped(_ size: CGSize) -> CGSize {
+        let screen = screen?.frame.size ?? CGSize(width: 1440, height: 900)
+        let narrowest = max(380, notchWidth + 230)
+        return CGSize(width: min(max(size.width, narrowest), max(screen.width - 80, narrowest)).rounded(),
+                      height: min(max(size.height, 96), max(screen.height * 0.6, 96)).rounded())
+    }
+}
+
+/// Where letting go of the card docks it: the top middle of a screen.
+@MainActor
+enum DockZone {
+    /// The screen `point` is at the top middle of, if it is.
+    static func screen(at point: NSPoint) -> NSScreen? {
+        guard let screen = NSScreen.screens.first(where: { $0.frame.insetBy(dx: 0, dy: -2).contains(point) }) else { return nil }
+        let metrics = IslandMetrics(screen: screen)
+        let reach = max(metrics.collapsed.width / 2 + 50, 160)
+        return point.y >= screen.frame.maxY - metrics.barHeight - 30 && abs(point.x - screen.frame.midX) <= reach ? screen : nil
+    }
+}
+
+/// Where the card will dock, shown while it's dragged there: the island's outline at the top
+/// middle of the screen, a little larger than the island closed.
+@MainActor
+final class DockHint {
+    private var panel: NSPanel?
+    private var screen: NSScreen?
+
+    func show(on screen: NSScreen) {
+        if panel != nil, self.screen == screen { return }
+        hide()
+        let metrics = IslandMetrics(screen: screen)
+        let size = CGSize(width: metrics.collapsed.width + 44, height: metrics.barHeight + 14)
+        let hosting = NSHostingView(rootView: DockHintView(size: size))
+        hosting.sizingOptions = []
+        // Room for it to spring a little past its size.
+        let frame = NSRect(x: (screen.frame.midX - size.width / 2).rounded() - 20, y: screen.frame.maxY - size.height - 12,
+                           width: size.width + 40, height: size.height + 12)
+        let panel = NSPanel(contentRect: frame, styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
+                            backing: .buffered, defer: false)
+        panel.identifier = NSUserInterfaceItemIdentifier("dock-hint")
+        panel.contentView = hosting
+        panel.level = NSWindow.Level(rawValue: NSWindow.Level.mainMenu.rawValue + 4)
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        panel.hidesOnDeactivate = false
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = false
+        panel.ignoresMouseEvents = true
+        panel.setFrame(frame, display: false)
+        panel.orderFrontRegardless()
+        self.panel = panel
+        self.screen = screen
+    }
+
+    func hide() {
+        panel?.orderOut(nil)
+        panel = nil
+        screen = nil
+    }
+}
+
+private struct DockHintView: View {
+    let size: CGSize
+    @State private var shown = false
+
+    var body: some View {
+        let shape = IslandShape(ear: IslandMetrics.ear, corner: 14)
+        shape.fill(.black)
+            .overlay { shape.stroke(.white.opacity(0.55), lineWidth: 1.5) }
+            .frame(width: size.width, height: size.height)
+            .scaleEffect(shown ? 1 : 0.7, anchor: .top)
+            .opacity(shown ? 1 : 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .onAppear {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { shown = true }
+            }
     }
 }
 
@@ -147,6 +237,9 @@ private struct IslandView: View {
     @State private var hovering = IslandView.startsHovered
     /// Nothing new has been heard for a while.
     @State private var quiet = true
+    /// Where a drag on it began: pulled down far enough from there, it comes off as the card.
+    @State private var pullStart: NSPoint?
+    @State private var resizeStart: (mouse: NSPoint, size: CGSize)?
 
     /// INSTANT_ISLAND_HOVER=1 (DevAutomation): as with the pointer over it, to see its controls.
     private static let startsHovered: Bool = {
@@ -162,9 +255,11 @@ private struct IslandView: View {
     /// It closes this long after the last word.
     private static let lingers: Duration = .seconds(6)
 
-    /// Open for what's being said, and for the pointer.
+    /// Open for what's being said, and for the pointer. (Pulled off as the card, it's as it was,
+    /// only unseen, till the card is let go: nothing changes under the drag.)
     private var expanded: Bool {
-        if hovering { return true }
+        if ui.overlayPulled { return true }
+        if hovering || resizeStart != nil { return true }
         if case .failed = session.status { return true }
         if case .preparing = session.status { return true }
         return session.status == .running && !quiet
@@ -173,21 +268,31 @@ private struct IslandView: View {
     /// Changes with every word heard.
     private var heard: String { "\(session.captions.count) \(session.pendingText.count)" }
 
+    /// Its size open: its own, or the one the user gave it.
+    private var open: CGSize { metrics.expanded(ui.islandSize) }
+
     var body: some View {
-        let size = expanded ? metrics.expanded : metrics.collapsed
+        let size = expanded ? open : metrics.collapsed
         VStack(spacing: 0) {
             top
             if expanded {
                 captions
-                    .frame(height: metrics.expanded.height - metrics.barHeight)
+                    .frame(height: open.height - metrics.barHeight)
                     .transition(.opacity.animation(.easeOut(duration: 0.15)))
             }
         }
         .padding(.horizontal, IslandMetrics.ear)
         .frame(width: size.width, height: size.height, alignment: .top)
+        .overlay {
+            if expanded { resizeHandles.padding(.horizontal, IslandMetrics.ear) }
+        }
         .background(.black, in: shape)
         .clipShape(shape)
+        // Unseen while its card is out, but still there for the drag that took it out.
+        .opacity(ui.overlayPulled ? 0 : 1)
+        .animation(.easeOut(duration: 0.12), value: ui.overlayPulled)
         .contentShape(shape)
+        .gesture(pull)
         .onHover { hovering = $0 }
         // From the top middle, where the notch is, whatever size the panel is just then.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -204,7 +309,97 @@ private struct IslandView: View {
     }
 
     private var shape: IslandShape {
-        IslandShape(ear: IslandMetrics.ear, corner: expanded ? 24 : min(11, metrics.barHeight / 2.4))
+        IslandShape(ear: IslandMetrics.ear, corner: expanded ? Self.corner : min(11, metrics.barHeight / 2.4))
+    }
+
+    private static let corner: CGFloat = 24
+
+    // MARK: Pulling it off
+
+    /// Dragged down a little, it comes off the top as the card, which the same drag goes on
+    /// moving; let go back at the top, the card docks again.
+    private var pull: some Gesture {
+        DragGesture(minimumDistance: 3, coordinateSpace: .global)
+            .onChanged { _ in
+                let mouse = NSEvent.mouseLocation
+                if ui.overlayPulled {
+                    ui.dragOverlay(ended: false)
+                } else if let pullStart {
+                    if pullStart.y - mouse.y > Self.pullDistance { ui.pullOverlay() }
+                } else {
+                    pullStart = mouse
+                }
+            }
+            .onEnded { _ in
+                pullStart = nil
+                if ui.overlayPulled { ui.dragOverlay(ended: true) }
+            }
+    }
+
+    private static let pullDistance: CGFloat = 18
+
+    // MARK: Size
+
+    /// Its bottom edge makes it higher, its sides wider (both at once, as it stays at the
+    /// middle), its bottom corners both. They show while the pointer is over it: the corners'
+    /// marks, and a bar at the bottom edge. Clicked twice, any of them gives it its own size back.
+    private var resizeHandles: some View {
+        let edge: CGFloat = 9, corner: CGFloat = 26
+        return ZStack {
+            Group {
+                ResizeCorners(radius: Self.corner, corners: [0, 1])
+                    .stroke(.white.opacity(0.5), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                Capsule()
+                    .fill(.white.opacity(0.4))
+                    .frame(width: 36, height: 4)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 4)
+            }
+            .opacity(hovering || resizeStart != nil ? 1 : 0)
+            .allowsHitTesting(false)
+            handle(.bottom, .bottom).frame(height: edge).frame(maxHeight: .infinity, alignment: .bottom).padding(.horizontal, corner)
+            handle(.leading, .leading).frame(width: edge).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, metrics.barHeight).padding(.bottom, corner)
+            handle(.trailing, .trailing).frame(width: edge).frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, metrics.barHeight).padding(.bottom, corner)
+            handle([.bottom, .leading], .bottomLeading).frame(width: corner, height: corner)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            handle([.bottom, .trailing], .bottomTrailing).frame(width: corner, height: corner)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+        }
+    }
+
+    private func handle(_ edges: Edge.Set, _ position: FrameResizePosition) -> some View {
+        Color.clear
+            .contentShape(.rect)
+            .pointerStyle(.frameResize(position: position))
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
+                .onChanged { _ in resize(edges, ended: false) }
+                .onEnded { _ in resize(edges, ended: true) })
+            .onTapGesture(count: 2) {
+                ui.islandSize = .zero
+                panel.resize(expanded: true)
+            }
+            .help("拖曳調整大小，按兩下回到原本的大小")
+    }
+
+    private func resize(_ edges: Edge.Set, ended: Bool) {
+        if ended {
+            resizeStart = nil
+            return
+        }
+        let mouse = NSEvent.mouseLocation
+        if resizeStart == nil {
+            resizeStart = (mouse, CGSize(width: open.width - 2 * IslandMetrics.ear, height: open.height - metrics.barHeight))
+        }
+        guard let start = resizeStart else { return }
+        var size = start.size
+        // Both sides move: it stays at the middle of the screen.
+        if edges.contains(.trailing) { size.width += 2 * (mouse.x - start.mouse.x) }
+        if edges.contains(.leading) { size.width -= 2 * (mouse.x - start.mouse.x) }
+        if edges.contains(.bottom) { size.height += start.mouse.y - mouse.y }
+        ui.islandSize = metrics.clamped(size)
+        panel.resize(expanded: true)
     }
 
     // MARK: Top row
@@ -274,9 +469,9 @@ private struct IslandView: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
             Button { ui.overlayIsland = false } label: {
-                Label("改成卡片", systemImage: "rectangle.bottomthird.inset.filled")
+                Label("從頂端取下", systemImage: "rectangle.bottomthird.inset.filled")
             }
-            .help("改成可以移動的字幕卡片")
+            .help("取下來，變成可以隨處放的卡片。也可以直接往下拖。")
             Button { ui.overlayShown = false } label: {
                 Label("回到視窗", systemImage: "macwindow")
             }
