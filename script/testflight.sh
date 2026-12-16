@@ -1,8 +1,13 @@
 #!/bin/zsh
 # Uploads the iPhone and iPad app to App Store Connect, for TestFlight.
 #
-#   ./script/testflight.sh            # bump the build number, archive, upload
-#   ./script/testflight.sh --no-bump  # upload the current build number (e.g. after a failed upload)
+#   ./script/testflight.sh             # bump the build number, archive, upload, give it to outside testers
+#   ./script/testflight.sh --no-bump   # upload the current build number (e.g. after a failed upload)
+#   ./script/testflight.sh --internal  # leave it with the internal testers: don't send it to review
+#
+# The internal testers get every build by themselves. The outside ones (the public link's) don't:
+# script/testflight-external.py adds the build to their group and sends it to Apple's Beta App
+# Review, once Apple has processed it (some minutes, which this waits for).
 #
 # Needs, once:
 #   - The app in App Store Connect with bundle ID app.instantcaptions.instant.
@@ -14,7 +19,14 @@ set -euo pipefail
 cd "${0:A:h}/.."
 
 bump=true
-[[ ${1:-} == --no-bump ]] && bump=false
+external=true
+for argument in "$@"; do
+  case $argument in
+    --no-bump) bump=false ;;
+    --internal) external=false ;;
+    *) echo "Unknown option: $argument" >&2; exit 2 ;;
+  esac
+done
 team=$(sed -nE 's/^ *DEVELOPMENT_TEAM: *"?([A-Z0-9]+)"?$/\1/p' project.yml | head -1)
 work=build/testflight.noindex
 source script/asc-key.zsh
@@ -56,4 +68,10 @@ xcodebuild -exportArchive -archivePath $work/Instant.xcarchive -exportOptionsPli
   -exportPath $work/export -allowProvisioningUpdates $asc_auth
 
 step "Uploaded $version ($build). It shows in App Store Connect › TestFlight once processed."
+if $external; then
+  step "Giving it to the outside testers"
+  # The upload stands whatever happens here: the build can be sent again by itself.
+  python3 script/testflight-external.py $version $build \
+    || echo "Not sent to the outside testers. Again: ./script/testflight-external.py $version $build"
+fi
 if $bump; then echo "Commit the build number: git commit -am 'Build $build'"; fi

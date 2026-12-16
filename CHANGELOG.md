@@ -7,6 +7,14 @@ saved data.
 
 ## [Unreleased]
 
+### Changed
+
+- `script/testflight.sh` gives each build it uploads to the outside testers (the public link's):
+  `script/testflight-external.py` waits for Apple to process it, gives it the last reviewed
+  build's "What to Test", adds it to their group and sends it to Beta App Review. App Store
+  Connect only does that by itself for internal testers. `--internal` leaves it out.
+- Website: the iPhone button joins the public TestFlight beta, which passed Apple's review.
+
 ## [0.2.19] - 2026-12-16
 
 ### Fixed
